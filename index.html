@@ -1924,11 +1924,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.118.17';
+var FE_VERSION = 'v3.118.18';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.118.17+20261125.1737';
+var BUILD_ID = 'v3.118.18+20261130.1002';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -11367,6 +11367,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.118.18', d:'Nov 30, 2026', items:[
+    'Reconcile accounts: a bank that won\u2019t take another refresh right now says so in plain words, and each bank\u2019s Tiller status is checked again when the last check is more than 6 hours old.' ]},
   { v:'v3.118.17', d:'Nov 25, 2026', items:[
     'Reconcile accounts opens faster.' ]},
   { v:'v3.118.16', d:'Nov 25, 2026', items:[
@@ -13008,7 +13010,19 @@ function tillerChipsLoad_(){
   // (kept apart from state.accountsFull: the Accounts page draws when ITS read changes that)
   var all = (state.accountsFull || state.tillerAll || state.view==='accounts') ? Promise.resolve(null)
     : run('apiAccountsFull').then(function(a){ if(a) state.tillerAll = a; return a; }, function(){ return null; });
-  return Promise.all([bal, all, tillerStatusLoad_(false)]).then(function(){ tillerPaint_(); });
+  return Promise.all([bal, all, tillerStatusLoad_(false)]).then(function(res){
+    // v3.118.18: the chips showed the LAST read, which only Check now / Connect / Refresh my banks make - on 11/30 Scott's
+    // still said what Tiller answered right after his 11/24 refresh. A stored read over 6 hours old is read again, once.
+    if(tillerStatusOld_(res[2])){ state.tillerOldAskedAt = Date.now(); return tillerStatusLoad_(true).then(function(){ tillerPaint_(); }); }
+    tillerPaint_();
+  });
+}
+var TILLER_STATUS_OLD_MS = 6*3600*1000;
+function tillerStatusOld_(r){
+  if(!r || r.state!=='connected') return false;
+  if(state.tillerOldAskedAt && Date.now()-state.tillerOldAskedAt < 10*60*1000) return false;   // once per visit, not a loop
+  var at = tillerMs_(r.statusReadAt);
+  return !at || Date.now()-at > TILLER_STATUS_OLD_MS;
 }
 function tillerBusy_(){ if(busyHeld_('tiller')){ toast('One moment \u2013 SBC Money is still waiting for Tiller.'); return true; } return false; }
 function tillerHold_(){ var rel = busyHold_('tiller', 'tiller'); tillerPaint_(); return function(){ var r = rel(); tillerPaint_(); return r; }; }
@@ -13829,7 +13843,7 @@ function feedLagPanel(){
   var h = settingsSectionLabel(title)+'<div class="card">'+
     (lags.length ? '<div class="note" style="padding:2px 0 10px">These accounts’ <b>balance</b> moved by an amount their <b>transactions</b> don’t explain, '+
     'over the same span. Usually a charge that has posted to the balance but hasn’t arrived as a transaction yet — interest, a fee, or a purchase the feed is slow with. '+
-    'Everything on this page still works — it’s the automatic <b>true-up to bank</b> that waits for the two to agree.</div>' : '');
+    'Everything on this page still works, and the automatic <b>true-up to bank</b> leaves this amount out, so it isn’t counted twice when the transaction arrives.</div>' : '');
   if(stales.length){
     h += '<div class="note" style="padding:2px 0 10px">🧊 <b>'+esc(stales.map(function(a){return a.account;}).join(', '))+
       '</b> hasn’t reported a balance in '+(f.staleDays||3)+'+ days. That’s a frozen feed, not a slow one — refresh or re-link it at <b>my.tiller.com</b>. '+
