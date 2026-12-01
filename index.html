@@ -1926,11 +1926,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.118.24';
+var FE_VERSION = 'v3.118.25';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.118.24+20261130.2241';
+var BUILD_ID = 'v3.118.25+20261201.1009';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -3351,6 +3351,28 @@ function mirrorBootRefresh_(){
     }
     return false;
   }).catch(function(){ return false; });
+}
+/* v3.118.25 (database plan Stage 1, the envelope picker): the picker's list (state.picker) comes from the
+   database's apiBoot, and only apiBoot fills it - but after an envelope save (create / rename / group / archive /
+   unarchive, all Apps-Script-only) the screen reloads through Apps Script's apiBootstrap, which has no picker. So
+   the categorize picker kept the OLD list until the app was reopened. Each save now patches the list itself from
+   what it just saved (the save's own answer or the name typed), instantly, with the database on or off. Not a
+   database re-read: the server's 10 s refresh memo could answer "cached" with the sheet from before the save
+   landed. The next app open replaces the list with the database's. A new array each time (state._snap compares
+   by identity). rec = null removes the envelope; else {name, group, type} - blanks keep what was there. */
+function pickerPatch_(id, rec){
+  if(!id || !Array.isArray(state.picker)) return;
+  var list = state.picker.slice(), i = -1;
+  for(var k=0;k<list.length;k++){ if(list[k] && list[k].id===id){ i = k; break; } }
+  if(rec===null){ if(i<0) return; list.splice(i,1); }
+  else if(i>=0){
+    var o = {}; for(var f in list[i]){ if(Object.prototype.hasOwnProperty.call(list[i],f)) o[f] = list[i][f]; }
+    ['name','group','type'].forEach(function(f){ if(rec[f]) o[f] = String(rec[f]); });
+    list[i] = o;
+  }
+  else if(rec && rec.name) list.push({ id:String(id), name:String(rec.name), group:String(rec.group||'Other'), type:String(rec.type||'Expense') });
+  else return;
+  state.picker = list;
 }
 function refreshBoot(){
   // v3.78.1: one in flight - unless it is older than any real call can be
@@ -6008,7 +6030,9 @@ function envNewSave(){
   var btn = document.querySelector('[data-act="env-new-save"]');
   if(btn){ btn.disabled=true; btn.textContent='Creating…'; }
   run('apiCreateEnvelope', { name:name, group:group||'Other', type:type })
-  .then(function(r){ toast(tillerCatNote('Envelope created ✓', r)); state.envNew=null; invalidateData(); return refreshBootSafe_(); })
+  .then(function(r){ toast(tillerCatNote('Envelope created ✓', r)); state.envNew=null;
+    if(r && r.id) pickerPatch_(r.id, { name:r.name||name, group:r.group||group||'Other', type:r.type||type });   // v3.118.25
+    invalidateData(); return refreshBootSafe_(); })
   .then(function(){ if(state.view==='envelopes') renderEnvelopes(); })
   .catch(function(e){ if(btn){ btn.disabled=false; btn.textContent='Create'; } toast('⚠ '+(e.message||e)); });
 }
@@ -6022,8 +6046,8 @@ function envRenameSave(){
   var btn = document.querySelector('[data-act="env-rename-save"]');
   if(btn){ btn.disabled=true; btn.textContent='Saving…'; }
   var p = Promise.resolve(), results = [];
-  if(name !== r.name) p = p.then(function(){ return run('apiRenameEnvelope', { envelopeId:r.id, name:name }).then(function(x){ results.push(x); }); });
-  if(group !== r.group) p = p.then(function(){ return run('apiSetEnvelopeGroup', { envelopeId:r.id, group:group }).then(function(x){ results.push(x); }); });
+  if(name !== r.name) p = p.then(function(){ return run('apiRenameEnvelope', { envelopeId:r.id, name:name }).then(function(x){ results.push(x); pickerPatch_(r.id, { name:name }); }); });   // v3.118.25
+  if(group !== r.group) p = p.then(function(){ return run('apiSetEnvelopeGroup', { envelopeId:r.id, group:group }).then(function(x){ results.push(x); pickerPatch_(r.id, { group:group }); }); });   // v3.118.25
   p.then(function(){ toast(tillerCatNote('Saved ✓', results)); state.envRename=null; invalidateData();
     if(state.envDetail) state.envDetail.txns=null; return refreshBootSafe_(); })
   .then(function(){ if(state.view==='envdetail') renderEnvDetail(); })
@@ -6034,7 +6058,7 @@ function envArchive(id){
   .then(function(ok){
     if(!ok) return;
     run('apiArchiveEnvelope', { envelopeId:id, archive:true })
-    .then(function(r){ toast(tillerCatNote('Archived ✓', r)); state.archived=null; invalidateData(); return refreshBootSafe_(); })
+    .then(function(r){ toast(tillerCatNote('Archived ✓', r)); state.archived=null; pickerPatch_(id, null); invalidateData(); return refreshBootSafe_(); })   // v3.118.25: + pickerPatch_
     .then(function(){ go('envelopes'); })
     .catch(function(e){ toast('⚠ '+(e.message||e)); });
   });
@@ -6062,7 +6086,9 @@ function envUnhide(id){
 }
 function envUnarchive(id){
   run('apiArchiveEnvelope', { envelopeId:id, archive:false })
-  .then(function(r){ toast(tillerCatNote('Unarchived ✓', r)); state.archived=null; invalidateData(); return refreshBootSafe_(); })
+  .then(function(r){ toast(tillerCatNote('Unarchived ✓', r)); state.archived=null;
+    pickerPatch_(id, { name:r && r.name, group:r && r.group, type:r && r.type });   // v3.118.25
+    invalidateData(); return refreshBootSafe_(); })
   .then(function(){ if(state.view==='envelopes') renderEnvelopes(); })
   .catch(function(e){ toast('⚠ '+(e.message||e)); });
 }
@@ -10077,6 +10103,7 @@ function goalNewSave_(){
         // v3.109.0 (plan Session 7): the envelope exists now - a retry after the goal half fails must
         // use it, not create a second envelope with the same name
         n.envelopeId = r.id;
+        pickerPatch_(r.id, { name:r.name||name, group:r.group||(n.group||'').trim()||'Other', type:r.type||'Expense' });   // v3.118.25
         invalidateData(); return refreshBootSafe_().then(function(){ return r.id; });
       });
   } else p = Promise.resolve(n.envelopeId);
@@ -11369,6 +11396,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.118.25', d:'Dec 1, 2026', items:[
+    'Fixed: after you create, rename, archive or unarchive an envelope, the envelope list you pick from when categorizing shows the change straight away. It used to keep the old list until you reopened the app.' ]},
   { v:'v3.118.24', d:'Nov 30, 2026', items:[
     'Fixed: when more than one bill needs attention, one you can\u2019t cover (an alarm) is now listed first on Home and in Check now, ahead of ones that only need money moved between accounts.' ]},
   { v:'v3.118.23', d:'Nov 30, 2026', items:[
