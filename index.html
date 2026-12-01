@@ -1656,7 +1656,7 @@ function refreshConfirmed_(r){
   var keys = Object.keys(r); if(!keys.length) return false;
   for(var i=0;i<keys.length;i++){
     var v = r[keys[i]];
-    if(v!=='refreshed' && v!=='cached' && v!=='no-tab') return false;
+    if(v!=='refreshed' && v!=='cached' && v!=='no-tab' && v!=='database') return false;   // v3.118.28: 'database' = the database decides that group - nothing to copy
   }
   return true;
 }
@@ -1927,11 +1927,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.118.27';
+var FE_VERSION = 'v3.118.28';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.118.27+20261201.1219';
+var BUILD_ID = 'v3.118.28+20261201.1425';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
