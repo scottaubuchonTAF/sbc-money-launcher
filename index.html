@@ -1742,6 +1742,7 @@ var SUPA_WRITES = { apiApprove:1, apiApproveBatch:1, apiRecategorizeTxn:1,
                      // round trip that the UI WAITED on
   apiSetTxnTags:1, apiAddTagBatch:1, // v3.58.1: tags mirror-first — apiRegister
   apiSetTxnNote:1,   // v3.98.0: notes mirror-first, same reason as tags
+  apiSetDashLayout:1, apiSetDensity:1, apiSetBirthday:1, apiSetBalanceGroupOrder:1, apiSetBalanceAccountOrder:1, // v3.118.31: display settings database-first (database plan Stage 2 step 1); Apps Script writes the sheet + History from the outbox
                      // is mirror-served, so a refresh before the hourly sync
                      // must still show the tag that was just saved
   apiRetryWriteBack:1, apiDiscardWriteBack:1, // v3.60: act on the mirror's outbox
@@ -1927,11 +1928,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.118.30';
+var FE_VERSION = 'v3.118.31';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.118.30+20261202.1041';
+var BUILD_ID = 'v3.118.31+20261202.1401';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -11397,6 +11398,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.118.31', d:'Dec 2, 2026', items:[
+    'Changing your Home layout, density, birthday or the order on Balances saves faster.' ]},
   { v:'v3.118.27', d:'Dec 1, 2026', items:[
     'Settings \u2192 Accounts in Budget health opens faster.' ]},
   { v:'v3.118.25', d:'Dec 1, 2026', items:[
