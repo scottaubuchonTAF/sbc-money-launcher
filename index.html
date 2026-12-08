@@ -845,6 +845,7 @@ h2.viewtitle{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:2px 4px
 .sessbtn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;line-height:1;font-family:inherit;padding:13px 26px;border-radius:999px;cursor:pointer;min-height:46px;min-width:240px}   /* v3.115.0: stay signed in */
 .sessbtn:disabled{opacity:.7;cursor:default}
 .lockscr{z-index:120}   /* v3.116.0: the app lock sits over everything, the sign-in screen included */
+.ovl.ovltop{z-index:130}   /* v3.119.0 review round 5 (N2): the Log-out question shows above the sign-in screen and the lock */
 
 /* ================= Reports (v3.21) ================= */
 /* ---- v3.59 Reports v2 ---- */
@@ -1442,6 +1443,87 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .tlprob{background:var(--amber-soft);color:var(--amber-ink);border:1px solid var(--amber);border-radius:8px;padding:8px 10px;margin:0 0 8px;overflow-wrap:anywhere}
 .tlcard .tlhead.tlprob{font-size:15px}
 .tlcard .btn.ghost,.tlrfbtn{border:1px solid var(--teal-700)}
+/* v3.119.0 (lane CAL-UI): the Calendar. Tokens only (light + dark). Colour only where it says something (v3.118.0):
+   a late item and a bill the account can't cover. Facts are filled, expected items outlined. */
+.calbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 12px}
+.calnav{display:flex;align-items:center;gap:4px;min-width:0}
+.caltitle{font-size:18px;font-weight:800;color:var(--ink);min-width:9em;text-align:center;margin:0}
+.caltitle:focus{outline:none}
+.calarrow{min-width:44px;min-height:44px;border:none;background:var(--teal-50);color:var(--teal-700);border-radius:12px;font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+.calarrow:disabled{opacity:.4;cursor:default}
+.calctl{display:flex;align-items:center;gap:8px}
+.calmode{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.calsw{min-height:36px;padding:0 14px;border:none;background:var(--card);color:var(--ink-2);font-size:13px;font-weight:700;cursor:pointer}
+.calsw[aria-pressed="true"]{background:var(--teal-50);color:var(--teal-700)}
+.calarrow:focus-visible,.calsw:focus-visible,.calday:focus-visible,.calli:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.calgrid{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.calweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.calwd span{font-size:11px;font-weight:700;color:var(--ink-3);text-align:center;padding:6px 0;text-transform:uppercase}
+.calday{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:86px;min-width:0;padding:4px;border:none;border-top:1px solid var(--line);
+  border-left:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer;overflow:hidden;border-radius:0}
+.calweek>.calday:first-child{border-left:none}
+.calday.blank{background:var(--bg);cursor:default}
+.calday .cdn{font-size:12px;font-weight:700;color:var(--ink-2);line-height:20px}
+.calday.past .cdn{color:var(--ink-3)}
+.calday.today .cdn{align-self:flex-start;min-width:22px;padding:0 4px;text-align:center;border-radius:11px;background:var(--fill-700);color:var(--on-fill)}
+.cchips{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cchip{display:block;font-size:10.5px;line-height:1.4;padding:0 4px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);min-width:0;border:1px solid transparent}
+.cchip.fact{background:var(--chip)}
+.cchip.exp{border-color:var(--ink-3);border-style:dashed;background:transparent;color:var(--ink-2)}
+.cchip.wait{color:var(--ink-3)}
+.cchip.nudge{border-color:var(--amber);color:var(--amber)}
+.cchip.short,.cchip.late{border-color:var(--red);color:var(--red)}
+.cchip.fact.late{background:var(--red-bg)}
+.cmore{font-size:10.5px;font-weight:700;color:var(--ink-3);padding:0 4px}
+.ctot{margin-top:auto;display:flex;flex-direction:column;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--ink-2);line-height:1.3;min-width:0}
+.ctot span{white-space:nowrap}   /* compact figures (calCompact_) - never cut */
+@media(max-width:560px){
+  .calday{min-height:62px;padding:3px 2px}
+  .cchip{font-size:0;height:6px;line-height:0;padding:0;border-radius:3px}
+  .cmore{font-size:9.5px;padding:0 2px}
+  .ctot{font-size:9.5px}
+}
+.callist .calli{width:100%;border:none;border-bottom:1px solid var(--line);background:var(--card);font:inherit;text-align:left;color:var(--ink);border-radius:0}
+.calli .ol,.calopt .ol{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.calli .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calli .m{font-size:12px;color:var(--ink-3)}
+.calli .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.calli .v.nt,.calopt .v.nt{font-weight:500;font-size:12px;color:var(--ink-3);white-space:normal;max-width:45%;text-align:right}
+.calli.exp{background:transparent;box-shadow:inset 3px 0 0 var(--line)}
+.calli.exp .nm{font-weight:500}
+.calli.late .m,.calopt.late .m,.calli.short .m,.calopt.short .m{color:var(--red)}
+.calli.nudge .m,.calopt.nudge .m{color:var(--amber)}
+.tday .caltot{font-weight:600}
+.tday.calnow{color:var(--teal-700)}
+.calfoot{margin:12px 0 4px}
+.betatag{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:99px;border:1.5px solid var(--teal-600);background:var(--teal-50);color:var(--teal-700);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}   /* v3.119.0 (Scott 12/8): Calendar is marked Beta */
+.calsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.calsum>div{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;min-width:0}
+.calsum .k{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
+.calsum .v{display:block;font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}   /* a figure never wraps */
+@media(max-width:560px){ .calsum{grid-template-columns:1fr;gap:6px} .calsum>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 12px}
+  .calsum .k{font-size:13px} }   /* phone: one row per figure (a three-across tile cut "$1,825.00" in two at 320 px) */
+.calexp{font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.calmsg{padding:18px 4px;color:var(--ink-3);font-size:14px;text-align:center}
+.calbills{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.calbills .btn{white-space:nowrap}
+.calobl{margin-top:24px}
+.calobl>h3:focus{outline:none}
+.calattn{padding:2px 14px;margin-bottom:12px}
+.calattn .dkv{flex-wrap:wrap;gap:6px 12px;align-items:center}
+.calattn .dkv .k{flex:1 1 14em;min-width:0}
+.calattn .dkv .v{margin-left:auto}
+.dkv .v .btn{white-space:nowrap}   /* "I moved it" stays on one line; the message beside it wraps */
+.calobl .oblrow .upd{white-space:normal;flex:1 1 100%;min-width:0}   /* the meta line wraps inside the card */
+.calobl .oblrow .bal{margin-left:auto}
+.dkv.cwk{gap:12px;align-items:baseline}
+.dkv.cwk .k{flex:1 1 auto;min-width:0}
+.dkv.cwk .v{flex:none;white-space:nowrap}   /* Home "This week": the amount in its own column */
+.calsheet .calopt .m{white-space:normal}
+.calsheet .calopt.exp .nm{font-weight:500}
+.calsheet .calparts{display:flex;flex-direction:column;font-size:12px;color:var(--ink-2);margin-top:2px}
+.calsheet .calp{font-size:14px;color:var(--ink);margin:6px 0;flex:none}
+.calsheet .calp.m{color:var(--ink-3);font-size:12.5px}
 </style>
 </head>
 <body data-d="mid">
@@ -1498,7 +1580,7 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
     <button class="nav" data-v="txns"></button>
     <button class="nav" data-v="balances"></button>
     <button class="nav" data-v="goals"></button>
-    <button class="nav" data-v="obligations"></button>
+    <button class="nav" data-v="calendar"></button>
     <button class="nav" data-v="accounts"></button>
     <button class="nav" data-v="reports"></button>
     </div>
@@ -1715,6 +1797,7 @@ var SUPA_READS = { apiRegister:1, apiReport:1, apiDashboard:1, apiDashSeries:1, 
   apiReconcile:1,       // v3.118.17: the Reconcile page's account list from the database (Stage 1; parity OK for all 4 people 11/25 after v3.118.16). For 15 min after Update balance / Refresh from Tiller it goes to Apps Script (MIRROR_BYPASS_FNS), as Balances does.
   apiObligationsFlags:1, // v3.118.23: Obligations → Check now from the database (Stage 1; an exact port of Obligations.gs obligationsReport_ with the frozen-feed gate; parity OK for all 4 people 11/30). The server re-reads the Obligations tab first. Same 15-min bypass as Reconcile after Update balance / Refresh from Tiller; Apps Script is the fallback
   apiFeedLag:1,         // v3.118.19: the Reconcile page's feed check from the database (Stage 1; an exact port of FeedHealth.gs feedLagReport_). Parity 11/30: Scott + the outside person SAME; Brady + Corey differ only in a date shown (their Tiller sheets are not on New York time) - Scott chose to switch. Same 15-min bypass as apiReconcile. Reconcile to bank's guard still uses Apps Script's own report
+  apiCalendar:1,        // v3.119.0 (lane CAL-UI): the Calendar, one month per call - database only (also MIRROR_ONLY, like apiWealth)
   apiObligations:1,     // v3.118.14: the Obligations page's list from the database (Stage 1; parity OK for all 4 people 11/25). The server re-reads the tab on every open (its saves are Apps-Script-only), so NOT in MIRROR_REFRESH_ONE. The pickers and Check now stay on Apps Script
   apiHistory:1,         // v3.118.12: History + Sign-ins & activity from the database (Stage 1; parity 11/24: every row the copy had was the same). Each open first copies the newest Audit Log rows into it (the server does it, no dirty flag needed), so NOT in MIRROR_REFRESH_ONE. Undo is unchanged (apiUndo)
   apiTags:1,            // v3.118.3: the tag list from the mirror (database plan Stage 1; parity OK for all 4 people 11/23). Tag saves are mirror-first, so NOT in MIRROR_REFRESH_ONE: nothing to re-read from the sheet
@@ -1756,6 +1839,7 @@ var MIRROR_ONLY = { apiRetryWriteBack:1, apiDiscardWriteBack:1, apiWriteBackStat
   apiPushConfig:1, apiPushSubscribe:1, apiPushUnsubscribe:1, apiPushTest:1, // v3.80.0: notifications live only in the mirror
   apiPushClear:1,       // v3.94.0
   apiWealth:1, apiWealthSave:1, // v3.85.0: Wealth's tables exist only in the mirror (no Apps Script fallback)
+  apiCalendar:1,        // v3.119.0: the Calendar reads the database only - no Apps Script twin (design 9)
   apiRefreshSettings:1, // v3.93.4
   apiMirrorAccountHide:1, // v3.107.0
   apiOperatorAccess:1, // v3.99.0: no Apps Script fallback - the operator access log lives only in the mirror
@@ -1779,8 +1863,23 @@ function supaOn_(){
   try{ if(localStorage.getItem('sbcSupa')==='off') return false; }catch(e){}
   return true;
 }
+/* v3.119.0 (lane CAL-UI, review round 3 X1) - ONE OWNER GUARD FOR EVERY ANSWER. A request remembers the sign-in session
+   (state._sess, bumped by Log out) and the person (auth.email) it was asked under. When its answer (or failure) lands
+   and either has changed, the caller never hears of it: the promise simply never settles, so no .then / .catch of the
+   previous person's runs on the next person's page (nothing drawn, merged, cached or toasted). The normal case - same
+   session, same person - passes the answer through untouched. Applied in supaCall_ and legacyCall_ (every read, run()'s
+   and the direct ones) and on run()'s answer for a write. Log out also lets go of every "already asking" mark that a
+   dropped answer would otherwise hold (signOutClear_), so the next person's own requests are sent, never joined. */
+function ownerNow_(){ return { s:(state._sess||0), w:String((auth && auth.email) || '') }; }
+function ownerGuard_(own, p){
+  if(!own) return p;
+  var gone = function(){ var w = String((auth && auth.email) || ''); return (state._sess||0)!==own.s || (!!own.w && !!w && w!==own.w); };
+  return p.then(function(r){ return gone() ? new Promise(function(){}) : r; },
+                function(e){ if(gone()) return new Promise(function(){}); throw e; });
+}
 function supaCall_(fn, args){
   var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  var own = ownerNow_();   // X1
   // mirror answers in ms, but a "Show all" payload (9k+ txns, a few MB) needs
   // download time — don't abort it into a pointless (slower) Apps Script retry.
   var big = args && args[0] && Number(args[0].limit) > 2000;
@@ -1794,7 +1893,7 @@ function supaCall_(fn, args){
   var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, ms);
   // round 3 (lane UI-H, G1): every failure says whether the server ANSWERED (e.answered: a 4xx, an error body, an
   // unreadable body) or could not be reached (e.transport: fetch threw, the abort timer, a 5xx). Messages unchanged.
-  return fetch(SUPA_API, { method:'POST',
+  return ownerGuard_(own, fetch(SUPA_API, { method:'POST',
       body: JSON.stringify({ token:auth.token, fn:fn, args:args }),
       signal: ctrl ? ctrl.signal : undefined })
   .then(function(r){ clearTimeout(timer);
@@ -1806,7 +1905,7 @@ function supaCall_(fn, args){
     var e = new Error((res && res.error) || 'mirror error');
     if(res && res.auth) e.auth = true;   // v3.69.0 (F4): the token is the problem, not the mirror
     throw errKind_(e, 'answered');
-  });
+  }));
 }
 /* round 3 (lane UI-H, G1): mark how a request failed (first mark wins). Returns the error. */
 function errKind_(e, kind){
@@ -1928,11 +2027,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.118.39';
+var FE_VERSION = 'v3.119.0';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.118.39+20261208.0853';
+var BUILD_ID = 'v3.119.0+20261208.1607';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -2335,12 +2434,20 @@ function sessionReturn_(){
 }
 /* Settings - Account & privacy - Log out of every device. Needs a valid sign-in (the server checks it). */
 function signOutEverywhere(){
+  if(typeof state!=='undefined' && state.deleting){ toast('Your account is being deleted \u2013 one moment.'); return; }   // R7-1: the delete is not a change still saving
   confirmUi('Log out of SBC Money on every phone and computer, including this one?', 'Log out everywhere').then(function(ok){
     if(!ok) return;
+    var go = function(anyway){   // review round 5 (N6): the server first; only when it agreed is anything dropped
     ensureAuth().then(function(){ return sessionPost_('apiSessionEndAll', { token:auth.token }); }).then(function(res){
-      if(res && res.ok){ signOutNow_(); return; }
+      if(res && res.ok){
+        if(anyway) logoutAnyway_(signOutNow_);
+        else if(!(typeof logoutAsk_==='function' && logoutAsk_(function(){ logoutAnyway_(signOutNow_); }, function(){ toast('Your other devices are logged out. This one stays signed in while your changes save \u2013 it will ask you to sign in again soon.'); }))) signOutNow_('now');   // R6-3a: started meanwhile
+        return;
+      }
       toast((res && res.error) || 'Could not log out the other devices. Try again.');
     }, function(){ toast('SBC Money could not be reached. Try again.'); });
+    };
+    if(!(typeof logoutAsk_==='function' && logoutAsk_(function(){ go(true); }))) go(false);
   });
 }
 /* ============================ app lock: Face ID / fingerprint (v3.116.0) ============================
@@ -2442,8 +2549,10 @@ function lockTry_(tapped){
 /* "Log out instead": the way out for someone whose device will not verify them. The lock stays for this
    person on this device, so signing in again as them is locked again. */
 function lockLogOut_(){
-  lockHide_();
-  signOutNow_();
+  if(typeof state!=='undefined' && state.deleting){ toast('Your account is being deleted \u2013 one moment.'); return; }   // R7-1: the delete is not a change still saving
+  // review round 5: something still saving -> the question, above the lock; Cancel leaves the lock up
+  if(typeof logoutAsk_==='function' && logoutAsk_(function(){ logoutAnyway_(function(how){ lockHide_(); signOutNow_(how); }); })) return;   // Cancel: the lock stays up
+  lockHide_(); signOutNow_('now');
 }
 /* Show the lock when it applies. Called on opening the app, on coming back to the front, and after a sign-in. */
 function lockCheck_(){
@@ -2681,6 +2790,7 @@ function pumpMutations_(){
   if(mutationInFlight !== null || !mutationQueue_.length){ mutationsMaybeIdle_(); return; }
   var job = mutationQueue_.shift();
   mutationInFlight = job.sig;
+  if(job.ent){ job.ent.stage = 'sending'; job.ent.cancel = null; }   // review round 4: on the wire - it finishes, it is never cut off
   if(typeof state!=='undefined') state.mutGen = (state.mutGen||0) + 1;   // v3.109.0: a write started (dashFetchDash snapshot rule)
   var settled = false, wd = null;
   var done = function(){ if(settled) return false; settled = true; clearTimeout(wd); mutationInFlight = null; if(typeof state!=='undefined') state.mutGen = (state.mutGen||0) + 1; pumpMutations_(); return true; };   // v3.109.0: ...and landed
@@ -2706,14 +2816,22 @@ function run(fn){
   }
   // v3.22: join the queue only AFTER auth resolves — an abandoned sign-in used
   // to hold the lock forever. Nothing is reserved until we have a token.
-  return ensureAuth().then(function(){
+  // X1: a write's answer reaches its caller only in the session that asked (tests that run run() alone have no guard)
+  var own = typeof ownerNow_==='function' ? ownerNow_() : null;
+  // every write is tracked from here until its answer (writeTrack_), so Log out knows something is still saving.
+  // review round 6 (R6-1b): a dry run changes nothing on the server (apiReconcileToBank dryRun) - not a save, not counted
+  var tr = (typeof writeTrack_==='function' && !(args[0] && args[0].dryRun)) ? writeTrack_(fn) : null;
+  if(tr && tr.refused) return Promise.reject(tr.refused);
+  var p = (tr ? tr.auth(ensureAuth()) : ensureAuth()).then(function(){
     return new Promise(function(res, rej){
       // Re-check: two clicks can both be waiting on the same auth promise.
       if(mutationPending_(sig)){ rej(new Error('That exact action is already saving.')); return; }
       if(mutationQueue_.length >= MUTATION_QUEUE_MAX){
         rej(new Error('Too many saves are queued — give it a moment.')); return;
       }
-      mutationQueue_.push({ fn:fn, args:args, sig:sig, resolve:res, reject:rej });
+      var job = { fn:fn, args:args, sig:sig, resolve:res, reject:rej };
+      if(tr) tr.queued(job);
+      mutationQueue_.push(job);
       pumpMutations_();
     });
   }).then(function(r){
@@ -2722,6 +2840,83 @@ function run(fn){
     if(FORM_SAVE_FNS_[fn]) formDirty_.view = '';
     return r;
   });
+  if(tr) tr.watch(p);
+  return tr ? tr.caller(own ? ownerGuard_(own, p) : p) : (own ? ownerGuard_(own, p) : p);
+}
+/* ===== v3.119.0 review rounds 4-6 - Log out asks while something is still saving =====
+   writesOut_ holds every write from the moment it is asked for until its answer or failure: 'auth' (waiting for a
+   sign-in, not queued yet), 'queued' (mutationQueue_), 'sending' (on the wire) - plus Approve all's Apps Script retry
+   (writeTracked_). The outbox / write-back retry is on the server, not in the page.
+   Log out (every path): nothing pending -> at once, as before. Something pending -> it asks (logoutAsk_), opening on
+   Cancel. Cancel: nothing is touched - the saves carry on, follow-ups included. "Log out anyway": the saves not yet sent
+   are rejected (their callers say "Not saved"), the one on the wire is left to land or not (never cut off; its late
+   answer reaches nobody - ownerGuard_; its caller is told it may not have been saved), then the session ends.
+   Every caller is told BEFORE the session counter moves (signOutNow_ re-enters one turn later). No counting. */
+var writesOut_ = [];
+var LOGOUT_ASK_ = 'Some changes are still saving. Log out anyway? They may be lost.';
+function writeTrack_(fn){
+  if(state._signedOut) return { refused: new Error('Not saved \u2013 you are logged out.') };   // a late step of a session that has ended
+  if(state.deleting && fn!=='apiDeleteAccount') return { refused: new Error('Not saved \u2013 your account is being deleted.') };
+  var ent = { fn:fn, stage:'auth', dead:null, cancel:null, tell:null };
+  writesOut_.push(ent);
+  return {
+    caller: function(g){ return new Promise(function(res, rej){ ent.tell = rej; g.then(res, rej); }); },   // R6-3b: Log out can answer it
+    auth: function(a){
+      var c = new Promise(function(res, rej){ ent.cancel = function(e){ ent.dead = e; rej(e); }; });
+      return Promise.race([a, c]).then(function(){ if(ent.dead) throw ent.dead; });
+    },
+    queued: function(job){
+      job.ent = ent; ent.stage = 'queued';
+      ent.cancel = function(e){ var i = mutationQueue_.indexOf(job); if(i < 0) return; mutationQueue_.splice(i, 1); ent.dead = e; job.reject(e); mutationsMaybeIdle_(); };
+    },
+    watch: function(p){ p.then(function(){ writeDone_(ent); }, function(){ writeDone_(ent); }); }
+  };
+}
+function writeDone_(ent){ var i = writesOut_.indexOf(ent); if(i >= 0) writesOut_.splice(i, 1); }
+/* a write sent outside run() (Approve all's Apps Script retry): tracked, and its answer reaches only the session that asked */
+function writeTracked_(fn, send){
+  var t = writeTrack_(fn); if(t.refused) return Promise.reject(t.refused);
+  var ent = writesOut_[writesOut_.length-1], own = ownerNow_();
+  ent.stage = 'sending'; ent.cancel = null;
+  var p = send();
+  p.then(function(){ writeDone_(ent); }, function(){ writeDone_(ent); });
+  return t.caller(ownerGuard_(own, p));
+}
+/* the saves not sent yet are rejected (why); with wire, the callers of those on the wire are told they may not have been
+   saved (the write itself is never cut off; its late answer reaches nobody). Before the session ends, so callers hear it. */
+function writesDrop_(why, wire){
+  writesOut_.slice().forEach(function(e){
+    if(e.fn==='apiDeleteAccount') return;   // R7-1: never told - its own answer decides
+    if(e.cancel){ var c = e.cancel; e.cancel = null; e.tell = null; c(new Error(why)); }
+    else if(wire && e.tell){ var t = e.tell; e.tell = null; t(new Error('That change may not have been saved \u2013 you logged out.')); }
+  });
+}
+function writesUntold_(){ return writesOut_.some(function(e){ return e.fn!=='apiDeleteAccount' && (e.cancel || e.tell); }); }
+/* false: nothing is pending - the caller logs out now. true: it asked; anyway() runs only on "Log out anyway". The
+   question shows above the sign-in screen and the app lock (nothing behind them is shown); one at a time. */
+function logoutAsk_(anyway, stay){
+  homeSaveFlush_();   // a Home layout change still waiting its 600 ms is sent now - and so is pending
+  if(!writesOut_.length) return false;
+  if(logoutOpen_()) return true;   // it is on screen: never twice
+  var q = confirmUi(LOGOUT_ASK_, 'Log out anyway');   // .ovltop: above #signin (100) and #lock (120)
+  if(state.confirmRes) state.confirmRes._logout = true;   // R6-1a: "open" is this live confirm, nothing stored beside it
+  q.then(function(ok){ confirmHeldOpen_(ok); if(ok) anyway(); else if(stay) stay(); });
+  return true;
+}
+function logoutOpen_(){ confirmSweep_(); return !!(state.confirmRes && state.confirmRes._logout); }
+/* "Log out anyway": the unsent saves are rejected, their callers hear it (one turn), then end(how) ends the session -
+   'anyway' if something was still saving then, 'now' if everything had landed while the question was open */
+/* R6-3b: a save still untold (started meanwhile, or on the wire) is told first; the session ends one turn later */
+function logoutTold_(how){
+  if(!writesUntold_()) return false;
+  writesDrop_('Not saved \u2013 you logged out.', true);
+  setTimeout(function(){ signOutNow_(how==='now' && !state.deleting ? 'anyway' : how); }, 0);
+  return true;
+}
+function logoutAnyway_(end){
+  var how = writesOut_.length ? 'anyway' : 'now';
+  writesDrop_('Not saved \u2013 you logged out.', true);
+  setTimeout(function(){ end(how); }, 0);
 }
 var FORM_SAVE_FNS_ = { apiWealthSave:1, apiSavePlan:1, apiSetBudgetSettings:1, apiSaveObligation:1, apiSetGoal:1, apiSetMax:1,
   apiSetHealthSettings:1 };
@@ -2826,7 +3021,8 @@ function legacyCall_(fn, args, retry, mutating){
   var ctrl = (!mutating && typeof AbortController!=='undefined') ? new AbortController() : null;
   var timedOut = false;
   var timer = mutating ? null : setTimeout(function(){ timedOut=true; if(ctrl) ctrl.abort(); }, 30000);
-  return fetch(backendUrl(), { method:'POST',
+  var own = mutating ? null : ownerNow_();   // X1: reads only (a write's answer is guarded in run())
+  return ownerGuard_(own, fetch(backendUrl(), { method:'POST',
       body: JSON.stringify({ token:auth.token, fn:fn, args:args }),
       signal: ctrl ? ctrl.signal : undefined })
   .then(function(r){
@@ -2849,7 +3045,7 @@ function legacyCall_(fn, args, retry, mutating){
     clearTimeout(timer);
     if(timedOut) throw errKind_(new Error('That took too long and was stopped — the server may still be finishing. Wait a moment, then reload.'), 'transport');
     throw errKind_(err, 'transport');   // round 3: fetch threw (offline, aborted) - unless already marked above
-  });
+  }));
 }
 /* ============================ icons + nav ============================ */
 var ICONS = {
@@ -2866,6 +3062,7 @@ var ICONS = {
   reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
   more:'<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>',
   obligations:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 13v4M9.5 15.5L12 18l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  calendar:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',   // v3.119.0
   goals:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
   settings:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13a7.7 7.7 0 0 0 0-2l1.7-1.3-1.7-3-2 .8a7.6 7.6 0 0 0-1.7-1l-.3-2.1H9.6l-.3 2.1a7.6 7.6 0 0 0-1.7 1l-2-.8-1.7 3L5.6 11a7.7 7.7 0 0 0 0 2l-1.7 1.3 1.7 3 2-.8c.5.4 1.1.7 1.7 1l.3 2.1h4.8l.3-2.1c.6-.3 1.2-.6 1.7-1l2 .8 1.7-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
   admin:'<circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 20a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
@@ -2878,6 +3075,7 @@ var NAV_LABELS = {dash:'Dashboard', inbox:'Inbox', fund:'Fund', envelopes:'Envel
   reports:'Reports', sync:'Sync', history:'History', more:'More', settings:'Settings',
   admin:'Access', about:'About', howto:'How to use', activity:'Sign-ins & activity',
   obligations:'Obligations', goals:'Goals',   // v3.75.0
+  calendar:'Calendar',                        // v3.119.0 (Obligations lives inside it: Bills & payments)
   wealth:'Wealth',                            // v3.85.0
   rules:'Suggestion rules'};                  // v3.79.0 (a Settings page; no sidebar button)
 function icon(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[k]+'</svg>'; }
@@ -2910,7 +3108,7 @@ $all('nav.tabs button').forEach(function(b){
    now sits in the Money group of the sidebar AND on More. */
 var SETTINGS_VIEWS = ['settings','maint','sync','history','about','healthset','admin',
   'removetxn','reconcile','howto','activity','personal','rules','notify','budgetset'];   // v3.79.0: +rules   // v3.80.0: +notify   // v3.93.0: +budgetset
-var MORE_VIEWS = ['txns','fund','goals','obligations','accounts','reports'];   // v3.91.0: Wealth moved INTO Reports (Scott 10/1)   // v3.85.0: +wealth   // v3.75.0: +goals   // v3.72.2: swapped with the tab bar
+var MORE_VIEWS = ['txns','fund','goals','calendar','accounts','reports'];   // v3.119.0: Calendar took Obligations' place (go('obligations') opens it)   // v3.91.0: Wealth moved INTO Reports (Scott 10/1)   // v3.85.0: +wealth   // v3.75.0: +goals   // v3.72.2: swapped with the tab bar
 var goReplaying_ = false;
 function goPushHistory_(view){
   if(goReplaying_) return;
@@ -2942,6 +3140,14 @@ function pageTop_(){
 }
 function go(view){
   var cameFrom = state.view;   // v3.116.1
+  // v3.119.0 (lane CAL-UI, design 8.1): Obligations lives inside Calendar now. Every old way in - a saved Home layout,
+  // a notification already on a phone, the browser's Back, a help link - lands on Calendar at Bills & payments.
+  if(view==='obligations'){ view = 'calendar'; state.calJump = 'obl'; }
+  if(view==='calendar' && cameFrom!=='calendar') calStale_();
+  if(cameFrom==='calendar' && view!=='calendar' && state.calendar) state.calendar.jump = null;   // N5: leaving ends the hold   // review F1: coming back asks again (the copy in memory shows meanwhile)
+  // review F8: leaving Calendar (a day sheet's tap-through, a tab) with a half-filled obligation form keeps what was typed:
+  // it is read into state.oblEdit, which the section draws from when the person comes back
+  if(cameFrom==='calendar' && state.oblEdit && oblHost_()){ try{ oblFormRead_(); }catch(e){} }   // R3-4: also Calendar -> Calendar (a tab, a tapped notification)
   // v3.77.2: arriving on About is a fresh request - clear a previous failure so
   // the page asks again instead of opening straight onto the retry link.
   if(view==='about' && state.verProbe) state.verProbe.failed = false;
@@ -3376,6 +3582,8 @@ function pickerPatch_(id, rec){
   else return;
   state.picker = list;
 }
+/* v3.119.0 review round 3 (X1): its answer reaches only the session that asked - the central owner guard in supaCall_ /
+   legacyCall_ (ownerGuard_) drops it after Log out; Log out also lets go of rbInFlight_ (signOutClear_). */
 function refreshBoot(){
   // v3.78.1: one in flight - unless it is older than any real call can be
   if(rbInFlight_ && Date.now() - rbStartedAt_ < RB_DEAD_MS){ rbAgain_ = true; return rbInFlight_; }
@@ -3415,7 +3623,7 @@ function refreshBoot(){
     // "where this came from" lines are read out of the boot payload at RENDER
     // time, so a save that refreshed boot without redrawing left the old
     // numbers sitting there — Scott: "the numbers are not updating."
-    if(state.view==='obligations' && state.oblConfig) drawObligations();
+    if(oblOnScreen_() && state.oblConfig){ if(state.oblEdit) oblFormRead_(); keepInputs_(drawObligations); }   // v3.119.0: Bills & payments; never over typing
   }).then(function(v){ rbDone_(); return v; }, function(e){ rbDone_(); throw e; });
   return rbInFlight_;
 }
@@ -3477,6 +3685,7 @@ function invalidateData(){
   state.sync = null;
   state._fetchedAt = {};     // v3.27: mark all warm views stale
   homeReval_();              // v3.49
+  calChanged_();             // v3.119.0 review F1 / round 2: the Calendar's month on screen is asked again (now, if it is the page)
 }
 /* v3.49: dropping the cache is not the same as refreshing the screen.
    Nulling state.dash only meant "refetch the NEXT time renderDash runs" — and
@@ -4476,13 +4685,14 @@ function render(){
   // v3.22: destroy charts bound to canvases we're about to detach — leaving
   // Dashboard/Reports previously left live Chart.js instances on detached
   // canvases (slow leak over a long session).
+  if(state.view==='obligations'){ state.view = 'calendar'; state.calJump = 'obl'; }   // v3.119.0: ?open=obligations sets the view without go() - never a blank page
   if(state.view!=='dash') dashDestroyCharts();
   if(state.view!=='wealth'){ wealthDestroyCharts_(); wealthHideTip_(); }   // v3.85.0
   if(state.view!=='reports' && typeof rptChart!=='undefined' && rptChart){
     try{ rptChart.destroy(); }catch(e){} rptChart=null;
   }
   var shell = $('#shell');
-  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','obligations','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
+  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','calendar','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
   if(state.view==='dash') renderDash();
   else if(state.view==='inbox') renderInbox();
   else if(state.view==='fund') renderFund();
@@ -4505,7 +4715,7 @@ function render(){
   else if(state.view==='personal') renderPersonal();     // v3.57.3
   else if(state.view==='rules') renderRules();           // v3.79.0
   else if(state.view==='notify') renderNotify();         // v3.80.0
-  else if(state.view==='obligations') renderObligations();
+  else if(state.view==='calendar') renderCalendar();   // v3.119.0 (Obligations is its Bills & payments section)
   else if(state.view==='goals') renderGoals();          // v3.75.0
   else if(state.view==='wealth') renderWealth();        // v3.85.0
   else if(state.view==='about') renderAbout();
@@ -4906,28 +5116,48 @@ var DASH_WIDGETS = {
      sheet tab, so one word means one thing everywhere. The card ID stays
      'coming': ids are what saved Home layouts persist, and renaming one would
      orphan every grid already saved. */
-  coming:{title:'Obligations',icon:'💳',nav:'obligations',render:function(sz){
+  /* v3.119.0 (lane CAL-UI, design 3.6 / 8.1 / 9.1c) - "This week". The Obligations card grew into this one (ONE card,
+     not two): payments due in the next 7 days, from the summary Home already has (no new Home read, no new request on
+     Home load), plus expected paydays only once the Calendar has been opened in this session (from that answer, in
+     memory). At most five lines; a tap opens the Calendar. It still draws NOTHING when there is nothing. The card ID
+     stays 'coming': ids are what saved Home layouts persist.
+     (v3.56.4 - Needs attention says what's WRONG; this says what is LEAVING, in order, and from which account.) */
+  coming:{title:'This week',icon:'🗓️',nav:'calendar',render:function(sz){
     var f = (state.boot && state.boot.attention && state.boot.attention.obligations) || state.obligations;
     // v3.56.10: the server drops $0 rows, but a cached summary written by an
     // older server lives up to 6 hours — filter here too so the fix is visible
     // on the next load rather than after the cache expires.
     var up = ((f && f.upcoming) || []).filter(function(o){ return Math.abs(Number(o.due)||0) > 0.005; });
-    // Nothing configured → render NOTHING. A card that says "set this up" on
+    var pays = calWeekPaydays_();
+    // Nothing configured and no payday known → render NOTHING. A card that says "set this up" on
     // every Home load is an advert, not information.
-    if(!f || !f.configured) return '';
-    var head='<div class="dhead"><div class="dlbl">Obligations'+(up.length?' · next 30 days':'')+'</div></div>';
+    if((!f || !f.configured) && !pays.length) return '';
+    var cfg = !!(f && f.configured);
+    var head='<div class="dhead"><div class="dlbl">This week</div></div>';
+    var payRow = function(p){
+      return '<div class="dkv cwk"><span class="k">'+esc(p.name)+'<span style="color:var(--ink-3)"> · '+
+        'payday expected '+(p.days===0 ? 'today' : (p.days===1 ? 'tomorrow' : esc(calLongDay_(p.date).split(',')[0])))+'</span></span>'+   // review round 4: an expectation, true whether or not it has come in
+        '<span class="v">'+esc(calAbout_(p.cents))+'</span></div>';
+    };
     /* v3.56.7 — CONFIGURED BUT NOT YET SCANNED.
        The amounts come from the hourly pulse, so between saving your first
-       obligation and the next pulse there is nothing to list. Before v3.56.7
-       that state arrived as a null summary, the card rendered '' and stayed
-       invisible — Scott, 8/26: "i added the card but it doesn't stick", then
-       "still not showing". Say what is true instead of disappearing. */
-    if(f.pending) return head+'<div class="dwmiss">'+f.configured+' set up · amounts arrive with the next hourly check'+
-      '<div class="dsub" style="margin-top:4px">Obligations → <b>Check now</b> for an answer this second.</div></div>';
-    if(!up.length) return head+'<div class="dwmiss">✓ Nothing due in the next 30 days</div>';
-    var total = up.reduce(function(t,o){ return t + (Number(o.due)||0); }, 0);
-    if(sz==='s') return '<div class="dlbl">Obligations</div><div class="dnum big">'+money(total)+
-      '</div><div class="dsub">'+up.length+' payment'+(up.length===1?'':'s')+' · 30 days</div>';
+       obligation and the next pulse there is nothing to list. Say what is
+       true instead of disappearing. */
+    if(cfg && f.pending) return head+'<div class="dwmiss">'+f.configured+' set up · amounts arrive with the next hourly check'+
+      '<div class="dsub" style="margin-top:4px">Calendar → <b>Check now</b> for an answer this second.</div></div>'+
+      (pays.length ? '<div class="dscroll">'+pays.slice(0,5).map(payRow).join('')+'</div>' : '');
+    var wk = up.filter(function(o){ return Number(o.daysUntil) <= 7; });
+    var lines = wk.map(function(o){ return { d:Number(o.daysUntil)||0, k:0, o:o }; })
+      .concat(pays.map(function(p){ return { d:p.days, k:1, p:p }; }))
+      .sort(function(a, b){ return (a.d-b.d) || (a.k-b.k); });
+    if(!lines.length) return head+'<div class="dwmiss">✓ Nothing due in the next 7 days</div>';
+    var total = wk.reduce(function(t,o){ return t + (Number(o.due)||0); }, 0);
+    if(sz==='s'){   // review F6: a coming payday counts here too - never "$0.00 · 0 payments" when one is coming
+      var pin = pays.reduce(function(t,p){ return t + (Number(p.cents)||0); }, 0);
+      var subs = [wk.length ? wk.length+' payment'+(wk.length===1?'':'s') : '', pays.length ? pays.length+' payday'+(pays.length===1?'':'s')+' expected' : ''].filter(Boolean).join(' · ');
+      return '<div class="dlbl">This week</div><div class="dnum big">'+(wk.length ? money(total) : esc(calAbout_(pin))+' in')+
+        '</div><div class="dsub">'+subs+' · 7 days</div>';
+    }
     var dot = function(sev){
       if(sev==='alarm')  return '<span title="short" style="color:var(--red)">●</span>';
       if(sev==='nudge')  return '<span title="needs a transfer" style="color:var(--amber)">●</span>';
@@ -4940,18 +5170,21 @@ var DASH_WIDGETS = {
       if(o.daysUntil === 1) return 'tomorrow';
       return esc(o.dueDate);
     };
-    var rows = up.map(function(o){
+    var rows = lines.slice(0, 5).map(function(x){
+      if(x.p) return payRow(x.p);
+      var o = x.o;
       // v3.56.9: the amount explains itself on hover/long-press; the full
-      // sentence lives on More → Obligations.
-      return '<div class="dkv"'+(o.dueBasis?' title="'+esc(o.dueBasis)+'"':'')+
+      // sentence lives in Calendar → Bills & payments.
+      return '<div class="dkv cwk"'+(o.dueBasis?' title="'+esc(o.dueBasis)+'"':'')+
         '><span class="k">'+dot(o.severity)+' '+esc(o.name)+
         '<span style="color:var(--ink-3)"> · '+when(o)+' · '+esc(o.fundingAccount)+'</span>'+
         (o.estimated?'<span style="color:var(--ink-3)"> (est.)</span>':'')+
         '</span><span class="v">'+money(o.due)+'</span></div>';
     }).join('');
     return head+'<div class="dscroll">'+rows+
-      '<div class="dkv" style="border-top:1px solid var(--line);margin-top:4px"><span class="k">Total</span>'+
-      '<span class="v">'+money(total)+'</span></div></div>';}},
+      (lines.length>5 ? '<div class="dsub" style="margin-top:6px">+'+(lines.length-5)+' more in Calendar</div>' : '')+
+      (wk.length ? '<div class="dkv" style="border-top:1px solid var(--line);margin-top:4px"><span class="k">Due this week</span>'+
+      '<span class="v">'+money(total)+'</span></div>' : '')+'</div>';}},
 
   targets:{title:'Target vs funded',icon:'📊',nav:'envelopes',render:function(sz){
     var d=state.dash, head='<div class="dhead"><div class="dlbl">Target vs funded'+(d?' · '+esc(d.monthLabel):'')+'</div></div>';
@@ -5151,21 +5384,7 @@ var DASH_WIDGETS = {
       return '<div class="dkv" style="align-items:flex-start"><span class="k" style="color:var(--amber)">'+esc(r.name)+' was due '+esc(goalFmtDay_(r.date))+' and is '+money(r.cents/100)+' short.</span>'+
         '<span class="v"><button class="btn ghost sm" data-act="env-open" data-arg="'+esc(r.id)+'">Open</button></span></div>';
     }).join('');
-    var oblHtml = obl.map(function(o){
-      var tone = o.severity==='alarm' ? 'var(--red)' : (o.severity==='suppressed'?'var(--ink-3)':'var(--amber)');
-      var line;
-      if(o.severity==='suppressed'){
-        line = 'Can\'t check — '+esc(o.fundingAccount)+'\'s balance hasn\'t moved since '+esc(o.frozenSince)+'.';
-      } else if(o.severity==='alarm'){
-        line = esc(o.fundingAccount)+' is '+money(o.shortfall)+' short for '+esc(o.name)+' on '+esc(o.dueDate)+
-          ', and there isn\'t cash elsewhere to cover it.';
-      } else {
-        line = 'Move '+money(o.shortfall)+' to '+esc(o.fundingAccount)+' before '+esc(o.dueDate)+' for '+esc(o.name)+'.';
-      }
-      return '<div class="dkv" style="align-items:flex-start"><span class="k" style="color:'+tone+'">'+line+
-        (o.estimated?' <span style="opacity:.7">(estimated)</span>':'')+
-        '</span><span class="v"><button class="btn ghost sm" data-act="obl-snooze" data-arg="'+esc(o.id)+'">I moved it</button></span></div>';
-    }).join('');
+    var oblHtml = obl.map(oblAttnHtml_).join('');   // v3.119.0: the same line in Calendar's Bills & payments
     if(!neg.length && !obl.length && !gl.length){
       if(!oblKnown_()) return head+'<div class="dwmiss">Obligations not checked yet — '+
         '<button class="lnk" data-act="attn-recheck">check now</button></div>';
@@ -5485,10 +5704,13 @@ function homeSave(st){
   state.dashLayout = arr;
   try{ localStorage.setItem('sbcDashLayout', JSON.stringify(state.dashLayout)); }catch(e){}
   clearTimeout(homeSave._t);
-  homeSave._t = setTimeout(function(){
-    run('apiSetDashLayout',{layout:state.dashLayout}).catch(function(e){ console.warn('save home layout:', e&&e.message||e); });
-  }, 600);
+  homeSave._t = setTimeout(homeSaveSend_, 600);
 }
+function homeSaveSend_(){
+  homeSave._t = null;
+  run('apiSetDashLayout',{layout:state.dashLayout}).catch(function(e){ console.warn('save home layout:', e&&e.message||e); });
+}
+function homeSaveFlush_(){ if(homeSave._t){ clearTimeout(homeSave._t); homeSaveSend_(); } }   // review round 4: Log out sends it now
 function tile_(id){
   var w=DASH_WIDGETS[id], c=CARD_BY_ID[id], tapAttr='', clickable=false;
   if(w.report){ tapAttr=' data-act="goreport" data-arg="'+w.report+'"'; clickable=true; }
@@ -6651,13 +6873,15 @@ document.addEventListener('keydown', function(ev){ ibxKey_(ev); });
    go round the sheet's own controls, never behind it; Escape closes it and puts focus back on what opened it (the
    ⋯ button, or the row) - the same as Close. */
 function sheetKeys_(ev){
-  var panel = document.querySelector('#ovl .ibxsheet'), isConfirm = false, isSpent = false;
+  var panel = document.querySelector('#ovl .ibxsheet'), isConfirm = false, isSpent = false, isCal = false;
+  if(!panel){ panel = document.querySelector('#ovl .calsheet'); isCal = !!panel; }   // v3.119.0 (lane CAL-UI): the Calendar's day sheet
   if(!panel){ panel = document.querySelector('#ovl .spsheet') || document.querySelector('#ovl .bufsheet'); isSpent = !!panel; }   // v3.114.0 (lane SPENT): "Spent this month" and the Age of money pop-up hold the keyboard too
   if(!panel){ panel = document.querySelector('#ovl .panel.confirm'); isConfirm = !!panel; }   // v3.110.0 (Task 5, M-T3): confirms hold Tab too
   if(!panel) return false;
   if(ev.key==='Escape' && isConfirm) return false;   // the page-wide Escape answers "no" and gives focus back (closeConfirm)
   if(ev.key==='Escape'){
     ev.preventDefault();
+    if(isCal) calSheetClose_(); else   // v3.119.0
     if(isSpent){ if(panel.classList && panel.classList.contains('bufsheet')) bufClose_(); else spentClose_(); } else   // v3.114.0: + Age of money
     if(state.view==='txns') txnSheetClose_(); else ibxSheetClose_();
     return true;
@@ -7325,7 +7549,7 @@ function approveAll(){
       // the sheet is about to move and the mirror won't know (9/4/26: Regular
       // Pay read $0 on Home until the :07 sync for exactly this reason).
       markMirrorDirty_();
-      return legacyCall_('apiApproveBatch', [failedItems], true, true).then(function(r2){
+      return writeTracked_('apiApproveBatch', function(){ return legacyCall_('apiApproveBatch', [failedItems], true, true); }).then(function(r2){   // review round 5 (N4)
         pairBatch_(failedItems, failedCids, r2.results).forEach(function(x){ if(x.ok && x.cid) doneCid[x.cid] = 1; });
         return {
           approved: (r.approved||0) + (r2.approved||0),
@@ -9199,12 +9423,20 @@ function balRefreshFromTiller(){
    SNOOZES the flag for 3 days so it stops nagging during the feed lag; if the
    money never lands, it comes back.  */
 var OBL_SNOOZE_KEY = 'sbcOblSnooze', OBL_SNOOZE_MS = 3*24*60*60*1000;
-function oblSnoozeMap_(){ try{ return JSON.parse(localStorage.getItem(OBL_SNOOZE_KEY)||'{}'); }catch(e){ return {}; } }
+/* v3.119.0 review F2: obligation ids come from NAMES, so two people's "Discover" share an id - one person's "I moved it"
+   hid the next person's own shortfall warning on a shared browser. The snooze now carries whose it is (the same short
+   code as sbcCalView) and is one of PERSON_KEYS_ (Log out removes it). A value in the old shape (no owner) is ignored:
+   a returning person loses at most one 3-day snooze. */
+function oblSnoozeMap_(){
+  try{ var v = JSON.parse(localStorage.getItem(OBL_SNOOZE_KEY)||'null');
+    return (v && v.u===calHash_(calWho_()) && v.m && typeof v.m==='object') ? v.m : {}; }catch(e){ return {}; }
+}
 function oblSnooze(id){
   var m = oblSnoozeMap_(); m[id] = Date.now();
-  try{ localStorage.setItem(OBL_SNOOZE_KEY, JSON.stringify(m)); }catch(e){}
+  try{ localStorage.setItem(OBL_SNOOZE_KEY, JSON.stringify({ u:calHash_(calWho_()), m:m })); }catch(e){}
   toast('Hidden for 3 days — it\'ll come back if the money doesn\'t land');
   if(state.view==='dash') renderDash();
+  else if(oblOnScreen_()) drawObligations();   // v3.119.0: "I moved it" in Calendar's Bills & payments
 }
 function oblSnoozed_(id){
   var t = Number(oblSnoozeMap_()[id]||0);
@@ -9230,6 +9462,543 @@ function oblRows_(){
   return f.flagged.filter(function(o){ return !oblSnoozed_(o.id); });
 }
 
+/* ================= v3.119.0 (R1, lane CAL-UI, Scott 12/8/26): Calendar =================
+   SBC-Calendar-Design-2026-12-08.md 3.6, 8.1, 8.2, 9, 9.4. One page that puts what already happened (money in and out,
+   by day) and what is about to happen (card and loan payments, closing days, expected paydays, goal dates) on the same
+   month. The server (apiCalendar, database only) builds every number; this page only draws it:
+   - a day's In / Out are the answer's `days` (past days and today only) - never added up here, and nothing expected is
+     ever added to a day; the footer is the answer's `totals`; "Still expected" is always worded "about";
+   - hidden accounts are not on the calendar (Scott 12/8, design 9.4): the answer's `hiddenAccounts` is never drawn;
+   - colour speaks only for a late item and a bill the account can't cover (v3.118.0). Facts are filled, expected
+     items outlined.
+   One request per month in flight; the months either side are asked after the first paint and kept in memory for the
+   session (state.calendar - this person's alone, cleared by forgetPerson_). An answer for a month the person has
+   already left is kept but never drawn over the month on screen. Month | List is remembered per device AND per person
+   (sbcCalView, one of PERSON_KEYS_, carrying whose choice it is). Obligations live here now (design 8.1): the old page's
+   own functions draw into #calObl, the "Bills & payments" section under the month. */
+var CAL_VIEW_KEY_ = 'sbcCalView';
+var CAL_MON_ = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var CAL_WD_ = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var CAL_WDL_ = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var CAL_RHYTHM_ = { weekly:'Every week', biweekly:'Every two weeks', semimonthly:'Twice a month', monthly:'Once a month' };
+var CAL_BACK_ = 24, CAL_AHEAD_ = 3;   // the months the server answers for: this month - 24 .. this month + 3
+var calFlight_ = {};                  // 'who|session|YYYY-MM' -> the request on its way (one per month)
+function calWho_(){ return String((auth && auth.email) || '').toLowerCase(); }
+function calHash_(s){ var h = 5381; s = String(s||''); for(var i=0;i<s.length;i++) h = ((h<<5) + h + s.charCodeAt(i))|0; return (h>>>0).toString(36); }
+function calYm_(y, m){ return y+'-'+(m<10?'0':'')+m; }
+function calYmOf_(ymd){ return String(ymd||'').slice(0,7); }
+function calParse_(ym){ var x = /^(\d{4})-(\d{2})/.exec(String(ym||'')); return x ? { y:Number(x[1]), m:Number(x[2]) } : null; }
+function calShift_(ym, n){ var p = calParse_(ym), t = p.y*12 + (p.m-1) + n; return calYm_(Math.floor(t/12), (t%12)+1); }
+function calMonths_(a, b){ var p = calParse_(a), q = calParse_(b); return (q.y*12+q.m) - (p.y*12+p.m); }
+function calDaysIn_(ym){ var p = calParse_(ym); return new Date(Date.UTC(p.y, p.m, 0)).getUTCDate(); }
+function calDayNo_(ymd){ var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd||'')); return p ? Date.UTC(+p[1], +p[2]-1, +p[3])/86400000 : NaN; }
+function calDow_(ymd){ var n = calDayNo_(ymd); return isNaN(n) ? 0 : ((n % 7) + 11) % 7; }   // day 0 (1/1/1970) was a Thursday
+function calYmd_(ym, d){ return ym+'-'+(d<10?'0':'')+d; }
+function calLocalToday_(){ var d = new Date(); return calYmd_(calYm_(d.getFullYear(), d.getMonth()+1), d.getDate()); }
+function calLongDay_(ymd){ var p = calParse_(ymd); return p ? CAL_WDL_[calDow_(ymd)]+', '+CAL_MON_[p.m-1]+' '+Number(String(ymd).slice(8,10)) : String(ymd||''); }
+function calTitle_(ym){ var p = calParse_(ym); return p ? CAL_MON_[p.m-1]+' '+p.y : ''; }
+function calOrd_(n){ n = Number(n)||0; var t = n%100, s = (t>10 && t<14) ? 'th' : ({1:'st',2:'nd',3:'rd'}[n%10] || 'th'); return n+s; }
+function calMoney_(c){ return money((Number(c)||0)/100); }
+function calShort_(c){ return money(Math.round((Number(c)||0)/100)).replace(/\.00$/, ''); }
+function calAbout_(c){ return 'about '+calShort_(Math.abs(Number(c)||0)); }
+/* review (CAL-TEST render, 320 px): a day cell is ~40 px wide and "$1,825" was cut to "+$1,8..." - a cut amount reads as
+   another amount. The cell shows whole dollars, compact (54 / 1.8k / 12k / 1.2m), which always fits; the exact figure is
+   in the cell's label, the List and the day sheet. Never an ellipsis on money. */
+function calCompact_(c){
+  var d = Math.round(Math.abs(Number(c)||0)/100), r = function(x, u){ return String(x).replace(/\.0$/, '')+u; };
+  if(d < 1000) return String(d);
+  var k = d >= 100000 ? Math.round(d/1000) : Math.round(d/100)/10;
+  if(k < 1000) return r(k, 'k');
+  return r(d >= 100000000 ? Math.round(d/1000000) : Math.round(d/100000)/10, 'm');
+}
+/* this person's calendar, made afresh for another person or another sign-in */
+function calState_(){
+  var c = state.calendar, who = calWho_(), sess = state._sess||0;
+  if(!c || c.who!==who || c.sess!==sess)
+    c = state.calendar = { who:who, sess:sess, month:calYmOf_(calLocalToday_()), mode:calModeLoad_(), cache:{}, gen:0, changedGen:-1, today:'', todaySeq:0, seenDay:'',
+      sheet:null, anchored:'', paged:false, jump:null };   // each field: see lane-CAL-UI-notes.md "the state the calendar keeps"
+  return c;
+}
+function calModeLoad_(){
+  try{
+    var v = JSON.parse(localStorage.getItem(CAL_VIEW_KEY_) || 'null');
+    if(v && v.u===calHash_(calWho_()) && (v.v==='month' || v.v==='list')) return v.v;   // only this person's own choice
+  }catch(e){}
+  return isPhone() ? 'list' : 'month';   // a phone opens on List, a wide screen on Month
+}
+function calModeSave_(v){ try{ localStorage.setItem(CAL_VIEW_KEY_, JSON.stringify({ u:calHash_(calWho_()), v:v })); }catch(e){} }
+/* review round 3 (R3-5): when the copy was loaded - the time today, "yesterday at" the time, or the date and time */
+function calLoadedAt_(ms){
+  var d = new Date(ms), t = tillerTimeOnly_(ms), ymd = calYmd_(calYm_(d.getFullYear(), d.getMonth()+1), d.getDate());
+  var n = calDayNo_(calLocalToday_()) - calDayNo_(ymd);
+  return n<=0 ? 'at '+t : (n===1 ? 'yesterday at '+t : 'on '+CAL_MON_[d.getMonth()].slice(0,3)+' '+d.getDate()+' at '+t);
+}
+/* ...and a copy made on an earlier day than this device's never marks a day as Today until a fresh answer lands */
+function calTodayMark_(){
+  var c = state.calendar, t = calToday_();
+  return (c && c.today && c.today!==calLocalToday_() && !calFresh_(c.cache[c.month])) ? '' : t;
+}
+function calToday_(){ var c = state.calendar; return (c && c.today) || calLocalToday_(); }
+function calEntry_(ym){ var c = calState_(); return c.cache[ym] || (c.cache[ym] = { data:null, gen:-1, failed:false, at:0 }); }
+function calInRange_(ym){ var n = calMonths_(calYmOf_(calToday_()), ym); return n >= -CAL_BACK_ && n <= CAL_AHEAD_; }
+/* One request per month in flight. The answer is kept for its own month only; it is drawn only when that month is the
+   one on screen (calLanded_), so a late answer for a month the person has left never draws over the one showing.
+   Review round 1 (12/8):
+   - F1 FRESHNESS: whenever the app treats its data as changed (invalidateData: after a save / approve / undo, pull to
+     refresh, a mirror refresh) and whenever the person arrives on the Calendar from another page, every month in memory
+     is marked STALE (calStale_). A stale month is still drawn at once (no blank flash) and is asked again when it is the
+     month on screen; the answer replaces it. Rule for a cached NEIGHBOUR: it is never older than the last drop - after a
+     drop it is stale too, re-asked when it becomes the month on screen (and re-fetched as a neighbour after that).
+     `today` is the newest answer's (by request order).
+   - F4 ONE AT A TIME: at most one request for the month on screen, plus at most one for a neighbour. Months passed
+     through while one is out are never asked; when it lands, the month the person stopped on is asked. Neighbours only
+     after the month on screen has drawn, one at a time, and only while the Calendar is the page. No timers.
+   - F5 the first month comes from the device clock until the first answer; if that answer's `today` is in another
+     month and the person has not paged, the Calendar moves to the person's month. */
+var calSeq_ = 0, calHiddenAt_ = 0;
+/* review round 2 (N1) - ONE RULE FOR FRESHNESS: the calendar has a generation number. calStale_ bumps it; each request
+   remembers the generation it was sent under; a month is fresh only when its data came from a request sent under the
+   CURRENT generation. An answer asked before a change is still drawn (it is newer than what was shown) but stays stale,
+   so the month on screen is asked exactly once more. */
+function calStale_(){ var c = state.calendar; if(c) c.gen++; }
+/* review round 3 (R3-3): "came back different" compares the facts - every `asOf` (the minute an answer was made) left out */
+function calPrint_(x){ try{ return JSON.stringify(x, function(k, v){ return k==='asOf' ? undefined : v; }); }catch(e){ return String(Math.random()); } }
+function calFresh_(e){ var c = state.calendar; return !!(c && e && e.data && e.gen===c.gen); }
+/* something the month shows may have changed (a save anywhere, Bills & payments, coming back next day, a sync push): stale
+   everything, and ask for the month on screen if the Calendar is the page and the app is in front (never while hidden) */
+function calChanged_(){
+  calStale_();
+  calAskIfShown_();
+}
+/* review round 3 (R3-1): ONE rule for asking - the Calendar is the page, the app is in front, someone is signed in (a
+   foreground return or a push never opens the sign-in screen: the next visit asks through it as every page does), and
+   the month on screen is not fresh. When it was marked stale does not matter. */
+function calAskIfShown_(){
+  var vis = true; try{ vis = document.visibilityState !== 'hidden'; }catch(e){}
+  var c = state.calendar;
+  if(state.view==='calendar' && vis && authValid() && !state._signedOut && c && !calFresh_(c.cache[c.month])) calPump_(true);
+}
+function calFlights_(kind){
+  var c = state.calendar, pre = c ? c.who+'|'+c.sess+'|' : '\u0000', n = 0;
+  Object.keys(calFlight_).forEach(function(k){ var f = calFlight_[k]; if(k.indexOf(pre)===0 && (!kind || f.kind===kind)) n++; });
+  return n;
+}
+function calFetch_(ym, kind){
+  var c = calState_(), e = calEntry_(ym);
+  if(calFresh_(e) || !calInRange_(ym)) return;
+  var key = c.who+'|'+c.sess+'|'+ym;
+  if(calFlight_[key]) return;   // one per month in flight (Try again while one is out waits for it)
+  e.failed = false;
+  // a read that greys nothing - not a busyHold_ (its four callers are writes and the Spent sheet: tests/v31100_UI_fix4_busy_test.js)
+  var who = c.who, sess = c.sess, f = { ym:ym, kind:kind||'screen', seq:++calSeq_, gen:c.gen };
+  var mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
+  var done = function(){ if(calFlight_[key]===f) delete calFlight_[key]; if(mine() && state.view==='calendar') calPump_(); };
+  calFlight_[key] = f;
+  run('apiCalendar', { month:ym }).then(function(r){
+    if(!r || r.ok===false || !Array.isArray(r.items) || !r.totals || !r.days || typeof r.days!=='object' || (r.month && r.month!==ym)) throw new Error((r && r.error) || 'no answer');
+    if(!mine()) return;   // signed out / someone else since: nobody sees this
+    var was = e.data;
+    e.data = r; e.gen = f.gen; e.failed = false; e.at = Date.now();
+    // L4: the month on screen came back different -> its neighbours (asked earlier) are asked again; unchanged -> they are not
+    if(ym===c.month && f.gen===c.gen && (!was || calPrint_(was)!==calPrint_(r))) c.changedGen = c.gen;
+    var moved = false;
+    if(r.today && f.seq >= c.todaySeq){
+      c.todaySeq = f.seq; c.seenDay = calLocalToday_();
+      // F5: the person's month, not the device's - only while they have not paged themselves
+      if(!c.paged && !c.today && calYmOf_(String(r.today))!==c.month){ c.month = calYmOf_(String(r.today)); c.anchored = ''; moved = true; }
+      c.today = String(r.today);
+    }
+    calLanded_(ym, moved);
+  }).catch(function(err){
+    if(!mine()) return;
+    e.failed = true;   // an older copy keeps showing with one quiet line (L2); never asked again on its own
+    calLanded_(ym);
+    try{ console.info('Calendar: '+(err && err.message || err)); }catch(z){}
+  }).then(done, done);
+}
+/* what to ask next: the month on screen first; neighbours only once it is drawn, one at a time - a neighbour with no copy, or
+   (L4) one whose copy is stale when the month on screen came back changed in this generation. A month whose last ask FAILED
+   is asked again only by the person (Try again, paging to it, coming back, a refresh: force) - never in a loop. */
+function calPump_(force){
+  var c = state.calendar; if(!c) return;
+  var e = c.cache[c.month];
+  if(!calFresh_(e)){
+    if(e && e.failed && !force) return;
+    if(calFlight_[c.who+'|'+c.sess+'|'+c.month] || calFlights_('screen')) return;   // the one out lands first; then this one is asked
+    calFetch_(c.month, 'screen'); return;
+  }
+  if(calFlights_()) return;
+  var n = [calShift_(c.month, -1), calShift_(c.month, 1)].filter(function(m){
+    var x = c.cache[m];
+    return calInRange_(m) && !(x && x.failed) && (!x || !x.data || (!calFresh_(x) && c.changedGen===c.gen));
+  })[0];
+  if(n) calFetch_(n, 'near');
+}
+function calLanded_(ym, moved){
+  var c = state.calendar;
+  if(!c || state.view!=='calendar' || (c.month!==ym && !moved) || !document.getElementById('calBody')) return;
+  calDrawBody_();
+  if(c.sheet && calYmOf_(c.sheet.ymd)===ym && calSheetOn_()) calSheetRedraw_();   // N3: the open day sheet follows the newer answer
+  if(c.month===ym) calJumpHold_('m');
+}
+function calForget_(){   // Log out / another person: nothing of this calendar is left for the next
+  var c = state.calendar;
+  if(c && c.sheet) calSheetClose_(true);
+  Object.keys(calFlight_).forEach(function(k){ delete calFlight_[k]; });   // a sign-in later asks afresh; a late answer is dropped (mine())
+  state.calendar = null; state.calJump = ''; state.calJumpId = '';
+}
+/* N4: the app comes back to the front on the Calendar after the app's own "away" time (LOCK_AFTER_MS, the app lock's) or on
+   another day than its last answer -> ask again. Nothing is asked while hidden; no timer. */
+function calOnVisible_(){
+  var hidden = false; try{ hidden = document.visibilityState === 'hidden'; }catch(e){}
+  if(hidden){ if(!calHiddenAt_) calHiddenAt_ = Date.now(); return; }
+  var c = state.calendar, away = calHiddenAt_ ? Date.now() - calHiddenAt_ : 0; calHiddenAt_ = 0;
+  if(!c || state.view!=='calendar') return;
+  if(away >= LOCK_AFTER_MS || (c.seenDay && c.seenDay!==calLocalToday_())) calStale_();   // only decides what is STALE
+  calAskIfShown_();   // R3-1: a month already stale (a push while hidden) is asked now too
+}
+try{ document.addEventListener('visibilitychange', calOnVisible_); }catch(e){}
+/* F3 / N5: an arrival for Bills & payments (go('obligations'), a notification, Back) keeps the section in view ONCE per
+   arrival: it ends at the first of - the person touching, wheeling, pressing a key or a mouse button; the month AND the
+   obligations list both having landed or failed; leaving the page. It never rides into a later visit (renderCalendar
+   sets or clears it on every visit). */
+function calJumpHold_(part){
+  var c = state.calendar, j = c && c.jump; if(!j) return;
+  j[part] = true;
+  calJumpScroll_(j.id);
+  if(j.m && j.o) c.jump = null;
+}
+function calJumpEnd_(){ var c = state.calendar; if(c && c.jump) c.jump = null; }
+try{ ['touchstart','wheel','keydown','mousedown'].forEach(function(t){ document.addEventListener(t, calJumpEnd_, { capture:true, passive:true }); }); }catch(e){}
+function calJumpScroll_(id){
+  var el = null;
+  try{ if(id) [].forEach.call(document.querySelectorAll('#calObl .oblrow'), function(x){ if(!el && x.getAttribute('data-id')===id) el = x; }); }catch(e){}
+  el = el || document.getElementById('calOblSec');
+  try{ if(el && el.scrollIntoView) el.scrollIntoView({ block:'start' }); }catch(e){}
+}
+/* ---- the page ---- */
+function renderCalendar(){
+  var c = calState_();
+  var jump = state.calJump, jid = state.calJumpId; state.calJump = ''; state.calJumpId = '';
+  if(c.sheet) calSheetClose_(true);
+  var sw = function(v, l){ return '<button class="calsw" data-act="cal-mode" data-arg="'+v+'" aria-pressed="'+(c.mode===v?'true':'false')+'">'+l+'</button>'; };
+  $('#shell').innerHTML = '<h2 class="viewtitle">Calendar <span class="betatag" title="New, and still being checked against real numbers">Beta</span></h2>'+
+    '<div class="calbar"><div class="calnav">'+
+      '<button class="calarrow" data-act="cal-prev" aria-label="Previous month">‹</button>'+
+      '<h3 class="caltitle" id="calTitle" tabindex="-1" aria-live="polite">'+esc(calTitle_(c.month))+'</h3>'+
+      '<button class="calarrow" data-act="cal-next" aria-label="Next month">›</button></div>'+
+    '<div class="calctl"><button class="btn ghost sm" data-act="cal-today">Today</button>'+
+      '<div class="calmode" role="group" aria-label="Show as">'+sw('month','Month')+sw('list','List')+'</div></div></div>'+
+    '<div id="calBody" class="calbody"></div><div id="calFoot" class="calfoot"></div>'+
+    '<section class="grp calobl" id="calOblSec" aria-labelledby="calOblTitle"><h3 id="calOblTitle" tabindex="-1">Bills &amp; payments</h3>'+
+      '<div id="calObl"></div></section>';
+  c.jump = jump==='obl' ? { id:jid||'', m:false, o:false } : null;   // F3 / N5: set for this arrival only, cleared on every other
+  c.anchored = c.jump ? c.month : '';   // the section, not Today - or, on an ordinary visit, List opens at Today again (N5)
+  calDrawBody_();
+  calPump_(true);   // the month on screen if it is not fresh; else (already drawn) a neighbour
+  renderObligations();
+  if(jump==='obl'){ calJumpObl_(jid); if(calFresh_(c.cache[c.month])) c.jump.m = true; }
+}
+/* the control the person is on inside the month keeps focus across a redraw (an answer landing never pulls it away) */
+function calFocusKey_(root){
+  try{ var a = document.activeElement; if(a && a!==root && root.contains && root.contains(a) && a.getAttribute && a.getAttribute('data-act'))
+    return a.getAttribute('data-act')+'|'+(a.getAttribute('data-arg')||'')+'|'+(a.getAttribute('data-id')||''); }catch(e){}   // review round 2: a List row by its item's id
+  return null;
+}
+function calFocusBack_(root, key){
+  if(!key) return;
+  try{ var el = null; [].forEach.call(root.querySelectorAll('[data-act]'), function(x){ if(!el && x.getAttribute('data-act')+'|'+(x.getAttribute('data-arg')||'')+'|'+(x.getAttribute('data-id')||'')===key) el = x; });
+    if(el) focusSafe_(el, { person:true }); }catch(e){}
+}
+function calDrawBody_(){
+  var c = state.calendar, b = document.getElementById('calBody'); if(!c || !b) return;
+  var e = c.cache[c.month] || { data:null, loading:true, failed:false }, d = e.data;
+  var t = document.getElementById('calTitle'); if(t) t.textContent = calTitle_(c.month);
+  try{ $all('#shell .calarrow').forEach(function(x){ x.disabled = !calInRange_(calShift_(c.month, x.getAttribute('data-act')==='cal-prev' ? -1 : 1)); }); }catch(z){}
+  try{ $all('#shell .calsw').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-arg')===c.mode ? 'true' : 'false'); }); }catch(z){}
+  var keep = calFocusKey_(b), h;
+  if(d) h = c.mode==='list' ? calListHtml_(c.month, d) : calGridHtml_(c.month, d);
+  else if(e.failed) h = '<div class="calmsg" role="alert">That didn’t load just now.</div>'+
+    '<div class="actions" style="justify-content:center"><button class="btn ghost" data-act="cal-retry">Try again</button></div>';
+  else h = '<div class="calmsg" role="status">Loading…</div>';
+  // back-end round 2: the bills could not be checked - one quiet line, the month's facts stand (Bills & payments loads its own list)
+  if(d && e.failed) h += '<div class="calbills" role="status">Couldn’t refresh – showing what was loaded '+esc(calLoadedAt_(e.at))+'. <button class="btn ghost sm" data-act="cal-retry">Try again</button></div>';   // review round 2 (L2)
+  if(d && d.obligations && d.obligations.failed) h += '<div class="calbills" role="status">Couldn’t check your bills just now. <button class="btn ghost sm" data-act="cal-reask">Try again</button></div>';
+  b.innerHTML = h;
+  var f = document.getElementById('calFoot'); if(f) f.innerHTML = d ? calFootHtml_(d) : '';
+  calFocusBack_(b, keep);
+  if(d && c.mode==='list' && c.anchored!==c.month && !c.jump){   // List opens at today (once per month shown, never on a later redraw)
+    c.anchored = c.month;
+    var a = document.getElementById('calToday');
+    if(a && a.scrollIntoView){ try{ a.scrollIntoView({ block:'center' }); }catch(x){} }
+  }
+}
+function calDayItems_(d, ymd){ return (d.items||[]).filter(function(it){ return it && it.date===ymd; }); }
+function calFact_(it){
+  if(it.status==='posted' && !it.countedCents && it.date > calToday_()) return false;   // back-end round 2: dated ahead - not counted yet, drawn like an expected item
+  return it.status==='posted' || it.status==='waiting' || it.status==='paid';
+}
+/* back-end round 2: a register-only transaction with both money in and spending carries countedInCents / countedOutCents,
+   and its parts are SIGNED (in > 0, spending < 0); every other item's parts are positive amounts of its own kind */
+function calMixed_(it){ return !!it && (it.countedInCents!=null || it.countedOutCents!=null); }
+function calTone_(it){   // the only places colour speaks: late, and a bill the account can't cover
+  if(it.status==='late') return ' late';
+  var s = (it.kind==='obligation' && it.ref) ? it.ref.severity : '';
+  if(s && it.ref.obligationId && oblSnoozed_(it.ref.obligationId)) s = '';   // "I moved it" hides the warning here too
+  return s==='alarm' ? ' short' : (s==='nudge' ? ' nudge' : '');
+}
+function calChip_(it){
+  return '<span class="cchip'+(calFact_(it) ? ' fact' : ' exp')+(it.status==='waiting' ? ' wait' : '')+calTone_(it)+'">'+esc(it.name||'')+'</span>';
+}
+function calDayLabel_(ymd, its, dy, isT){
+  var s = calLongDay_(ymd)+(isT ? ', today' : '')+'. '+(its.length ? its.length+(its.length===1 ? ' thing' : ' things')+': '+its.map(function(it){ return it.name||''; }).join(', ') : 'Nothing');   // the chips are unlabelled bars on a phone: the day says what is on it
+  if(dy && ymd<=calToday_()){ if(dy.inCents>0) s += '. In '+calMoney_(dy.inCents); if(dy.outCents>0) s += '. Out '+calMoney_(dy.outCents); }
+  return s;
+}
+function calCellTot_(dy){
+  var k = function(c){ var t = calCompact_(c); return t==='0' ? '&lt;1' : t; };   // review F9: under 50 cents is "<1", never "0"
+  var s = (dy.inCents>0 ? '<span class="cin">+'+k(dy.inCents)+'</span>' : '')+(dy.outCents>0 ? '<span class="cout">-'+k(dy.outCents)+'</span>' : '');
+  return s ? '<span class="ctot" aria-hidden="true">'+s+'</span>' : '';
+}
+/* weeks start on Sunday; as many rows as the month needs (four to six) */
+function calGridHtml_(ym, d){
+  var n = calDaysIn_(ym), off = calDow_(calYmd_(ym, 1)), today = calToday_(), tm = calTodayMark_(), cells = Math.ceil((off+n)/7)*7;
+  var h = '<div class="calgrid"><div class="calweek calwd" aria-hidden="true">'+CAL_WD_.map(function(w){ return '<span>'+w+'</span>'; }).join('')+'</div>';
+  for(var i=0;i<cells;i++){
+    if(i%7===0) h += '<div class="calweek">';
+    var dn = i - off + 1;
+    if(dn<1 || dn>n) h += '<span class="calday blank" aria-hidden="true"></span>';
+    else {
+      var ymd = calYmd_(ym, dn), its = calDayItems_(d, ymd), dy = (d.days||{})[ymd], isT = ymd===tm;
+      h += '<button class="calday'+(isT ? ' today' : '')+(ymd<today ? ' past' : '')+'" data-act="cal-day" data-arg="'+ymd+'"'+(isT ? ' aria-current="date"' : '')+
+        ' aria-label="'+esc(calDayLabel_(ymd, its, dy, isT))+'"><span class="cdn" aria-hidden="true">'+dn+'</span>'+
+        '<span class="cchips" aria-hidden="true">'+its.slice(0,3).map(calChip_).join('')+(its.length>3 ? '<span class="cmore">+'+(its.length-3)+'</span>' : '')+'</span>'+
+        ((dy && ymd<=today) ? calCellTot_(dy) : '')+'</button>';
+    }
+    if(i%7===6) h += '</div>';
+  }
+  h += '</div>';
+  if(!(d.items||[]).length) h += '<div class="calmsg">Nothing on the calendar this month</div>';
+  return h;
+}
+function calSub_(it){
+  var r = it.ref || {}, note = String(it.note||'');
+  if(it.kind==='out' || it.kind==='in'){
+    if(it.status==='waiting') return note || 'Waiting in your Inbox';
+    if(calMixed_(it) && it.countedCents) return [it.account, 'In '+calMoney_(it.countedInCents||0)+' · Out '+calMoney_(it.countedOutCents||0), note].filter(Boolean).join(' · ');
+    if(!it.countedCents) return note || (it.kind==='in' ? 'Not counted as money in' : 'Not counted as spending');
+    return [it.account, it.envelopeName, note].filter(Boolean).join(' · ');   // note: the server's own words for the row (e.g. a date outside the month: "Dated 12/14/26; counted in this month.")
+  }
+  if(it.kind==='transfer') return [note || 'Not counted as spending', it.account].filter(Boolean).join(' · ');
+  if(it.kind==='obligation') return [it.status==='late' ? 'Late' : (it.status==='paid' ? 'Paid'+(r.paidCents ? ' '+calMoney_(r.paidCents) : '') : 'Due'), r.fundingAccount ? 'from '+r.fundingAccount : '',
+    (it.status==='late' && it.cents!=null) ? note : ''].filter(Boolean).join(' · ');   // a late statement says what was paid of it ("$100.00 of $500.00 was paid.")
+  if(it.kind==='payday') return 'Expected payday'+(it.account ? ' · '+it.account : '');
+  if(it.kind==='goal') return 'Goal date'+(r.goalCents ? ' · '+calMoney_(r.balanceCents||0)+' of '+calMoney_(r.goalCents) : '');
+  return note;   // a closing day
+}
+/* an amount not known yet (a card statement that has not closed) shows its note instead of a number */
+function calAmtHtml_(it){
+  if(it.cents==null) return it.kind==='obligation' ? '<span class="v nt">'+esc(it.note || 'Amount not known yet')+'</span>' : '';
+  var c = Number(it.cents)||0;
+  return '<span class="v">'+esc((it.kind==='payday' || it.estimated) ? (c<0 ? 'about -'+calShort_(-c) : calAbout_(c)) : calMoney_(c))+'</span>';   // review F9: an estimate keeps its sign
+}
+function calRowHtml_(it, ymd){
+  var sub = calSub_(it);
+  return '<button class="trow calli'+(calFact_(it) ? ' fact' : ' exp')+calTone_(it)+'" data-act="cal-day" data-arg="'+esc(ymd)+'" data-id="'+esc(it.id||'')+'">'+
+    '<span class="ol"><span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+'</span>'+calAmtHtml_(it)+'</button>';
+}
+function calDayTot_(dy, ymd){
+  if(!dy || ymd>calToday_()) return '';
+  return [dy.inCents>0 ? 'In '+calMoney_(dy.inCents) : '', dy.outCents>0 ? 'Out '+calMoney_(dy.outCents) : ''].filter(Boolean).join(' · ');
+}
+/* the same items by day: past days above today, expected below; a day with nothing is not drawn */
+function calListHtml_(ym, d){
+  var today = calTodayMark_(), byDay = {}, order = [], inMonth = !!today && calYmOf_(today)===ym, placed = false;   // R3-5
+  (d.items||[]).forEach(function(it){ if(!it || !it.date) return; if(!byDay[it.date]){ byDay[it.date] = []; order.push(it.date); } byDay[it.date].push(it); });
+  order.sort();
+  if(!order.length) return '<div class="calmsg">Nothing on the calendar this month</div>';
+  var now = '<div class="tday calnow" id="calToday">Today · '+esc(calLongDay_(today))+'</div>';
+  var h = '<div class="tlist callist">';
+  order.forEach(function(ymd){
+    if(inMonth && !placed && ymd>today){ placed = true; h += now; }
+    var isT = !!today && ymd===today, tot = calDayTot_((d.days||{})[ymd], ymd);
+    if(isT) placed = true;
+    h += '<div class="tday'+(isT ? ' calnow' : '')+'"'+(isT ? ' id="calToday"' : '')+'>'+(isT ? 'Today · ' : '')+esc(calLongDay_(ymd))+
+      (tot ? '<span class="caltot"> · '+esc(tot)+'</span>' : '')+'</div>'+
+      '<div class="tgroup">'+byDay[ymd].map(function(it){ return calRowHtml_(it, ymd); }).join('')+'</div>';
+  });
+  if(inMonth && !placed) h += now;
+  return h+'</div>';
+}
+function calFootHtml_(d){
+  var t = d.totals || {}, ei = Number(t.expectedInCents)||0, eo = Number(t.expectedOutCents)||0, w = Number(t.waiting)||0;
+  // back-end round 2: a month after today has no facts - never "In $0 / Out $0", which reads as "you spent nothing"
+  var fut = /^\d{4}-\d{2}$/.test(String(d.month||'')) && String(d.month) > calYmOf_(calToday_());
+  var h = fut ? '<div class="calexp">This month hasn’t started yet.</div>' : '<div class="calsum">'+
+    '<div><span class="k">In</span><span class="v">'+calMoney_(t.inCents)+'</span></div>'+
+    '<div><span class="k">Out</span><span class="v">'+calMoney_(t.outCents)+'</span></div>'+
+    '<div><span class="k">Net so far</span><span class="v">'+calMoney_(t.netCents)+'</span></div></div>';
+  if(ei>0 || eo>0) h += '<div class="calexp">Still expected: '+[ei>0 ? calAbout_(ei)+' in' : '', eo>0 ? calAbout_(eo)+' out' : ''].filter(Boolean).join(' · ')+'</div>';
+  if(w>0) h += '<div class="calexp">'+(w===1 ? '1 of these is' : w+' of these are')+' still waiting in your Inbox.</div>';
+  return h;
+}
+/* ---- the day sheet ---- */
+function calSheetOn_(){ try{ return !!document.querySelector('#ovl .calsheet'); }catch(e){ return false; } }
+function calDayOpen_(ymd){
+  var c = state.calendar; if(!c || state.view!=='calendar') return;
+  c.jump = null;
+  var e = c.cache[calYmOf_(ymd)]; if(!e || !e.data) return;
+  var a = document.activeElement, op = (a && a.getAttribute && a.getAttribute('data-act')==='cal-day') ? a.getAttribute('data-arg') : '';
+  c.sheet = { ymd:String(ymd), level:'day', id:'', opener:op };   // id: the payday shown (level 'payday')   // the day (or List row) that opened it, for Close
+  calSheetDraw_();
+  calSheetFocus_();
+}
+function calSheetFocus_(){ try{ var h = document.getElementById('calShTitle'); if(h) focusSafe_(h); }catch(e){} }   // the heading - never a control
+function calSheetItems_(){
+  var c = state.calendar, s = c && c.sheet; if(!s) return [];
+  var e = c.cache[calYmOf_(s.ymd)]; return (e && e.data) ? calDayItems_(e.data, s.ymd) : [];
+}
+function calSheetDraw_(){
+  var c = state.calendar, s = c && c.sheet, o = $('#ovl'); if(!s || !o) return;
+  var e = c.cache[calYmOf_(s.ymd)], d = e && e.data; if(!d) return;
+  var its = calDayItems_(d, s.ymd), h;
+  var pi = s.level==='payday' ? its.filter(function(x){ return String(x.id)===String(s.id); })[0] : null;
+  if(pi) h = calPaydayHtml_(pi, d, s.ymd);
+  else {
+    s.level = 'day'; s.id = '';
+    var tot = calDayTot_((d.days||{})[s.ymd], s.ymd);
+    h = '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(calLongDay_(s.ymd))+(s.ymd===calToday_() ? ' · Today' : '')+'</h3>'+
+      (tot ? '<div class="m">'+esc(tot)+'</div>' : '')+'</div>';
+    h += its.length ? its.map(calSheetRowHtml_).join('') : '<div class="spmsg">Nothing on this day.</div>';
+  }
+  o.innerHTML = '<div class="ovl" data-act="cal-sheet-close"><div class="panel spsheet calsheet" role="dialog" aria-modal="true" aria-labelledby="calShTitle">'+
+    '<div class="grab" aria-hidden="true"></div>'+h+'<button class="opt close" data-act="cal-sheet-close" data-arg="x">Close</button></div></div>';
+}
+/* review round 2 (N3): a newer answer for the open day redraws the sheet from it; the row the person is on keeps focus if
+   its item is still there (by id), else the heading */
+function calSheetRedraw_(){
+  var o = document.getElementById('ovl'), a = document.activeElement, key = null;
+  try{ if(o && a && o.contains(a) && a.getAttribute && a.getAttribute('data-act')) key = a.getAttribute('data-act')+'|'+(a.getAttribute('data-arg')||''); }catch(e){}
+  calSheetDraw_();
+  var el = null;
+  try{ if(key) [].forEach.call(document.querySelectorAll('#ovl [data-act]'), function(x){ if(!el && x.getAttribute('data-act')+'|'+(x.getAttribute('data-arg')||'')===key) el = x; }); }catch(e){}
+  if(!(el && focusSafe_(el, { person:true }))) calSheetFocus_();
+}
+function calSheetRowHtml_(it, i){
+  var sub = calSub_(it);
+  var parts = (Array.isArray(it.parts) && it.parts.length>1) ? '<span class="calparts">'+it.parts.map(function(p){
+    var pc = Number(p.cents)||0;   // a mixed row's parts are signed: money in shows "+", spending "-"
+    return '<span>'+esc(p.envelopeName || 'No envelope yet')+' · '+esc(calMixed_(it) ? (pc>0 ? '+' : '')+calMoney_(pc) : calMoney_(pc))+'</span>'; }).join('')+'</span>' : '';
+  return '<button class="opt calopt'+(calFact_(it) ? '' : ' exp')+calTone_(it)+'" data-act="cal-item" data-arg="'+esc(it.id||'')+'">'+   // N3: the item's own id, never its position
+    '<span class="ol"><span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+parts+'</span>'+
+    calAmtHtml_(it)+'<i aria-hidden="true">›</i></button>';
+}
+/* a payday: what it usually is, and how often it comes. A guess, said as one. */
+function calPaydayHtml_(it, d, ymd){
+  var r = it.ref || {}, src = (d.sources||[]).filter(function(x){ return x && x.id===r.sourceId; })[0] || null;
+  var rg = r.range || (src ? { lowCents:src.lowCents, typicalCents:src.typicalCents, highCents:src.highCents } : null);
+  var typ = (rg && rg.typicalCents) ? rg.typicalCents : Math.abs(Number(it.cents)||0), lines = [];
+  if(rg && rg.lowCents && rg.highCents && rg.lowCents!==rg.highCents) lines.push('Usually '+calShort_(rg.lowCents)+' – '+calShort_(rg.highCents));
+  var rh = src ? (CAL_RHYTHM_[src.rhythm] || '') : '';
+  if(rh) lines.push(rh+((src.rhythm==='monthly' && src.usualDay) ? ', around the '+(src.usualDay>=31 ? 'last day' : calOrd_(src.usualDay)) : ''));
+  if(src && src.lastDate) lines.push('Last one: '+calLongDay_(src.lastDate)+(src.account ? ', into '+src.account : ''));
+  return '<button class="spback" data-act="cal-sheet-back">‹ '+esc(calLongDay_(ymd))+'</button>'+
+    '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(it.name || 'Payday')+'</h3><div class="sptot">'+esc(calAbout_(typ))+'</div></div>'+
+    lines.map(function(l){ return '<p class="calp">'+esc(l)+'</p>'; }).join('')+
+    '<p class="calp m">A guess from your past paychecks, so it can be off. It isn’t counted in any total until it arrives.</p>';
+}
+function calSheetBack_(){ var c = state.calendar; if(!c || !c.sheet) return; c.sheet.level = 'day'; c.sheet.id = ''; calSheetDraw_(); calSheetFocus_(); }
+function calSheetClose_(quiet){
+  var c = state.calendar, op = c && c.sheet ? c.sheet.opener : ''; if(c) c.sheet = null;
+  try{ var o = $('#ovl'); if(o && calSheetOn_()) o.innerHTML = ''; }catch(e){}
+  if(quiet) return;
+  /* review (suspected c): back to the day that opened it, as the Inbox / Transactions sheets go back to their row. A day
+     opens a read-only sheet - it moves no money and answers no money question, so focusSafe_ allows it. If it is gone
+     (a redraw), the month's heading (never a control). */
+  var el = null;
+  try{ if(op) [].forEach.call(document.querySelectorAll('#calBody [data-act="cal-day"]'), function(x){ if(!el && x.getAttribute('data-arg')===op) el = x; }); }catch(e){}
+  try{ if(!(el && focusSafe_(el))){ var t = document.getElementById('calTitle'); if(t) focusSafe_(t); } }catch(e){}
+}
+/* each item taps through to what already exists */
+function calItem_(id){
+  var c = state.calendar, it = calSheetItems_().filter(function(x){ return String(x.id)===String(id); })[0];
+  if(!it){ if(c && c.sheet && calSheetOn_()){ calSheetDraw_(); calSheetFocus_(); } return; }   // N3: gone from the newer answer - show the day as it is now, open nothing
+  if(it.kind==='payday'){ c.sheet.level = 'payday'; c.sheet.id = String(it.id); calSheetDraw_(); calSheetFocus_(); return; }
+  calSheetClose_(true);
+  if(it.kind==='obligation' || it.kind==='close'){ calJumpObl_((it.ref && it.ref.obligationId) || ''); return; }
+  if(it.kind==='goal'){ go('goals'); return; }
+  if(it.status==='waiting'){ go('inbox'); return; }
+  var r = state.register;   // Transactions, searched to this one (Balances' way in: the other filters cleared, the list asked afresh)
+  r.q = String(it.name||''); r.account = String(it.account||''); r.envelope = ''; r.limit = 50; r.items = null; r.sig = '';
+  go('txns');
+}
+/* Bills & payments, at one obligation when it is drawn */
+function calJumpObl_(id){
+  if(state.view!=='calendar'){ state.calJump = 'obl'; state.calJumpId = id || ''; go('calendar'); return; }
+  var el = null;
+  try{ if(id) [].forEach.call(document.querySelectorAll('#calObl .oblrow'), function(x){ if(!el && x.getAttribute('data-id')===id) el = x; }); }catch(e){}
+  el = el || document.getElementById('calOblSec');
+  try{ if(el && el.scrollIntoView) el.scrollIntoView({ block:'start' }); }catch(e){}
+  try{ var t = document.getElementById('calOblTitle'); if(t) focusSafe_(t, { preventScroll:true }); }catch(e){}
+}
+function calGo_(n){
+  var c = calState_(), ym = n===0 ? calYmOf_(calToday_()) : calShift_(c.month, n);
+  if(ym===c.month || !calInRange_(ym)) return;
+  c.month = ym; c.paged = true; c.jump = null;
+  if(c.cache[ym] && c.cache[ym].failed) c.cache[ym].failed = false;   // R3-7: paging to it IS asking again - Loading, not "didn't load"
+  calDrawBody_();
+  calPump_(true);
+}
+function calMode_(v){
+  var c = calState_();
+  if((v!=='month' && v!=='list') || c.mode===v) return;
+  c.mode = v; c.anchored = ''; c.jump = null; calModeSave_(v); calDrawBody_();
+}
+function calReask_(){ var c = state.calendar; if(c && calFlight_[c.who+'|'+c.sess+'|'+c.month]) return; calChanged_(); }   // R3-7: one send per press in flight   // bills Try again: the month again, its copy stays drawn
+function calRetry_(){ var c = state.calendar; if(!c) return; var e = c.cache[c.month]; if(e && !e.data){ e.failed = false; e.loading = true; } calDrawBody_(); calPump_(true); }
+/* Home's "This week" card: expected paydays only once the Calendar has been opened in this session (no Home request) */
+function calWeekPaydays_(){
+  var c = state.calendar;
+  if(!c || !c.today || c.who!==calWho_() || c.sess!==(state._sess||0)) return [];
+  // review F1: never a payday that has passed (the later of the answer's today and this device's), never from a month in
+  // memory that has been marked stale since (it may be wrong now) - the next Calendar visit brings them back
+  // review round 3 (R3-6): a kept payday shows until the end of its own day on this device (it is an expectation and says
+  // so); a fresh answer that no longer has it replaces it
+  var t0 = calDayNo_(calLocalToday_()), seen = {}, out = [];
+  Object.keys(c.cache).forEach(function(ym){
+    var d = c.cache[ym] && c.cache[ym].data; if(!d) return;   // review round 2 (L1): expectations - kept while still ahead, replaced by a newer answer
+    (d.items||[]).forEach(function(it){
+      if(!it || it.kind!=='payday' || it.status!=='expected' || seen[it.id]) return;
+      var n = calDayNo_(it.date) - t0; if(!(n>=0 && n<=7)) return;
+      seen[it.id] = 1; out.push({ days:n, date:it.date, name:String(it.name||''), cents:it.cents });
+    });
+  });
+  return out.sort(function(a, b){ return a.days-b.days || (a.name<b.name ? -1 : a.name>b.name ? 1 : 0); });
+}
+/* ---- Bills & payments: the Obligations page's own functions, drawn inside Calendar (design 8.1) ---- */
+function oblHost_(){ try{ return document.getElementById('calObl'); }catch(e){ return null; } }
+function oblOnScreen_(){ return state.view==='calendar' && !!oblHost_(); }   // the ONE answer to "is the obligations section on screen"
+function oblFlaggedHtml_(){   // what Home's Needs attention says, with its "I moved it" - the same lines, drawn by the same function
+  var obl = oblRows_();
+  return obl.length ? '<div class="card calattn">'+obl.map(oblAttnHtml_).join('')+'</div>' : '';
+}
+/* v3.119.0 (lane CAL-UI): one flagged obligation's line with its "I moved it" - Home's Needs attention and Calendar's
+   Bills & payments draw the same words with this one function (moved here unchanged from the attention card). */
+function oblAttnHtml_(o){
+    var tone = o.severity==='alarm' ? 'var(--red)' : (o.severity==='suppressed'?'var(--ink-3)':'var(--amber)');
+    var line;
+    if(o.severity==='suppressed'){
+      line = 'Can\'t check — '+esc(o.fundingAccount)+'\'s balance hasn\'t moved since '+esc(o.frozenSince)+'.';
+    } else if(o.severity==='alarm'){
+      line = esc(o.fundingAccount)+' is '+money(o.shortfall)+' short for '+esc(o.name)+' on '+esc(o.dueDate)+
+        ', and there isn\'t cash elsewhere to cover it.';
+    } else {
+      line = 'Move '+money(o.shortfall)+' to '+esc(o.fundingAccount)+' before '+esc(o.dueDate)+' for '+esc(o.name)+'.';
+    }
+    return '<div class="dkv" style="align-items:flex-start"><span class="k" style="color:'+tone+'">'+line+
+      (o.estimated?' <span style="opacity:.7">(estimated)</span>':'')+
+      '</span><span class="v"><button class="btn ghost sm" data-act="obl-snooze" data-arg="'+esc(o.id)+'">I moved it</button></span></div>';
+}
 /* ---- config screen (More → Obligations) --------------------------------- */
 /* v3.72.4 — Scott: "obligations take a long time to load."
    TWO causes, both fixed here.
@@ -9244,27 +10013,52 @@ function oblRows_(){
    Re-draw only when the payload actually CHANGED and the user is not mid-edit:
    repainting under someone's fingers is the bug v3.62 called "state refresh
    without render" in reverse. */
+/* v3.119.0: only inside Calendar. Review round 2: an open form is never redrawn under the person (a Turn off or a
+   Save elsewhere in the section redraws it later, when it closes). */
 function renderObligations(){
   var have = !!state.oblConfig;
-  if(have) drawObligations();
-  else $('#shell').innerHTML = '<h2 class="viewtitle">Obligations</h2><div class="spin"></div>';
-  run('apiObligations').then(function(o){
+  var host = oblHost_(), who = calWho_(), sess = state._sess||0;
+  if(!host || state.view!=='calendar') return;
+  if(state.oblEdit && $('#obl_name')){}
+  else if(have) drawObligations();
+  else host.innerHTML = '<div class="spin"></div>';
+  var p = run('apiObligations').then(function(o){
+    if(calWho_()!==who || (state._sess||0)!==sess) return;   // v3.119.0 (design 9.2 row 3): someone else since - not theirs to see or keep
+    if(seq < oblListApplied_) return;   // review round 3 (R3-2): an older list answer landing after a newer one is dropped
+    oblListApplied_ = seq; state.oblListFailed = false;
     var changed = JSON.stringify(o) !== JSON.stringify(state.oblConfig);
     state.oblConfig = o;
-    if(state.view==='obligations' && (!have || (changed && !state.oblEdit))) drawObligations();
-  }).catch(function(e){ if(!have) fail(e); else console.warn('apiObligations:', e&&e.message||e); });
+    if(oblOnScreen_() && (!have || (changed && !state.oblEdit))) drawObligations();
+    else if(oblOnScreen_() && changed && state.oblEdit) oblListRedraw_();   // R3-2: the list around an open form follows it; the form is not touched
+    if(oblOnScreen_()) calJumpHold_('o');   // review F3: an arrival for Bills & payments stays there
+  }).catch(function(e){
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
+    state.oblListFailed = true;   // R3-2: Save does not decide from a list that did not load
+    if(oblOnScreen_()) calJumpHold_('o');   // N5: a failed list ends its part of the hold too
+    // v3.119.0: a section of Calendar now - a failed first load says so inside it (the month above stays), with Try again
+    var h = oblHost_();
+    if(!have){ if(h && oblOnScreen_()) h.innerHTML = '<div class="note" role="alert" style="padding:8px 0">That didn’t load just now. <button class="btn ghost sm" data-act="obl-retry">Try again</button></div>'; }
+    else console.warn('apiObligations:', e&&e.message||e);
+  });
+  var seq = ++oblListSeq_;   // (hoisted: the answer reads it; set before any answer can land)
+  oblListFlight_ = p; p.then(function(){ if(oblListFlight_===p) oblListFlight_ = null; });
+  return p;
 }
+var oblListSeq_ = 0, oblListApplied_ = 0, oblListFlight_ = null;
 /* The editor needs the pickers; nothing else does. One fetch per session —
    the account list does not change while you are typing into a form. */
 function oblNeedAccounts_(){
   if(state.oblAccounts || state.oblAccountsLoading) return;
   state.oblAccountsLoading = true;
+  var who = calWho_(), sess = state._sess||0;   // v3.119.0: an answer for someone who has since logged out is dropped
   run('apiObligationAccounts').then(function(a){
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
     state.oblAccounts = a; state.oblAccountsLoading = false;
     // v3.109.0: the pickers arrive while you type - keep what is in the form (oblFormRead_ copies it into
     // state.oblEdit, which the redraw renders from)
-    if(state.view==='obligations' && state.oblEdit){ oblFormRead_(); keepInputs_(drawObligations); }
+    if(oblOnScreen_() && state.oblEdit){ oblFormRead_(); keepInputs_(drawObligations); }
   }).catch(function(e){
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
     state.oblAccountsLoading = false;
     toast('Could not load the account list — reopen the editor to retry.');
     console.warn('apiObligationAccounts:', e&&e.message||e);
@@ -9273,19 +10067,10 @@ function oblNeedAccounts_(){
 function oblModeLabel_(m){
   return m==='statement' ? 'Statement balance' : (m==='full-current' ? 'Whatever is owed today' : 'Fixed amount');
 }
-function drawObligations(){
-  var o = state.oblConfig, ed = state.oblEdit;
-  /* v3.72.4: picker fields moved out of `o` into their own lazily-fetched
-     payload. Merged here so every reference below reads the same way, and so a
-     still-loading picker degrades to an empty select rather than an error. */
-  var acc = state.oblAccounts || {};
-  var h = '<button class="backlink" data-act="goview" data-arg="settings">‹ Settings</button>'+
-    '<h2 class="viewtitle">Obligations</h2>'+
-    '<div class="note" style="padding:4px 0 14px">Tell SBC when each card or loan gets paid '+
-    'and which account it comes out of, and it will warn you before the money isn\'t there. '+
-    'Set it once — the amount is read from your balance history each month, so there\'s nothing to keep updating.</div>';
-
-  h += '<div class="card">';
+/* review round 3 (R3-2): the obligations list (moved here unchanged from drawObligations) - so a list answer that lands while
+   the form is open redraws THIS region only (oblListRedraw_), never the form's inputs */
+function oblListHtml_(o){
+  var h = '<div class="card">';
   var live = (o.rows||[]).filter(function(r){ return r.active; });
   if(!live.length) h += '<div class="note" style="padding:12px">Nothing set up yet.</div>';
   // v3.56.9 — WHERE DID THAT NUMBER COME FROM?
@@ -9299,7 +10084,7 @@ function drawObligations(){
   var byId = {}; ((lastRep && lastRep.upcoming) || []).forEach(function(u){ byId[u.id]=u; });
   live.forEach(function(r){
     var u = byId[r.id];
-    h += '<div class="balrow oblrow" style="flex-wrap:wrap">'+   // v3.109.0 (Task 7, C4): oblrow - the name keeps its own line on a phone
+    h += '<div class="balrow oblrow" data-id="'+esc(r.id)+'" style="flex-wrap:wrap">'+   // v3.109.0 (Task 7, C4): oblrow - the name keeps its own line on a phone
       '<span class="nm">'+esc(r.name)+'</span>'+
       '<span class="upd">'+esc(oblModeLabel_(r.mode))+' · due the '+r.dueDay+
         (r.fundingAccount?' · from '+esc(r.fundingAccount):'')+'</span>'+
@@ -9310,7 +10095,25 @@ function drawObligations(){
       '<button class="btn ghost sm" data-act="obl-edit" data-arg="'+esc(r.id)+'">Edit</button>'+
       '<button class="btn ghost sm" data-act="obl-remove" data-arg="'+esc(r.id)+'">Turn off</button></span></div>';
   });
-  h += '</div>';
+  return h+'</div>';
+}
+function oblListRedraw_(){ var el = document.getElementById('oblList'); if(el && state.oblConfig) el.innerHTML = oblListHtml_(state.oblConfig); }
+/* the list as the server sends it carries fixedCents (both back ends); the form edits dollars - exact, from the integer */
+function oblCentsStr_(c){ c = Math.round(Number(c)||0); var a = Math.abs(c); return (c<0 ? '-' : '')+Math.floor(a/100)+'.'+(a%100<10 ? '0' : '')+(a%100); }
+function drawObligations(host){
+  host = host || oblHost_();
+  if(!host || !state.oblConfig) return;   // v3.119.0 (design 8.1): Calendar's Bills & payments - never a page of its own
+  var o = state.oblConfig, ed = state.oblEdit;
+  /* v3.72.4: picker fields moved out of `o` into their own lazily-fetched
+     payload. Merged here so every reference below reads the same way, and so a
+     still-loading picker degrades to an empty select rather than an error. */
+  var acc = state.oblAccounts || {};
+  var h = oblFlaggedHtml_()+   // v3.119.0: no page title and no stale "Settings" back link - a section of Calendar; its warnings + "I moved it" on top
+    '<div class="note" style="padding:4px 0 14px">Tell SBC when each card or loan gets paid '+
+    'and which account it comes out of, and it will warn you before the money isn\'t there. '+
+    'Set it once — the amount is read from your balance history each month, so there\'s nothing to keep updating.</div>';
+
+  h += '<div id="oblList">'+oblListHtml_(o)+'</div>';   // review round 3 (R3-2): the list region, redrawn on its own around an open form
 
   if(ed){
     var sel = function(name, opts, cur){
@@ -9373,11 +10176,11 @@ function drawObligations(){
     h += '</div></div>';
   } else {
     h += '<div class="actions" style="margin-top:14px"><button class="btn" data-act="obl-add">+ Add an obligation</button>'+
-      ((o.rows||[]).length ? '<button class="btn ghost" data-act="obl-check">Check now</button>' : '')+'</div>';
+      ((o.rows||[]).length ? '<button class="btn ghost" data-act="obl-check"'+(state._oblChecking ? ' disabled' : '')+'>'+(state._oblChecking ? 'Checking…' : 'Check now')+'</button>' : '')+'</div>';
   }
   h += '<div class="note" style="padding-top:14px;font-size:12px">Warnings appear on Home under '+
     '<b>Needs attention</b>. SBC never moves money — it tells you to, and the flag clears itself once the transfer lands.</div>';
-  $('#shell').innerHTML = h;
+  host.innerHTML = h;
   var ms = $('#obl_mode');
   if(ms) ms.onchange = function(){ oblFormRead_(); state.oblEdit.mode = ms.value; drawObligations(); };
   var ts = $('#obl_type');
@@ -9410,6 +10213,8 @@ function oblEdit(id){
   var r = (state.oblConfig.rows||[]).find(function(x){ return x.id===id; });
   state.oblEdit = r ? JSON.parse(JSON.stringify(r)) : { mode:'statement', type:'card' };
   oblNeedAccounts_();   // v3.72.4: the pickers are fetched only now
+  // review round 3: both back ends send the fixed amount as fixedCents; the form's Amount field edits fixedAmount (dollars)
+  if(r && state.oblEdit.fixedAmount==null && state.oblEdit.fixedCents!=null && Number(state.oblEdit.fixedCents)) state.oblEdit.fixedAmount = oblCentsStr_(state.oblEdit.fixedCents);
   drawObligations();
 }
 function oblCancel(){ state.oblEdit = null; drawObligations(); }
@@ -9420,18 +10225,68 @@ function oblSave(){
   // a duplicate impossible either way, but the UI shouldn't invite it.
   if(state._oblSaving) return;
   var ed = oblFormRead_();
+  // review round 3 (R3-2): decided at the moment of Save. An Edit whose obligation is in the latest list sends its id. If
+  // the list is on its way or last failed, Save waits for / asks for it first (one request); if the obligation is not in
+  // it, it asks before saving it as a new one. Nothing is decided earlier and nothing sticks.
+  if(ed.id && (oblListFlight_ || state.oblListFailed || !oblListHas_(ed.id))){ oblSaveCheck_(ed); return; }
+  oblSaveSend_(ed, false);
+}
+function oblListHas_(id){ return ((state.oblConfig && state.oblConfig.rows) || []).some(function(r){ return r.id===id && r.active; }); }
+function oblSaveCheck_(ed){
+  var who = calWho_(), sess = state._sess||0;
+  state._oblSaving = true; actBusy('obl-save', true, 'Saving…');
+  var done = function(){ state._oblSaving = false; actBusy('obl-save', false); };
+  var p = oblListFlight_ || (state.oblListFailed ? renderObligations() : null);   // on its way: wait; last failed: ask once
+  var decide = function(){
+    done();
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
+    if(state.oblListFailed){ toast('⚠ Couldn\u2019t check your obligations just now. Try Save again.'); return; }
+    if(oblListHas_(ed.id)){ oblSaveSend_(ed, false); return; }
+    confirmUi('This obligation is no longer set up. Save it as a new one?', 'Save as new').then(function(ok){
+      if(!ok) return;
+      // review round 4 (F3): the answer is acted on against the NEWEST list (one on its way is waited for): if the
+      // obligation is there after all, it is saved as the Edit it is, with its id, and nothing odd is said
+      var again = function(){
+        if(calWho_()!==who || (state._sess||0)!==sess) return;
+        oblSaveSend_(ed, !oblListHas_(ed.id));
+      };
+      if(oblListFlight_) oblListFlight_.then(again, again); else again();
+    });
+  };
+  if(p && p.then) p.then(decide, decide); else decide();
+}
+/* review round 4 (F4): a save without an id is matched by NAME on the server (apiSaveObligation, v3.56.3: normName_ -
+   emoji and variation marks dropped, runs of spaces made one, trimmed, lower case) and UPDATES the obligation of that
+   name. So a new one (Add, or "Save as new") named like another obligation that is set up would overwrite it: it is not
+   sent. A turned-off one of that name is set up again, as the server has always done (nothing live is overwritten). */
+function oblNormName_(v){
+  return String(v || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0E}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function oblNameClash_(name, selfId){
+  var n = oblNormName_(name); if(!n) return null;
+  return ((state.oblConfig && state.oblConfig.rows) || []).filter(function(r){ return r && r.active && r.id!==selfId && oblNormName_(r.name)===n; })[0] || null;
+}
+function oblSaveSend_(ed, asNew){
+  if(state._oblSaving) return;
+  if(asNew || !ed.id){   // review round 4 (F4): never overwrite another obligation by its name
+    var clash = oblNameClash_(ed.name, ed.id||'');
+    if(clash){ toast('\u26a0 Another obligation is already called '+String(clash.name||'')+'. Change the name to save this as a new one.'); return; }
+  }
   var args = {
-    id: ed.id||'', name: ed.name||'', type: ed.type||'card',
+    id: asNew ? '' : (ed.id||''), name: ed.name||'', type: ed.type||'card',
     account: ed.account||'', fundingAccount: ed.fundingAccount||'', mode: ed.mode||'statement',
     closingDay: Number(ed.closingDay)||0, dueDay: Number(ed.dueDay)||0,
     fixedAmount: ed.fixedAmount||'', leadDays: Number(ed.leadDays)||0
   };
   state._oblSaving = true;
   actBusy('obl-save', true, 'Saving…');
+  var who = calWho_(), sess = state._sess||0;   // v3.119.0 review: an answer landing after Log out says nothing to the next person
   run('apiSaveObligation', args).then(function(){
     state._oblSaving = false; actBusy('obl-save', false);
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
     state.oblEdit=null; state.obligations=null;
     toast('Saved ✓');
+    calChanged_();   // review round 2 (N2): the month above shows bills - ask again
     renderObligations();
     // v3.56.3: the save writes the row and returns — it does NOT scan (that hung
     // the button). The hourly pulse fills the warnings; "Check now" on this
@@ -9439,15 +10294,23 @@ function oblSave(){
     refreshBoot().catch(function(e){ console.warn('boot after obligation save:', e&&e.message||e); });
   }).catch(function(e){
     state._oblSaving = false; actBusy('obl-save', false);
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
     toast('⚠ '+(e.message||e));
   });
 }
 /* Force the scan on demand. A READ, so the 30s abort applies and a slow one
    fails cleanly instead of hanging — the opposite of what Save used to do. */
 function oblCheckNow(){
+  if(state._oblChecking) return;   // v3.119.0 review F7: one check in flight (a redraw draws the button as working, disabled)
+  var tok = state._oblChecking = {};
+  var free = function(){ if(state._oblChecking===tok) state._oblChecking = null; };
   actBusy('obl-check', true, 'Checking…');
+  var who = calWho_(), sess = state._sess||0;   // v3.119.0: an answer for someone who has since logged out is dropped
   run('apiObligationsFlags', { fresh:true }).then(function(f){
-    actBusy('obl-check', false);
+    actBusy('obl-check', false); free();
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
+    var prev = (state.boot && state.boot.attention && state.boot.attention.obligations) || state.obligations;
+    if(calPrint_(prev||null)!==calPrint_(f||null)) calChanged_();   // R3-3: the facts, not the minute (asOf)   // review round 2 (N2): a check that changed something
     state.obligations = f;
     // v3.56.12 — Scott: "the numbers are not updating."
     // Check now fetched a fresh report, stored it, and REPAINTED NOTHING. You
@@ -9459,10 +10322,11 @@ function oblCheckNow(){
     if(state.boot && state.boot.attention) state.boot.attention.obligations = f;
     toast(f && f.anyFlagged ? (f.flagged.length+' need'+(f.flagged.length===1?'s':'')+' attention — see Home')
                             : 'Nothing needs attention ✓');
-    if(state.view==='obligations') drawObligations();
+    if(oblOnScreen_()) drawObligations();   // v3.119.0: Bills & payments, inside Calendar
     else if(state.view==='dash') renderDash();
   }).catch(function(e){
-    actBusy('obl-check', false);
+    actBusy('obl-check', false); free();
+    if(calWho_()!==who || (state._sess||0)!==sess) return;
     toast('⚠ Check failed: '+(e.message||e));
   });
 }
@@ -9474,10 +10338,12 @@ function oblRemove(id){
   .then(function(ok){ if(ok) oblRemoveNow_(id); });
 }
 function oblRemoveNow_(id){
+  var who = calWho_(), sess = state._sess||0, mine = function(){ return calWho_()===who && (state._sess||0)===sess; };   // v3.119.0 review
   run('apiRemoveObligation', { id:id }).then(function(){
-    state.obligations=null; toast('Turned off ✓'); renderObligations();
+    if(!mine()) return;
+    state.obligations=null; toast('Turned off ✓'); renderObligations(); calChanged_();   // review round 2 (N2)
     refreshBoot().catch(function(){});
-  }).catch(function(e){ toast('⚠ '+(e.message||e)); });
+  }).catch(function(e){ if(mine()) toast('⚠ '+(e.message||e)); });
 }
 
 /* ---- v3.54: "Refresh app data from sheet" (Settings) ---------------------
@@ -11345,7 +12211,7 @@ function renderMore(){
        suffix, inherited from the old Settings row that the v3.56.5 pass never
        reached, and I copied it onto More in v3.72.1 without noticing. */
     ['goals','Goals'],   // v3.75.0
-    ['obligations','Obligations'],
+    ['calendar','Calendar'],   // v3.119.0: Obligations moved inside Calendar (Bills & payments)
     ['accounts','Accounts'],
     ['reports','Reports & Wealth <span class="beta inline">BETA</span>']]);   // v3.91.0: Wealth lives inside Reports
   h += settingsSectionLabel('APP')+settingsList([['settings','Settings']]);
@@ -11398,6 +12264,13 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.119.0', d:'Dec 8, 2026', items:[
+    'New (beta): Calendar. Your month on one page \u2014 money in and out by day, card and loan payments, statement closing days, expected paydays and goal dates. See it as a month or as a list, and tap a day for the details.',
+    'Obligations now lives inside the Calendar as Bills & payments. Everything it did is still there, and old links and alerts open it.',
+    'Home\u2019s Obligations card is now This week: what is due in the next 7 days, and paydays once you have opened the Calendar.',
+    'Privacy fix: after one person logs out, the next person to sign in on the same browser no longer sees anything of theirs, even for a moment.',
+    'Log out now checks first. If a change is still saving, it asks before logging out so nothing is lost without you knowing.',
+    'Fixed: editing an obligation with a fixed amount shows the amount, and a new obligation can no longer take over another one with the same name.' ]},
   { v:'v3.118.31', d:'Dec 2, 2026', items:[
     'Changing your Home layout, density, birthday or the order on Balances saves faster.' ]},
   { v:'v3.118.27', d:'Dec 1, 2026', items:[
@@ -11687,7 +12560,7 @@ var PUSH_KIND_LABELS = {
   sync: ['Sync or save problems', 'When the hourly sync keeps failing, or a change didn’t reach your Tiller sheet.']
 };
 var PUSH_KINDS_ALL = ['inbox','freeze','obligations','sync'];
-var PUSH_OPEN_VIEWS = { dash:1, inbox:1, obligations:1 };
+var PUSH_OPEN_VIEWS = { dash:1, inbox:1, obligations:1, calendar:1 };   // v3.119.0: obligations stays (phones hold old notifications) - go() opens Calendar at Bills & payments
 var PUSH_ON_KEY = 'sbcPushOn', PUSH_KINDS_KEY = 'sbcPushKinds', PUSH_HEAL_KEY = 'sbcPushHealAt';
 
 function pushIsIOS_(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
@@ -11973,6 +12846,7 @@ function pushOnMessage_(ev){
     toast('🔔 '+(n.title||'SBC Money')+(n.body ? ' — '+n.body : ''), { label:'Open', fn:function(){ go(view); } });
   }
   if(state.boot && (n.kind==='inbox' || n.kind==='sync')) refreshBootSoon_().then(function(){ if(state.view==='dash') renderDash(); });
+  if(n.kind==='inbox' || n.kind==='sync') calChanged_();   // v3.119.0 review round 2 (N4): new transactions - the Calendar asks again
 }
 /* v3.85.0: #wealth/<tab> survives a reload (one route per tab). Only Wealth restores from the
    hash - every other page still opens on Home, as before. */
@@ -12685,7 +13559,7 @@ function renderMaintenance(){
     '<div class="actions" style="margin-top:16px"><button class="btn ghost" data-act="cleanup-open">\u2728 Tidy up transactions from before my start date</button></div>'+
     '<div class="note" style="padding:6px 2px 0">Before this update, approving a transaction dated before your start date took money out of its envelope even though your bank balance already included it. This finds those, shows you every number, and puts the money back in one step (undoable). If there is nothing to fix it says so.</div>'+
     /* v3.109.0 (1A.2) */
-    '<div class="actions" style="margin-top:16px"><button class="btn ghost" data-act="hist-open">\u23ea Bring in my Tiller history</button></div>'+
+    '<div class="actions" style="margin-top:16px"><button class="btn ghost" data-act="hist-open">\u23ea Bring in my Tiller history</button></div>'+histStoppedNote_()+
     '<div class="note" style="padding:6px 2px 0">Copies your Tiller transactions from before your start date into SBC, so Transactions, Reports and suggestions know them. Your envelopes don\u2019t change. It shows you the count first, skips anything SBC already has, and can be undone from History.</div>'+
     '<div class="actions" style="margin-top:16px"><button class="btn ghost" data-act="mirror-refresh">\u21bb Refresh app data from sheet</button></div>'+
     '<div class="note" style="padding:6px 2px 0">Re-reads envelopes, inbox, transactions and journal straight from your companion sheet and tells you exactly what it did. Use it if a repair was made in the sheet or the Apps Script editor and the app still shows the old numbers \u2014 otherwise it catches up on its own within the hour. It will say <b>Skipped</b> if one of your own saves hasn\u2019t reached the sheet yet (see the banner on Home).</div>'+
@@ -13429,10 +14303,15 @@ function deleteAccountRun_(){
   // ignored via data-busy) and a second start while one is running is ignored, until the answer comes back.
   if(state.deleting) return;
   state.deleting = true;
+  /* review round 4 - the rule for Delete my account: it does not wait for the books it deletes. Saves queued or waiting
+     for a sign-in are not sent (their callers say so); the one already on the wire finishes first (one write at a time:
+     the delete queues behind it, and a write is never cut off). Round 5 (N7): no write that STARTS after this is sent
+     (writeTrack_ refuses while state.deleting). Round 6 (R6-2): once deleted, the session ends whatever is still out
+     (signOutNow_ while state.deleting: no question); callers of anything out are told first. */
+  writesDrop_('Not saved \u2013 your account is being deleted.');   // after the delete nothing is out: signOutNow_ logs out at once
   {
     $('#ovl').innerHTML = '<div class="ovl" data-busy="1" role="alertdialog" aria-busy="true" aria-label="Deleting your account"><div class="panel confirm"><div class="cmsg">One moment… deleting your account. Please keep this page open.</div><div class="spin"></div></div></div>';
-    run('apiDeleteAccount', 'DELETE').then(function(r){
-      state.deleting = false;
+    run('apiDeleteAccount', 'DELETE').then(function(r){   // state.deleting stays until Log out clears it (R6-2)
       var errs = (r && r.errors) || [];
       var db = (r && r.database) || {};
       var msg = (r && r.member)
@@ -13709,7 +14588,7 @@ function adminRemove(em){
    what is in memory before it asks for fresh data. On a shared computer the next person to sign
    in could see the last person's net worth. This is the rest of the list. */
 var PERSON_KEYS_ = ['sbcSnapshot','sbcDashLayout','sbcBday','sbcReport2','sbcReconciled','sbcEnvOpen','sbcBdayNudge','sbcTags',
-  'sbcBooksCheck_v31090','sbcBooksDismiss_v31090'];   // post-v3.113.1 (lane UI-H, H1): the books check's cached answer and its "dismissed" mark are this person's
+  'sbcBooksCheck_v31090','sbcBooksDismiss_v31090', 'sbcCalView', 'sbcOblSnooze'];   // post-v3.113.1 (lane UI-H, H1): the books check's cached answer and its "dismissed" mark are this person's
 function forgetPerson_(){
   PERSON_KEYS_.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
   state.wealth = null; state.history = null; state.rules = null; state.obligations = null;
@@ -13719,10 +14598,51 @@ function forgetPerson_(){
   state.prestartDef = null; state.prestartAsking = null;   // v3.109.0 (Task 9)
   state.rulesFromSheetUntil = 0;
   spentForget_();   // v3.114.0 (lane SPENT): where this person's money went is theirs
+  // v3.119.0 (lane CAL-UI, design 9.2 row 3 / 9.4): Obligations' list and half-filled form were never cleared - after Log
+  // out the next person on this browser saw the last person's obligation rows until the server answered. The Calendar
+  // holds this person's months, paydays, day sheet and Month | List choice (sbcCalView is in PERSON_KEYS_): all go.
+  state.oblConfig = null; state.oblEdit = null; state.oblAccountsLoading = false; state._oblSaving = false; state._oblChecking = null;
+  calForget_();
   state.books = null; booksAsked_ = false;   // post-v3.113.1 (lane UI-H, H1): the books check in memory is this person's too; the next person's runs afresh
+}
+/* review round 4 (F2): Log out lets go of EVERY "busy / saving / loading / asking / in flight" mark and timer of this person.
+   Their answers never land after Log out (ownerGuard_), so a mark that only its answer clears would stay set and the
+   control would stay dead for the same person signing back in. state's marks are found by NAME (PERSON_MARK_RE_), so a
+   mark added later is cleared too; the module's own marks and timers are listed here (v31190_CAL_flags_test discovers
+   them from this file and fails when one is neither cleared here nor in its allow-list). */
+var PERSON_MARK_RE_ = /(busy|saving|loading|inflight|flight|asking|asked|checking|refreshing|reval|importing|deleting|pending|running|sending|undoing|holds|recheck|failed)/i;
+/* Not marks: the write overlays. They hide a card approved / un-approved or a Move made until its write-back lands (or
+   their own time limit) - clearing them would let a card approved just before Log out show again and be approved twice by
+   the same person coming back. Another person never sees them: a different sign-in reloads the page (onCredential). */
+var PERSON_MARK_KEEP_ = { pendingApproved:1, pendingUnapproved:1, pendingMoves:1 };
+function personMarksClear_(){
+  Object.keys(state).forEach(function(k){
+    if(!PERSON_MARK_RE_.test(k) || PERSON_MARK_KEEP_[k]) return;
+    var v = state[k];
+    state[k] = typeof v==='boolean' ? false : typeof v==='number' ? 0 : typeof v==='string' ? '' : Array.isArray(v) ? [] :
+      (v && typeof v==='object' && typeof v.then!=='function') ? {} : null;
+  });
+  state.rulePrev = null; state.recent = { items:null, loading:false };
+  if(state.push){ state.push.loading = false; state.push.busy = false; }
+  rbInFlight_ = null; rbAgain_ = false; rbStartedAt_ = 0;
+  spentFlight_ = null; oblListFlight_ = null; state.oblListFailed = false;
+  Object.keys(calFlight_).forEach(function(k){ delete calFlight_[k]; });
+  try{ ruleBusyEnd_(); }catch(e){}
+  clearTimeout(rulePrevTimer_); rulePrevTimer_ = null;
+  clearTimeout(undoSlowT_); undoSlowT_ = 0;
+  clearTimeout(homeReval_._t); homeReval_._t = null;
+  clearTimeout(homeSave._t); homeSave._t = null;
+  clearTimeout(envSearchWire_._t); envSearchWire_._t = null;
+  try{ Object.keys(tillerLater_._t).forEach(function(n){ tillerLater_(n, 0); }); }catch(e){}
+  tillerRecheckClear_();
+  confirmHeld_.splice(0).forEach(function(c){ c.res(false); });   // a confirm held behind the Log-out question: "no" - the session is over
+  if(histRunFor_){ histStopped_ = histRunFor_; histRunFor_ = ''; }   // an import running at Log out stops (it is driven from this page)
 }
 var LAST_EMAIL_KEY = 'sbcLastEmail';
 function signOut(){
+  if(typeof state!=='undefined' && state.deleting){ toast('Your account is being deleted \u2013 one moment.'); return; }   // R7-1: the delete is not a change still saving
+  homeSaveFlush_();
+  if(writesOut_.length){ signOutNow_(); return; }   // review round 5: something still saving - ONE question, the one that says so
   confirmUi('Log out of SBC Money?', 'Log out').then(function(ok){
     if(!ok) return;
     signOutNow_();
@@ -13730,6 +14650,9 @@ function signOut(){
 }
 /* v3.102.7: the sign-out itself, without the question (Delete my account ends here too). */
 function signOutNow_(){
+  var how = arguments[0] || (state.deleting ? 'now' : '');   // rounds 5-6: ask if still saving (R6-2: not once deleted)
+  if(!how && typeof logoutAsk_==='function' && logoutAsk_(function(){ logoutAnyway_(signOutNow_); })) return;
+  if(typeof logoutTold_==='function' && logoutTold_(how)) return;
   // v3.109.0 (Task 9, N1): the device leaves notifications with the sign-in still valid. Everything of this person is
   // cleared NOW; only the sign-in token itself is kept until the server has been told (at most 3 s), and is then
   // cleared - unless someone has signed in again in the meantime (then their new token stays).
@@ -13738,9 +14661,9 @@ function signOutNow_(){
   var pf; try{ pf = pushForgetDevice_(); }catch(e){ pf = null; }
   var dropAuth = function(){ if(auth.token === tok0){ auth = { token:'', email:'', exp:0 }; persistAuth(); } };
   if(pf && pf.then) pf.then(dropAuth, dropAuth); else dropAuth();
-  signOutClear_();
+  signOutClear_(how==='anyway');
 }
-function signOutClear_(){
+function signOutClear_(lost){
   {
     try{ localStorage.removeItem('sbcAuth'); }catch(e0){}   // v3.109.0 (Task 9): not kept on the device while the 3 s run
     try{ google.accounts.id.disableAutoSelect(); }catch(e){}
@@ -13762,6 +14685,16 @@ function signOutClear_(){
     try{ localStorage.removeItem(TAG_CACHE_KEY); }catch(e5){}   // v3.108.0
     state.tagRecent = []; state.tagCache = null; state.tagsList = null; state.inboxTags = {}; state.inboxStay = {};
     forgetPerson_();   // v3.108.0 (11/10 review, finding 7)
+    // v3.119.0 review round 3 (X1): answers to the previous person never land (ownerGuard_), so every "already asking" mark
+    // they would have cleared is let go here - the next person's own requests are SENT, never joined to the old ones.
+    // Writes queued but not yet sent were the previous person's: they are not sent under the next person's sign-in.
+    rbInFlight_ = null; rbAgain_ = false; rbStartedAt_ = 0;
+    state.registerLoading = false; state.dashSeriesLoading = false; state.balancesLoading = false; state.reportLoading = false;
+    state.goalsLoading = null; state.rulesLoading = null; state.wealthLoading = null;
+    state.busyHolds = {}; state.ibxBusy = {}; state.ibxUndoing = {}; state.txnBusy = {};
+    try{ mutationQueue_.splice(0).forEach(function(j){ try{ j.reject(new Error('Logged out')); }catch(x){} }); }catch(e10){}
+    writesOut_ = [];   // review round 5: nothing pending, or "Log out anyway" rejected the unsent ones; a write still on the wire is not this session's any more
+    personMarksClear_();   // review round 4 (F2): every busy / saving / loading / in-flight mark and timer of this person
     // round 2 (F5, lane UI-H): this session is over. Answers still out are dropped (boot / dashFetchDash check
     // _sess), nothing is saved back (saveSnapshot_ checks _signedOut), and what was painted leaves the page.
     state._sess = (state._sess||0) + 1; state._signedOut = true;
@@ -13772,7 +14705,7 @@ function signOutClear_(){
     pushLastCount_ = null; try{ updateBadges(inboxCountEff_()); }catch(e9){}
     var si = $('#signin'); if(si) si.style.display = 'flex';
     if(gsiUp) try{ google.accounts.id.prompt(); }catch(e2){}
-    toast('Logged out');
+    toast(lost ? 'Logged out. Changes that were still saving may not have been saved.' : 'Logged out');
   }
 }
 
@@ -14336,18 +15269,28 @@ function historyAsk_(p){
     (p.noEnvelope ? p.noEnvelope+' in categories you have no envelope for ('+(p.noEnvelopeTop||[]).map(function(x){ return x.name; }).join(', ')+') stay in Tiller. ' : '')+
     'You can undo it from History.';
 }
+var histRunFor_ = '', histStopped_ = '';   // review round 4: whose import was running / stopped by a Log out (an email; never shown)
+function histStoppedNote_(){
+  var me = String(auth.email||'').toLowerCase();
+  if(!histStopped_ || histStopped_ !== me) return '';
+  return '<div class="note" style="margin-top:10px">Bringing in your Tiller history stopped when you logged out. What came in is kept \u2014 press the button to carry on.</div>';
+}
 function historyRun_(soFar){
+  histRunFor_ = String(auth.email||'').toLowerCase(); histStopped_ = '';
   // v3.109.0 (Task 7, browser test W4): the first call says "Bringing in your history…"; each next call keeps the
   // "Bringing in… N so far" count it was given (it used to be overwritten at once)
   state.histBusy = true; actBusy('hist-open', true, soFar ? 'Bringing in\u2026 '+soFar+' so far' : 'Bringing in your history\u2026');
   run('apiHistoryImport').then(function(r){
     if(!r.done){ return historyRun_((r.written||0)+(r.inboxed||0)); }
+    histRunFor_ = '';
     state.histBusy = false; actBusy('hist-open', false, HIST_LBL_);
     toast(r.nothing ? 'Nothing to bring in \u2014 SBC already had it all.'
       : 'Brought in '+r.written+' past transaction'+(r.written===1?'':'s')+' \u2713 Your envelopes did not change.'+
         (r.inboxed ? ' '+r.inboxed+' are waiting in your Inbox.' : ''));
     return run('apiRefreshMirror').catch(function(){}).then(function(){ invalidateData(); return booksCheck_(true); });   // v3.109.0: the first-step card follows
   }).catch(function(e){
+    if(histRunFor_ && (state._signedOut || /you logged out/.test(String(e && e.message)))) histStopped_ = histRunFor_;   // stopped by a Log out: said on return
+    histRunFor_ = '';
     state.histBusy = false; actBusy('hist-open', false, HIST_LBL_);
     toast('\u26a0 '+(e.message||e)+' \u2014 nothing is lost; run it again and it carries on.');
   });
@@ -14730,12 +15673,21 @@ function renderHowTo(){
 
   S('🏦','Autopay — will the cash be in the right account?',
     P('Envelopes answer <i>“is this money spoken for?”</i> They say nothing about <b>which account</b> it is sitting in. You can be perfectly on budget and still bounce a card payment because the cash is in savings and the autopay hits checking.')+
-    P('That\u2019s what <b>More → Obligations</b> is for. Once per card or loan: what it is, <b>which account it is paid from</b>, how the amount is decided, the closing and due days, and how many days ahead you want warning. Nothing to update month to month — it reads your own balance history. The account pickers list every account your balance history reports on; an account marked <b>Hide</b> on the Tiller Accounts tab never appears here.')+
+    P('That\u2019s what <b>Bills & payments</b> is for, at the bottom of <b>Calendar</b> (<b>More → Calendar</b> on a phone). Once per card or loan: what it is, <b>which account it is paid from</b>, how the amount is decided, the closing and due days, and how many days ahead you want warning. Nothing to update month to month — it reads your own balance history. The account pickers list every account your balance history reports on; an account marked <b>Hide</b> on the Tiller Accounts tab never appears here.')+
     B('<b>Statement balance</b> — what the card owed just after it closed; what autopay-in-full actually takes.')+
     B('<b>Whatever is owed today</b> — for a card you pay off as you go.')+
     B('<b>A fixed amount</b> — a mortgage or car payment. You type the number.')+
-    P('The <b>Obligations</b> card on Home then lists what leaves in the next 30 days with the account it comes from. <b>Green</b>: the money is there. <b>Amber</b>: it isn\u2019t, but you have it elsewhere — <i>“Move $340 to checking before the 15th for Discover”</i>. <b>Red</b>: not there and not anywhere else. <b>Grey</b>: that account\u2019s balance hasn\u2019t moved in days, so SBC won\u2019t guess — see “When a balance is frozen”.')+
-    PL('<b>“I moved it” hides the warning for three days and records nothing.</b> That is deliberate: the real transfer arrives in your Inbox on its own as two transactions. It is deliberately pessimistic — today\u2019s money against what leaves, never counting on a paycheck first. Want the answer this second? <b>Obligations → Check now</b>.'), {g:'tools'}),
+    P('The <b>This week</b> card on Home then lists what leaves in the next 7 days with the account it comes from. <b>Green</b>: the money is there. <b>Amber</b>: it isn\u2019t, but you have it elsewhere — <i>“Move $340 to checking before the 15th for Discover”</i>. <b>Red</b>: not there and not anywhere else. <b>Grey</b>: that account\u2019s balance hasn\u2019t moved in days, so SBC won\u2019t guess — see “When a balance is frozen”.')+
+    PL('<b>“I moved it” hides the warning for three days and records nothing.</b> That is deliberate: the real transfer arrives in your Inbox on its own as two transactions. It is deliberately pessimistic — today\u2019s money against what leaves, never counting on a paycheck first. Want the answer this second? <b>Check now</b> in Bills & payments.'), {g:'tools'}),
+
+  S('📅','Calendar — your month on one page',
+    P('<b>Calendar</b> (in the sidebar on a computer, <b>More → Calendar</b> on a phone) puts the month on one page: what already happened — money in and out, day by day — and what is coming: card and loan payments, statement closing days, expected paydays and goal dates.')+
+    B('<b>Month</b> or <b>List</b> switches the view; a phone starts on List. Your choice is remembered on this device. <b>‹</b> and <b>›</b> move a month; <b>Today</b> comes back.')+
+    B('What already happened is filled in; what is expected is outlined. Colour means something needs you: a payment that is late, or a bill the account can’t cover.')+
+    B('Tap a day for everything on it. A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
+    B('<b>In</b>, <b>Out</b> and <b>Net so far</b> under the month count only what already happened. Out follows the same rule as <b>Spent this month</b>: transfers between your accounts and card payments aren’t spending. <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
+    B('Expected paydays are a guess from your own past paychecks, one for each place you are paid. A paycheck that comes at no steady rhythm is not guessed at.')+
+    PL('Accounts you have hidden are not on the calendar, so its Out can be lower than the Spent this month card. <b>Bills & payments</b>, under the month, is where Obligations lives now: add, edit, <b>Check now</b> and <b>I moved it</b> work as before.'), {g:'tools'}),
 
   S('🗓️','Budget & paychecks',
     P('<b>Settings → Budget & paychecks</b> decides what Home\u2019s <b>Funded</b> card measures you against. Default is <b>your funding plans</b>: each plan has a <b>How often</b> (once a month, every paycheck, or paycheck 1 / 2 / 3), and each is <b>In the budget</b> Automatic (the plan you used most recently for that How often), Always or Never — so old or seasonal plans can stay saved without counting.')+
@@ -14774,7 +15726,7 @@ function renderHowTo(){
     PL('⚠ <b>A manual account is a balance, not a spending account.</b> It will never have transactions and nothing you spend from it touches an envelope. That\u2019s right for an HSA or a car. It is <i>not</i> the way to track cash in your wallet — for that, keep an envelope and let the money live in the pool.'), {g:'trust'}),
 
   S('📊','Checking on yourself',
-    B('<b>Home</b> (the Dashboard) — available to fund, Funded, Spent this month, Budget health, Obligations, Goals, recent transactions. Tap <b>Customize</b> at the top to show, hide or reorder the cards. On a phone, <b>Inbox</b> and <b>Budget health</b> sit side by side right under Available to fund; while everything is accounted for Budget health is a small card, and a tap opens the details (<b>Show less</b> folds it). If anything needs your attention it shows in full by itself. Tap <b>Spent this month</b> to see which envelopes the money went to, then tap an envelope to see its transactions.')+
+    B('<b>Home</b> (the Dashboard) — available to fund, Funded, Spent this month, Budget health, This week, Goals, recent transactions. Tap <b>Customize</b> at the top to show, hide or reorder the cards. On a phone, <b>Inbox</b> and <b>Budget health</b> sit side by side right under Available to fund; while everything is accounted for Budget health is a small card, and a tap opens the details (<b>Show less</b> folds it). If anything needs your attention it shows in full by itself. Tap <b>Spent this month</b> to see which envelopes the money went to, then tap an envelope to see its transactions.')+
     B('<b>Envelopes</b> — every balance at a glance; negatives in red. Tap one for its full Activity (every movement names the other envelope — tap to jump). With dozens of envelopes, type in the <b>Find an envelope…</b> box at the top. <b>Hide from lists</b> quiets an envelope you never want to see (it stays pickable, leaves the list, and stops counting toward available to fund); <b>Archive</b> is for one that is finished for good.')+
     B('<b>Transactions</b> — everything approved; search by description, filter by account or envelope, tap a row for its choices (move it, split it, tags, a note, or un-approve it), or <b>🏷 Tag many</b> to tag a whole trip at once. The search box finds words in notes too.')+
     B('<b>Reports</b> — pick <b>Weekly / Monthly / Quarterly / Yearly</b> and step through periods with ◀ ▶; every report is scoped to your <b>spending accounts</b> and filters by group, envelope, or tag. Start on <b>Period summary</b>.')+
@@ -14842,7 +15794,7 @@ function renderHowTo(){
     B('<b>Reconcile accounts</b> — bank balance vs. what SBC thinks, per account, with <b>Reconcile to bank</b> at the top, the <b>Feed check</b> and the manual-balance ✎. New accounts are added in Tiller, never here — see “An account with no feed”.')+
     B('<b>Remove a transaction</b> — for a duplicate or an orphan Tiller no longer has; anything Tiller still has is protected. Logged and undoable from History.')+
     B('<b>Access</b> — who can sign in to <i>your</i> budget; add a partner\u2019s email here.')+
-    B('<b>More</b> (phone) — the pages the five tabs have no room for: Transactions, Fund, Goals, Obligations, Accounts, Reports, and Settings. On a computer these all live in the left sidebar instead.')+
+    B('<b>More</b> (phone) — the pages the five tabs have no room for: Transactions, Fund, Goals, Calendar, Accounts, Reports, and Settings. On a computer these all live in the left sidebar instead.')+
     B('<b>Sign-ins & activity</b> — every sign-in and who changed what (Settings → Records).')+
     B('<b>Accounts in Budget health</b> — which account groups count as cash and debt for the honesty check (Settings → Set up).')+
     B('<b>Appearance</b> — Settings → Display. <b>Automatic</b> follows your phone or computer: dark when it is set to dark, light when it is not. Or pick <b>Light</b> or <b>Dark</b> to keep one. Each device keeps its own choice.')+
@@ -14862,7 +15814,7 @@ function renderHowTo(){
     B('<b>Every few days (1 min):</b> clear the Inbox; glance at an envelope before a big purchase.')+
     B('<b>Monthly (10 min):</b> review Reports, adjust your funding plan to real life, cover any negative envelopes, glance at <b>Goals</b> — are you on pace?')+
     B('<b>Once per device (1 min):</b> <b>Settings → Notifications → Turn on</b>, so the app tells you when something needs you.')+
-    P('<b>Once, ever (5 min):</b> enter your autopays under <b>More → Obligations</b> — every card and loan that pays itself. After that it warns you on its own.')+
+    P('<b>Once, ever (5 min):</b> enter your autopays under <b>Calendar → Bills & payments</b> — every card and loan that pays itself. After that it warns you on its own.')+
     PL('Consistency beats perfection. A slightly-wrong budget you touch every payday beats a perfect one you abandon.'), {g:'reference'})
   ];
   if(howtoMode_==='sections') return HOWTO_SECTIONS;
@@ -14970,8 +15922,31 @@ function doUndo(opId){
 }
 
 /* ============================ confirm dialog ============================ */
+var confirmHeld_ = [];
+/* review round 5 (N5): a confirm that comes (a late read's own question) while the Log-out question is open is HELD,
+   not shown over it: after Cancel it opens as it would have; after "Log out anyway" it is answered "no" (session over) */
+function confirmHeldOpen_(no){
+  var h = confirmHeld_.splice(0);
+  h.forEach(function(c){ if(no || state._signedOut) c.res(false); else confirmUi(c.msg, c.label).then(c.res); });
+}
+/* review round 6 (R6-1a): a confirm overwritten in #ovl by anything else (a panel drawn straight into it) is answered
+   "no" at that moment - found by its own id (data-cfm) - so no confirm is ever pending but invisible; the confirms held
+   behind a replaced Log-out question are answered "no" with it. Run by an observer on #ovl, and before any confirm opens. */
+var confirmSeq_ = 0, confirmObs_ = null;
+function confirmSweep_(){
+  var r = state.confirmRes; if(!r) return;
+  var o = document.getElementById('ovl');
+  if(String(o && o.innerHTML || '').indexOf('data-cfm="'+r._cfm+'"') >= 0) return;   // still on screen
+  state.confirmRes = null; state.confirmFrom = null;
+  if(r._logout) confirmHeld_.splice(0).forEach(function(c){ c.res(false); });
+  try{ r(false); }catch(e){}
+}
 function confirmUi(msg, label){
+  if(msg!==LOGOUT_ASK_ && logoutOpen_()) return new Promise(function(res){ confirmHeld_.push({ msg:msg, label:label, res:res }); });
+  if(!confirmObs_){ try{ confirmObs_ = new MutationObserver(confirmSweep_); confirmObs_.observe(document.getElementById('ovl'), { childList:true }); }catch(e){ confirmObs_ = 1; } }
+  var cfm = ++confirmSeq_;
   return new Promise(function(res){
+    res._cfm = cfm;
     // v3.22: a second dialog opening over a pending one silently orphaned the
     // first promise (its .then never ran). Resolve it as "cancelled" first.
     if(state.confirmRes){ var prev=state.confirmRes; state.confirmRes=null; try{ prev(false); }catch(e){} }
@@ -14981,7 +15956,7 @@ function confirmUi(msg, label){
        Escape cancels, and focus goes back to what opened it. */
     state.confirmFrom = document.activeElement || null;
     var danger = !CONFIRM_NEUTRAL_.test(String(label||''));   // v3.110.0 (Task 6, rule b): Cancel first unless the box is neutral
-    $('#ovl').innerHTML = '<div class="ovl" data-act="confirm-no"><div class="panel confirm" role="alertdialog" aria-modal="true"'+(danger?'':' data-neutral="1"')+' aria-label="'+esc(label||'Confirm')+'">'+
+    $('#ovl').innerHTML = '<div class="ovl'+(msg===LOGOUT_ASK_ ? ' ovltop' : '')+'" data-act="confirm-no" data-cfm="'+cfm+'"><div class="panel confirm" role="alertdialog" aria-modal="true"'+(danger?'':' data-neutral="1"')+' aria-label="'+esc(label||'Confirm')+'">'+
       '<div class="cmsg">'+esc(msg)+'</div>'+
       '<div class="actions" style="justify-content:flex-end">'+
       '<button class="btn ghost" data-act="confirm-cancel">Cancel</button>'+
@@ -15452,6 +16427,17 @@ document.addEventListener('click', function(ev){
     case 'obl-remove': oblRemove(arg); break;
     case 'obl-check': oblCheckNow(); break;
     case 'obl-snooze': oblSnooze(arg); break;
+    case 'obl-retry': renderObligations(); break;        // v3.119.0 (lane CAL-UI): Bills & payments' Try again
+    case 'cal-prev': calGo_(-1); break;                   // v3.119.0: the Calendar
+    case 'cal-next': calGo_(1); break;
+    case 'cal-today': calGo_(0); break;
+    case 'cal-mode': calMode_(arg); break;
+    case 'cal-day': calDayOpen_(arg); break;
+    case 'cal-item': calItem_(arg); break;
+    case 'cal-sheet-back': calSheetBack_(); break;
+    case 'cal-sheet-close': if(arg==='x' || ev.target===el) calSheetClose_(); break;
+    case 'cal-retry': calRetry_(); break;
+    case 'cal-reask': calReask_(); break;   // back-end round 2: "Couldn't check your bills" Try again
     case 'wb-retry': wbRetry(arg); break;         // v3.60
     case 'wb-discard': wbDiscard(arg); break;     // v3.60
     case 'recon-dormant-toggle': state.showDormant = !state.showDormant; drawReconcile(); break;
