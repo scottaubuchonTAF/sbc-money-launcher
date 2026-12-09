@@ -2099,11 +2099,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.119.2';
+var FE_VERSION = 'v3.119.3';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.119.2+20261208.2042';
+var BUILD_ID = 'v3.119.3+20261209.0939';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -12428,6 +12428,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.119.3', d:'Dec 9, 2026', items:[
+    'Calendar: money in now counts everything you received that isn\u2019t a transfer \u2014 paychecks, and also refunds and money people pay you back \u2014 once it is in an envelope. Before, only income counted, so money paid back to you showed as spent on the way out and nothing on the way in.' ]},
   { v:'v3.119.2', d:'Dec 8, 2026', items:[
     'The Calendar now uses colour, the same way everywhere: Spent, In, Bill, Late, Paid, Payday, Closes and Goal each have one colour and one label, in the month, the list, the day view, Bills & payments and Home\u2019s This week card. A legend sits above the month.',
     'A day with both spending and money in shows two lines, Spent then In.',
@@ -15858,8 +15860,8 @@ function renderHowTo(){
     B('In <b>Month</b>, each day that has passed shows one figure: what you <b>spent</b> that day. Money that came in shows on a smaller line under it (“+$1,825.00 in”) and is never added to the spent figure. A small ring by the date means something from that day is still waiting in your Inbox.')+
     B('What is scheduled stays on the month with its whole name and amount: card and loan payments, expected paydays, statement closing days and goal dates. A busy day shows three and “+N more”. On a phone a day shows short labels instead (bill, pay, close, goal); the names are in the day and in List.')+
     B('Colours say what a thing is, the same everywhere on the Calendar: <b>Spent</b> rose, <b>In</b> (money in) green, a <b>Bill</b> due amber (“short” when the account can’t cover it), <b>Late</b> solid red, <b>Paid</b> grey, an expected <b>Payday</b> outlined in green, a statement that <b>Closes</b> slate, a <b>Goal</b> violet. The legend above the month says it too. A day that had both shows Spent first, then In — never netted.')+
-    B('Tap a day to see its plus and minus: what was spent and what came in, then everything on it under Scheduled, Spent, Money in and Not counted (transfers, refunds and rows dated ahead). A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
-    B('<b>Spent</b>, <b>In</b> and <b>Net so far</b> under the month count only what already happened. Spent follows the same rule as <b>Spent this month</b>: transfers between your accounts and card payments aren’t spending. <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
+    B('Tap a day to see its plus and minus: what was spent and what came in, then everything on it under Scheduled, Spent, Money in and Not counted (transfers, anything with no envelope yet, and rows dated ahead). A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
+    B('<b>Spent</b>, <b>In</b> and <b>Net so far</b> under the month count only what already happened. Spent follows the same rule as <b>Spent this month</b>: transfers between your accounts and card payments aren’t spending. In is the mirror of it: money you received that isn’t a transfer — paychecks, and also refunds and money people pay you back, once it is in an envelope. A deposit with no envelope yet isn’t counted until you file it. <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
     B('Expected paydays are a guess from your own past paychecks, one for each place you are paid. A paycheck that comes at no steady rhythm is not guessed at.')+
     PL('Accounts you have hidden are not on the calendar, so the month’s Spent can be lower than the Spent this month card. <b>Bills & payments</b>, under the month, is where Obligations lives now: add, edit, <b>Check now</b> and <b>I moved it</b> work as before.'), {g:'tools'}),
 
