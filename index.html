@@ -1457,32 +1457,53 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .calsw[aria-pressed="true"]{background:var(--teal-50);color:var(--teal-700)}
 .calarrow:focus-visible,.calsw:focus-visible,.calday:focus-visible,.calli:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .calgrid{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+/* v3.119.1: the month for reading. The page's full width at >= 900 px; a week's row is as tall as its busiest day; names
+   wrap, never cut (no ellipsis anywhere in a cell); the spent figure exact where the cell has room, compact where not. */
 .calweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.calwd span{font-size:11px;font-weight:700;color:var(--ink-3);text-align:center;padding:6px 0;text-transform:uppercase}
-.calday{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:86px;min-width:0;padding:4px;border:none;border-top:1px solid var(--line);
-  border-left:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer;overflow:hidden;border-radius:0}
+.calwd span{font-size:12px;font-weight:700;color:var(--ink-2);text-align:center;padding:8px 0;text-transform:uppercase;letter-spacing:.04em}
+.calday{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:96px;min-width:0;padding:6px;border:none;border-top:1px solid var(--line);
+  border-left:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font:inherit;cursor:pointer;border-radius:0;container-type:inline-size}
 .calweek>.calday:first-child{border-left:none}
 .calday.blank{background:var(--bg);cursor:default}
-.calday .cdn{font-size:12px;font-weight:700;color:var(--ink-2);line-height:20px}
-.calday.past .cdn{color:var(--ink-3)}
-.calday.today .cdn{align-self:flex-start;min-width:22px;padding:0 4px;text-align:center;border-radius:11px;background:var(--fill-700);color:var(--on-fill)}
-.cchips{display:flex;flex-direction:column;gap:2px;min-width:0}
-.cchip{display:block;font-size:10.5px;line-height:1.4;padding:0 4px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);min-width:0;border:1px solid transparent}
-.cchip.fact{background:var(--chip)}
-.cchip.exp{border-color:var(--ink-3);border-style:dashed;background:transparent;color:var(--ink-2)}
-.cchip.wait{color:var(--ink-3)}
-.cchip.nudge{border-color:var(--amber);color:var(--amber)}
-.cchip.short,.cchip.late{border-color:var(--red);color:var(--red)}
-.cchip.fact.late{background:var(--red-bg)}
-.cmore{font-size:10.5px;font-weight:700;color:var(--ink-3);padding:0 4px}
-.ctot{margin-top:auto;display:flex;flex-direction:column;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--ink-2);line-height:1.3;min-width:0}
-.ctot span{white-space:nowrap}   /* compact figures (calCompact_) - never cut */
+.calday.today{box-shadow:inset 0 0 0 2px var(--teal-600)}
+.calday .ctop{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.calday .cdn{font-size:13px;font-weight:700;color:var(--ink-2);line-height:22px}
+.calday.today .cdn{min-width:24px;padding:0 5px;text-align:center;border-radius:11px;background:var(--fill-700);color:var(--on-fill)}
+.calday .cwait{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink-3);flex:none}   /* waiting in the Inbox: quiet, no count */
+.calday .cbody{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cspent{display:flex;flex-direction:column;line-height:1.15;font-variant-numeric:tabular-nums;min-width:0}
+.cspent .cfx,.cspent .cfc{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
+.cspent .clb{font-size:11px;color:var(--ink-3);font-weight:600}
+.cinl{font-size:12px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.cinl .cfx,.cinl .cfc{white-space:nowrap}
+.cfc{display:none}
+@container (max-width:104px){ .cspent .cfx,.cinl .cfx{display:none} .cspent .cfc,.cinl .cfc{display:inline} }   /* a narrow cell: compact whole dollars */
+.csched{display:flex;flex-direction:column;gap:4px;min-width:0}
+.csi{display:flex;flex-direction:column;min-width:0;padding:3px 5px;border-radius:6px;border:1px dashed var(--ink-3);line-height:1.25}
+.csi .csn{font-size:12px;font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.csi .csa{font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+.csi.nudge{border-color:var(--amber)}
+.csi.short,.csi.late{border-color:var(--red);border-style:solid}
+.csi.short .csa,.csi.late .csa{color:var(--red);font-weight:700}
+.cmore{font-size:11.5px;font-weight:700;color:var(--ink-2);padding:0 2px}
+.cmk{display:none}
 @media(max-width:560px){
-  .calday{min-height:62px;padding:3px 2px}
-  .cchip{font-size:0;height:6px;line-height:0;padding:0;border-radius:3px}
-  .cmore{font-size:9.5px;padding:0 2px}
-  .ctot{font-size:9.5px}
+  .calday{min-height:66px;padding:3px 2px;gap:2px;overflow:hidden}   /* compact figures and short markers always fit */
+  .calday .cdn{font-size:12px;line-height:20px}
+  .cspent .cfx,.cinl .cfx{display:none} .cspent .cfc,.cinl .cfc{display:inline}
+  .cspent .cfc{font-size:12.5px} .cspent .clb{font-size:9px} .cinl{font-size:9.5px}
+  .csched{display:none}
+  .cmk{display:flex;flex-direction:column;gap:2px}
+  .cmkb{font-size:9px;font-weight:700;color:var(--ink-2);border:1px dashed var(--ink-3);border-radius:4px;padding:0 2px;line-height:1.35;text-align:center}
+  .cmkb.late{color:var(--red);border:1px solid var(--red)}
 }
+.calsheet .calshsum{display:flex;gap:10px;margin:0 0 6px}
+.calsheet .calshsum>div{flex:1 1 0;min-width:0;background:var(--bg);border-radius:12px;padding:8px 12px}
+.calsheet .calshsum .k{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
+.calsheet .calshsum .v{display:block;font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.calsheet .calgh{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:12px 2px 4px;flex:none}
+.calsheet .calopt .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}   /* the whole description */
+.calobl{max-width:860px}
 .callist .calli{width:100%;border:none;border-bottom:1px solid var(--line);background:var(--card);font:inherit;text-align:left;color:var(--ink);border-radius:0}
 .calli .ol,.calopt .ol{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
 .calli .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2027,11 +2048,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.119.0';
+var FE_VERSION = 'v3.119.1';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.119.0+20261208.1607';
+var BUILD_ID = 'v3.119.1+20261208.1941';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -3084,7 +3105,8 @@ $all('aside.side button.nav').forEach(function(b){
   var v=b.dataset.v;
   b.innerHTML = icon(v)+'<span>'+NAV_LABELS[v]+'</span>'+
     (v==='inbox'?'<span class="badge" id="sideBadge" style="display:none"></span>':'')+
-    (v==='reports'?'<span class="beta">BETA</span>':''); // v3.66.2 (Scott 9/8): Reports stay BETA until he loves them
+    (v==='reports'?'<span class="beta">BETA</span>':'')+ // v3.66.2 (Scott 9/8): Reports stay BETA until he loves them
+    (v==='calendar'?'<span class="beta">BETA</span>':''); // v3.119.1 (Scott 12/8): Calendar too, the same tag
   b.addEventListener('click', function(){ go(v); });
 });
 $all('nav.tabs button').forEach(function(b){
@@ -4692,7 +4714,7 @@ function render(){
     try{ rptChart.destroy(); }catch(e){} rptChart=null;
   }
   var shell = $('#shell');
-  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','calendar','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
+  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
   if(state.view==='dash') renderDash();
   else if(state.view==='inbox') renderInbox();
   else if(state.view==='fund') renderFund();
@@ -9747,18 +9769,52 @@ function calTone_(it){   // the only places colour speaks: late, and a bill the 
   if(s && it.ref.obligationId && oblSnoozed_(it.ref.obligationId)) s = '';   // "I moved it" hides the warning here too
   return s==='alarm' ? ' short' : (s==='nudge' ? ' nudge' : '');
 }
-function calChip_(it){
-  return '<span class="cchip'+(calFact_(it) ? ' fact' : ' exp')+(it.status==='waiting' ? ' wait' : '')+calTone_(it)+'">'+esc(it.name||'')+'</span>';
+/* v3.119.1 (Scott 12/8: "tough to read on desktop... just an amount spent per day and if you click on that you can see the
+   plus and minus... maybe the recurring ones stay on the view... you can't even read the entire description"). A day cell
+   shows: what was SPENT that day (from `days`, never recomputed), money in on its own quieter line, a quiet dot when a row
+   is waiting in the Inbox, and what is SCHEDULED (bills, paydays, closing days, goal dates) with whole names - wrapped,
+   never cut. Transactions themselves are in the day sheet and the List. A phone shows the compact figure and one small
+   labelled marker per kind of scheduled thing instead of names. */
+var CAL_MK_ = { obligation:'bill', payday:'pay', close:'close', goal:'goal' };
+function calSched_(it){ return !!it && !!CAL_MK_[it.kind]; }
+function calSchedAmt_(it, cell){   // the line under a scheduled name: its amount, or its note when there is none
+  if(it.cents==null){ var n = String(it.note || (it.kind==='obligation' ? 'Amount not known yet' : '')); return cell ? calNoteShort_(n) : n; }
+  var c = Number(it.cents)||0;
+  return (it.status==='late' ? 'Late · ' : (it.status==='paid' ? 'Paid · ' : ''))+((it.kind==='payday' || it.estimated) ? (c<0 ? 'about -'+calShort_(-c) : calAbout_(c)) : calMoney_(c));
+}
+/* v3.119.1 (render at 900 px): in a month cell a long note is its first sentence, about 40 characters at most, cut at a word
+   ("Statement closes. Spending after this day..." -> "Statement closes"); the whole note is in the day sheet and the List */
+function calNoteShort_(n){
+  var f = String(n||'').split(/\.\s/)[0].replace(/\.\s*$/, '').trim();
+  if(f.length <= 42) return f;
+  var w = f.slice(0, 41), i = w.lastIndexOf(' ');
+  return (i > 20 ? w.slice(0, i) : w)+'\u2026';
+}
+function calSchedHtml_(it){
+  var a = calSchedAmt_(it, true);
+  return '<span class="csi k-'+esc(it.kind)+calTone_(it)+'"><span class="csn">'+esc(it.name||'')+'</span>'+(a ? '<span class="csa">'+esc(a)+'</span>' : '')+'</span>';
 }
 function calDayLabel_(ymd, its, dy, isT){
-  var s = calLongDay_(ymd)+(isT ? ', today' : '')+'. '+(its.length ? its.length+(its.length===1 ? ' thing' : ' things')+': '+its.map(function(it){ return it.name||''; }).join(', ') : 'Nothing');   // the chips are unlabelled bars on a phone: the day says what is on it
-  if(dy && ymd<=calToday_()){ if(dy.inCents>0) s += '. In '+calMoney_(dy.inCents); if(dy.outCents>0) s += '. Out '+calMoney_(dy.outCents); }
+  var sc = its.filter(calSched_), s = calLongDay_(ymd)+(isT ? ', today' : '');
+  if(dy && ymd<=calToday_()){ if(dy.outCents>0) s += '. Spent '+calMoney_(dy.outCents); if(dy.inCents>0) s += '. In '+calMoney_(dy.inCents); if(dy.waiting>0) s += '. Something is waiting in your Inbox'; }
+  if(sc.length) s += '. Scheduled: '+sc.map(function(it){ var a = calSchedAmt_(it); return (it.name||'')+(a ? ' ('+a+')' : ''); }).join(', ');
+  if(s===calLongDay_(ymd)+(isT ? ', today' : '')) s += its.length ? '. Nothing spent; open for the day' : '. Nothing';
   return s;
 }
-function calCellTot_(dy){
-  var k = function(c){ var t = calCompact_(c); return t==='0' ? '&lt;1' : t; };   // review F9: under 50 cents is "<1", never "0"
-  var s = (dy.inCents>0 ? '<span class="cin">+'+k(dy.inCents)+'</span>' : '')+(dy.outCents>0 ? '<span class="cout">-'+k(dy.outCents)+'</span>' : '');
-  return s ? '<span class="ctot" aria-hidden="true">'+s+'</span>' : '';
+function calCellHtml_(ymd, its, dy, past){
+  var h = '', sc = its.filter(calSched_);
+  if(dy && past){
+    var k = function(c){ var t = calCompact_(c); return t==='0' ? '&lt;1' : t; };   // review F9: under 50 cents is "<1", never "0"
+    if(dy.outCents>0) h += '<span class="cspent"><span class="cfx">'+esc(calMoney_(dy.outCents))+'</span><span class="cfc">'+k(dy.outCents)+'</span><span class="clb">spent</span></span>';
+    if(dy.inCents>0) h += '<span class="cinl"><span class="cfx">+'+esc(calMoney_(dy.inCents))+' in</span><span class="cfc">+'+k(dy.inCents)+' in</span></span>';
+  }
+  if(sc.length){
+    h += '<span class="csched">'+sc.slice(0,3).map(calSchedHtml_).join('')+(sc.length>3 ? '<span class="cmore">+'+(sc.length-3)+' more</span>' : '')+'</span>';
+    var seen = {}, mk = '';
+    sc.forEach(function(it){ var t = calTone_(it)===' late' ? ' late' : ''; if(seen[it.kind+t]) return; seen[it.kind+t] = 1; mk += '<span class="cmkb k-'+esc(it.kind)+t+'">'+CAL_MK_[it.kind]+'</span>'; });
+    h += '<span class="cmk">'+mk+'</span>';
+  }
+  return h;
 }
 /* weeks start on Sunday; as many rows as the month needs (four to six) */
 function calGridHtml_(ym, d){
@@ -9771,9 +9827,9 @@ function calGridHtml_(ym, d){
     else {
       var ymd = calYmd_(ym, dn), its = calDayItems_(d, ymd), dy = (d.days||{})[ymd], isT = ymd===tm;
       h += '<button class="calday'+(isT ? ' today' : '')+(ymd<today ? ' past' : '')+'" data-act="cal-day" data-arg="'+ymd+'"'+(isT ? ' aria-current="date"' : '')+
-        ' aria-label="'+esc(calDayLabel_(ymd, its, dy, isT))+'"><span class="cdn" aria-hidden="true">'+dn+'</span>'+
-        '<span class="cchips" aria-hidden="true">'+its.slice(0,3).map(calChip_).join('')+(its.length>3 ? '<span class="cmore">+'+(its.length-3)+'</span>' : '')+'</span>'+
-        ((dy && ymd<=today) ? calCellTot_(dy) : '')+'</button>';
+        ' aria-label="'+esc(calDayLabel_(ymd, its, dy, isT))+'"><span class="ctop" aria-hidden="true"><span class="cdn">'+dn+'</span>'+
+        ((dy && ymd<=today && dy.waiting>0) ? '<span class="cwait" title="Waiting in your Inbox"></span>' : '')+'</span>'+
+        '<span class="cbody" aria-hidden="true">'+calCellHtml_(ymd, its, dy, ymd<=today)+'</span></button>';
     }
     if(i%7===6) h += '</div>';
   }
@@ -9866,10 +9922,18 @@ function calSheetDraw_(){
   if(pi) h = calPaydayHtml_(pi, d, s.ymd);
   else {
     s.level = 'day'; s.id = '';
-    var tot = calDayTot_((d.days||{})[s.ymd], s.ymd);
-    h = '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(calLongDay_(s.ymd))+(s.ymd===calToday_() ? ' · Today' : '')+'</h3>'+
-      (tot ? '<div class="m">'+esc(tot)+'</div>' : '')+'</div>';
-    h += its.length ? its.map(calSheetRowHtml_).join('') : '<div class="spmsg">Nothing on this day.</div>';
+    var dy = (d.days||{})[s.ymd], past = s.ymd<=calToday_(), sum = '';
+    if(dy && past){   // v3.119.1: the plus and minus lead (from `days`)
+      if(dy.outCents>0) sum += '<div><span class="k">Spent</span><span class="v">'+esc(calMoney_(dy.outCents))+'</span></div>';
+      if(dy.inCents>0) sum += '<div><span class="k">In</span><span class="v">'+esc(calMoney_(dy.inCents))+'</span></div>';
+    }
+    h = '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(calLongDay_(s.ymd))+(s.ymd===calToday_() ? ' · Today' : '')+'</h3></div>'+
+      (sum ? '<div class="calshsum">'+sum+'</div>' : '');
+    if(!its.length) h += '<div class="spmsg">Nothing on this day.</div>';
+    else ['Scheduled', 'Spent', 'Money in', 'Not counted'].forEach(function(g, gi){
+      var rows = its.filter(function(it){ return calGroup_(it)===gi; });
+      if(rows.length) h += '<div class="calgh">'+g+'</div>'+rows.map(calSheetRowHtml_).join('');
+    });
   }
   o.innerHTML = '<div class="ovl" data-act="cal-sheet-close"><div class="panel spsheet calsheet" role="dialog" aria-modal="true" aria-labelledby="calShTitle">'+
     '<div class="grab" aria-hidden="true"></div>'+h+'<button class="opt close" data-act="cal-sheet-close" data-arg="x">Close</button></div></div>';
@@ -9883,6 +9947,12 @@ function calSheetRedraw_(){
   var el = null;
   try{ if(key) [].forEach.call(document.querySelectorAll('#ovl [data-act]'), function(x){ if(!el && x.getAttribute('data-act')+'|'+(x.getAttribute('data-arg')||'')===key) el = x; }); }catch(e){}
   if(!(el && focusSafe_(el, { person:true }))) calSheetFocus_();
+}
+/* the sheet's groups: 0 Scheduled, 1 Spent, 2 Money in, 3 Not counted (transfers, refunds, dated ahead) */
+function calGroup_(it){
+  if(calSched_(it)) return 0;
+  if(it.kind==='transfer' || !it.countedCents || !calFact_(it)) return 3;
+  return it.kind==='in' ? 2 : 1;
 }
 function calSheetRowHtml_(it, i){
   var sub = calSub_(it);
@@ -12211,7 +12281,7 @@ function renderMore(){
        suffix, inherited from the old Settings row that the v3.56.5 pass never
        reached, and I copied it onto More in v3.72.1 without noticing. */
     ['goals','Goals'],   // v3.75.0
-    ['calendar','Calendar'],   // v3.119.0: Obligations moved inside Calendar (Bills & payments)
+    ['calendar','Calendar <span class="beta inline">BETA</span>'],   // v3.119.0: Obligations moved inside Calendar (Bills & payments); v3.119.1: Beta, as the sidebar
     ['accounts','Accounts'],
     ['reports','Reports & Wealth <span class="beta inline">BETA</span>']]);   // v3.91.0: Wealth lives inside Reports
   h += settingsSectionLabel('APP')+settingsList([['settings','Settings']]);
@@ -12264,6 +12334,10 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.119.1', d:'Dec 8, 2026', items:[
+    'The Calendar\u2019s month is easier to read: each past day shows one figure, what you spent, with money in on its own line. Bills, paydays, closing days and goal dates stay on the month with their whole names.',
+    'Tap or click a day to see the plus and minus: what was spent and what came in, then every transaction with its full description.',
+    'Calendar is marked Beta in the menu while it is new.' ]},
   { v:'v3.119.0', d:'Dec 8, 2026', items:[
     'New (beta): Calendar. Your month on one page \u2014 money in and out by day, card and loan payments, statement closing days, expected paydays and goal dates. See it as a month or as a list, and tap a day for the details.',
     'Obligations now lives inside the Calendar as Bills & payments. Everything it did is still there, and old links and alerts open it.',
@@ -15683,8 +15757,10 @@ function renderHowTo(){
   S('📅','Calendar — your month on one page',
     P('<b>Calendar</b> (in the sidebar on a computer, <b>More → Calendar</b> on a phone) puts the month on one page: what already happened — money in and out, day by day — and what is coming: card and loan payments, statement closing days, expected paydays and goal dates.')+
     B('<b>Month</b> or <b>List</b> switches the view; a phone starts on List. Your choice is remembered on this device. <b>‹</b> and <b>›</b> move a month; <b>Today</b> comes back.')+
-    B('What already happened is filled in; what is expected is outlined. Colour means something needs you: a payment that is late, or a bill the account can’t cover.')+
-    B('Tap a day for everything on it. A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
+    B('In <b>Month</b>, each day that has passed shows one figure: what you <b>spent</b> that day. Money that came in shows on a smaller line under it (“+$1,825.00 in”) and is never added to the spent figure. A small ring by the date means something from that day is still waiting in your Inbox.')+
+    B('What is scheduled stays on the month with its whole name and amount: card and loan payments, expected paydays, statement closing days and goal dates. A busy day shows three and “+N more”. On a phone a day shows short labels instead (bill, pay, close, goal); the names are in the day and in List.')+
+    B('Colour means something needs you: a payment that is late, or a bill the account can’t cover.')+
+    B('Tap a day to see its plus and minus: what was spent and what came in, then everything on it under Scheduled, Spent, Money in and Not counted (transfers, refunds and rows dated ahead). A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
     B('<b>In</b>, <b>Out</b> and <b>Net so far</b> under the month count only what already happened. Out follows the same rule as <b>Spent this month</b>: transfers between your accounts and card payments aren’t spending. <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
     B('Expected paydays are a guess from your own past paychecks, one for each place you are paid. A paycheck that comes at no steady rhythm is not guessed at.')+
     PL('Accounts you have hidden are not on the calendar, so its Out can be lower than the Spent this month card. <b>Bills & payments</b>, under the month, is where Obligations lives now: add, edit, <b>Check now</b> and <b>I moved it</b> work as before.'), {g:'tools'}),
