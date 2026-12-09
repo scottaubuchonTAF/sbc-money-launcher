@@ -63,6 +63,15 @@
   --chart-env:#0d9488,#d97706,#3b82f6,#8b5cf6,#65a30d,#475569,#5eead4,#93c5fd;   /* the same eight, as the list the charts read */
   --chart-seq:#0f766e,#0d9488,#14b8a6,#5eead4,#99f6e4,#ccfbf1,#2dd4bf,#115e59;
   --theme-meta:#0f766e; --chart-text:#666666; --chart-border:rgba(0,0,0,0.1);   /* Chart.js's own defaults, kept for light */
+  /* v3.119.2 (Scott, Option A): the Calendar's kinds - an edge, a tint and a label ink each (tests/v31192_CAL_colour_test.js) */
+  --cal-out-edge:#be123c; --cal-out-bg:#fff1f2; --cal-out-ink:#9f1239;
+  --cal-in-edge:#047857; --cal-in-bg:#ecfdf5; --cal-in-ink:#065f46;
+  --cal-bill-edge:#b45309; --cal-bill-bg:#fffbeb; --cal-bill-ink:#92400e;
+  --cal-late-bg:#b91c1c; --cal-late-ink:#ffffff;
+  --cal-paid-edge:#94a3b8; --cal-paid-bg:#f8fafc; --cal-paid-ink:#475569;
+  --cal-pay-line:#6ee7b7;
+  --cal-close-edge:#64748b; --cal-close-bg:#f1f5f9; --cal-close-ink:#475569;
+  --cal-goal-edge:#6d28d9; --cal-goal-bg:#f5f3ff; --cal-goal-ink:#5b21b6;
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -89,6 +98,14 @@
   --chart-env:#2dd4bf,#fbbf24,#60a5fa,#a78bfa,#a3e635,#cbd5e1,#0f766e,#1d4ed8;
   --chart-seq:#2dd4bf,#14b8a6,#0d9488,#5eead4,#99f6e4,#0f766e,#ccfbf1,#115e59;
   --theme-meta:#0b1220; --chart-text:#94a3b8; --chart-border:#23314a;
+  --cal-out-edge:#fb7185; --cal-out-bg:#3a1420; --cal-out-ink:#fda4af;
+  --cal-in-edge:#34d399; --cal-in-bg:#0d2a20; --cal-in-ink:#6ee7b7;
+  --cal-bill-edge:#fbbf24; --cal-bill-bg:#2a2210; --cal-bill-ink:#fcd34d;
+  --cal-late-bg:#b91c1c; --cal-late-ink:#ffffff;
+  --cal-paid-edge:#64748b; --cal-paid-bg:#1a2335; --cal-paid-ink:#cbd5e1;
+  --cal-pay-line:#047857;
+  --cal-close-edge:#94a3b8; --cal-close-bg:#1c2740; --cal-close-ink:#cbd5e1;
+  --cal-goal-edge:#a78bfa; --cal-goal-bg:#241a3d; --cal-goal-ink:#c4b5fd;
   /* the same in both modes, said out loud: these sit on surfaces that are dark in BOTH modes (the sidebar, the
      sign-in screen, heroes, toasts and tooltips), or are mid tones that read on either (bars, the progress line) */
   --teal-900:#0d3b36; --teal-500:#14b8a6; --teal-300:#5eead4; --teal-400:#2dd4bf;
@@ -1471,46 +1488,79 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .calday.today .cdn{min-width:24px;padding:0 5px;text-align:center;border-radius:11px;background:var(--fill-700);color:var(--on-fill)}
 .calday .cwait{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink-3);flex:none}   /* waiting in the Inbox: quiet, no count */
 .calday .cbody{display:flex;flex-direction:column;gap:4px;min-width:0}
-.cspent{display:flex;flex-direction:column;line-height:1.15;font-variant-numeric:tabular-nums;min-width:0}
-.cspent .cfx,.cspent .cfc{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
-.cspent .clb{font-size:11px;color:var(--ink-3);font-weight:600}
-.cinl{font-size:12px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
-.cinl .cfx,.cinl .cfc{white-space:nowrap}
+/* v3.119.2 (Scott, Option A): one shape for everything, colour says what it is. Each kind sets three variables from its
+   tokens - edge (--ke), tint (--kb), label ink (--ki) - and every view (cell row, List row, sheet row, tags, footer,
+   legend, Home dot) reads them. Red: the SPENT edge and tint (soft) and LATE (solid) - nothing else. */
+.k-out{--ke:var(--cal-out-edge);--kb:var(--cal-out-bg);--ki:var(--cal-out-ink)}
+.k-in{--ke:var(--cal-in-edge);--kb:var(--cal-in-bg);--ki:var(--cal-in-ink)}
+.k-bill{--ke:var(--cal-bill-edge);--kb:var(--cal-bill-bg);--ki:var(--cal-bill-ink)}
+.k-late{--ke:var(--cal-late-bg);--kb:var(--cal-late-bg);--ki:var(--cal-late-ink)}
+.k-paid{--ke:var(--cal-paid-edge);--kb:var(--cal-paid-bg);--ki:var(--cal-paid-ink)}
+.k-pay{--ke:var(--cal-in-edge);--kb:var(--card);--ki:var(--cal-in-ink)}
+.k-close{--ke:var(--cal-close-edge);--kb:var(--cal-close-bg);--ki:var(--cal-close-ink)}
+.k-goal{--ke:var(--cal-goal-edge);--kb:var(--cal-goal-bg);--ki:var(--cal-goal-ink)}
+.k-none{--ke:var(--line);--kb:transparent;--ki:var(--ink-3)}
+.callegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2);margin:0 0 10px;align-items:center}
+.callegend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.callegend .lgsw{display:inline-block;width:14px;height:12px;border-radius:3px;background:var(--kb);box-shadow:inset 3px 0 0 var(--ke)}   /* the row in small: Spent a soft tint with its edge, Late solid */
+.callegend .lgsw.k-pay{background:var(--card);outline:1.5px dashed var(--cal-pay-line);outline-offset:-1.5px}
+.crow{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:baseline;min-width:0;border-left:4px solid var(--ke);background:var(--kb);border-radius:5px;padding:3px 6px;line-height:1.25}
+.crow .clb{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ki);white-space:nowrap}
+.crow .csh{text-transform:none;font-weight:600}
+.crow .cam{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--ink);white-space:normal;overflow-wrap:normal;min-width:0}
+.crow .csn{grid-column:1 / 3;font-size:12px;color:var(--ink);line-height:1.25;margin-top:1px;white-space:normal;overflow-wrap:anywhere}
+.crow.k-in .cam,.crow.k-pay .cam{color:var(--ki)}
+.crow.k-pay{outline:1.5px dashed var(--cal-pay-line);outline-offset:-1.5px}
+.crow.k-late .cam,.crow.k-late .csn{color:var(--cal-late-ink)}
+.crow.k-paid .cam,.crow.k-paid .csn{color:var(--ki)}
+.crow .cnt{grid-column:1 / 3;font-size:11.5px;font-weight:400;color:var(--ink-2);line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.crow.k-late .cnt{color:var(--cal-late-ink)}
 .cfc{display:none}
-@container (max-width:104px){ .cspent .cfx,.cinl .cfx{display:none} .cspent .cfc,.cinl .cfc{display:inline} }   /* a narrow cell: compact whole dollars */
+@container (max-width:104px){ .crow .cfx{display:none} .crow .cfc{display:inline} }   /* a narrow cell: compact whole dollars */
 .csched{display:flex;flex-direction:column;gap:4px;min-width:0}
-.csi{display:flex;flex-direction:column;min-width:0;padding:3px 5px;border-radius:6px;border:1px dashed var(--ink-3);line-height:1.25}
-.csi .csn{font-size:12px;font-weight:700;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
-.csi .csa{font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
-.csi.nudge{border-color:var(--amber)}
-.csi.short,.csi.late{border-color:var(--red);border-style:solid}
-.csi.short .csa,.csi.late .csa{color:var(--red);font-weight:700}
 .cmore{font-size:11.5px;font-weight:700;color:var(--ink-2);padding:0 2px}
 .cmk{display:none}
 @media(max-width:560px){
   .calday{min-height:66px;padding:3px 2px;gap:2px;overflow:hidden}   /* compact figures and short markers always fit */
   .calday .cdn{font-size:12px;line-height:20px}
-  .cspent .cfx,.cinl .cfx{display:none} .cspent .cfc,.cinl .cfc{display:inline}
-  .cspent .cfc{font-size:12.5px} .cspent .clb{font-size:9px} .cinl{font-size:9.5px}
+  .crow{display:block;padding:1px 2px 1px 3px;border-left-width:3px;border-radius:4px;overflow:hidden}
+  .crow.cspent .clb,.crow.cinl .clb{display:none}   /* the colour and the legend say SPENT / IN; the day's label says it in words */
+  .crow .cfx{display:none} .crow .cfc{display:inline;font-size:11px;letter-spacing:-.01em}   /* fits a 320 px cell with air */
   .csched{display:none}
   .cmk{display:flex;flex-direction:column;gap:2px}
-  .cmkb{font-size:9px;font-weight:700;color:var(--ink-2);border:1px dashed var(--ink-3);border-radius:4px;padding:0 2px;line-height:1.35;text-align:center}
-  .cmkb.late{color:var(--red);border:1px solid var(--red)}
+  .cmkb{font-size:9px;font-weight:700;color:var(--ki);background:var(--kb);border:1px solid var(--ke);border-radius:4px;padding:0 2px;line-height:1.35;text-align:center}
+  .cmkb.k-pay{border-style:dashed}
 }
+/* the same kinds elsewhere: a small label tag (List, sheet, Bills & payments), the row edge, the footer, Home's dot */
+.ctag{display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--ki);background:var(--kb);border:1px solid var(--ke);border-radius:5px;padding:0 5px;line-height:1.5;margin:0 0 2px;white-space:nowrap}
+.ctag.k-pay{border-style:dashed}
+.callist .calli.k-out,.callist .calli.k-in,.callist .calli.k-bill,.callist .calli.k-late,.callist .calli.k-paid,.callist .calli.k-pay,.callist .calli.k-close,.callist .calli.k-goal,.calsheet .calopt.k-out,.calsheet .calopt.k-in,.calsheet .calopt.k-bill,.calsheet .calopt.k-late,.calsheet .calopt.k-paid,.calsheet .calopt.k-pay,.calsheet .calopt.k-close,.calsheet .calopt.k-goal{box-shadow:inset 4px 0 0 var(--ke)}
+.ctot{font-weight:700;padding:0 4px;border-radius:4px;border-left:3px solid var(--ke);background:var(--kb);color:var(--ink)}
+.ctot.k-in{color:var(--ki)}
+.calsum>div.k-out,.calsum>div.k-in{border-left:4px solid var(--ke)}
+.calsum>div.k-in .v{color:var(--ki)}
+.cdot{color:var(--ke)}
+.oblrow .ctag{vertical-align:middle;margin:0 0 0 6px}
 .calsheet .calshsum{display:flex;gap:10px;margin:0 0 6px}
-.calsheet .calshsum>div{flex:1 1 0;min-width:0;background:var(--bg);border-radius:12px;padding:8px 12px}
+.calsheet .calshsum>div{flex:1 1 0;min-width:0;background:var(--kb);border-left:4px solid var(--ke);border-radius:12px;padding:8px 12px}
+.calsheet .calshsum>div.k-in .v{color:var(--ki)}
 .calsheet .calshsum .k{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
 .calsheet .calshsum .v{display:block;font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.calsheet .calgh{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:12px 2px 4px;flex:none}
+.calsheet .calgh{font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;padding:12px 2px 4px 8px;margin-top:6px;flex:none;border-left:4px solid var(--line)}
+.calsheet .calgh.k-out,.calsheet .calgh.k-in{border-left-color:var(--ke);color:var(--ki)}
 .calsheet .calopt .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}   /* the whole description */
+.calsheet .calopt{align-items:flex-start;padding:8px 6px 8px 14px}   /* text clear of the coloured edge, as in the List */
+.calsheet .calopt .v,.calsheet .calopt i{padding-top:1px}
+.calsheet .calopt .tvh,.callist .calli .tvh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .calobl{max-width:860px}
-.callist .calli{width:100%;border:none;border-bottom:1px solid var(--line);background:var(--card);font:inherit;text-align:left;color:var(--ink);border-radius:0}
+.callist .calli{width:100%;border:none;border-bottom:1px solid var(--line);background:var(--card);font:inherit;text-align:left;color:var(--ink);border-radius:0;align-items:flex-start}   /* v3.119.2: the amount top-aligned beside a wrapped description */
 .calli .ol,.calopt .ol{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
-.calli .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calli .nm{font-weight:600;font-size:14px;white-space:normal;overflow-wrap:anywhere}   /* v3.119.2: the whole description, at every width */
+.callist .calli .v{padding-top:1px}
 .calli .m{font-size:12px;color:var(--ink-3)}
 .calli .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 .calli .v.nt,.calopt .v.nt{font-weight:500;font-size:12px;color:var(--ink-3);white-space:normal;max-width:45%;text-align:right}
-.calli.exp{background:transparent;box-shadow:inset 3px 0 0 var(--line)}
+.calli.exp{background:transparent;box-shadow:inset 3px 0 0 var(--line)}   /* not counted / anything without a kind colour */
 .calli.exp .nm{font-weight:500}
 .calli.late .m,.calopt.late .m,.calli.short .m,.calopt.short .m{color:var(--red)}
 .calli.nudge .m,.calopt.nudge .m{color:var(--amber)}
@@ -1537,6 +1587,7 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .dkv .v .btn{white-space:nowrap}   /* "I moved it" stays on one line; the message beside it wraps */
 .calobl .oblrow .upd{white-space:normal;flex:1 1 100%;min-width:0}   /* the meta line wraps inside the card */
 .calobl .oblrow .bal{margin-left:auto}
+.calobl .oblrow .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}   /* v3.119.2: the whole name */
 .dkv.cwk{gap:12px;align-items:baseline}
 .dkv.cwk .k{flex:1 1 auto;min-width:0}
 .dkv.cwk .v{flex:none;white-space:nowrap}   /* Home "This week": the amount in its own column */
@@ -2048,11 +2099,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.119.1';
+var FE_VERSION = 'v3.119.2';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.119.1+20261208.1941';
+var BUILD_ID = 'v3.119.2+20261208.2042';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -5157,7 +5208,7 @@ var DASH_WIDGETS = {
     var cfg = !!(f && f.configured);
     var head='<div class="dhead"><div class="dlbl">This week</div></div>';
     var payRow = function(p){
-      return '<div class="dkv cwk"><span class="k">'+esc(p.name)+'<span style="color:var(--ink-3)"> · '+
+      return '<div class="dkv cwk"><span class="k"><span class="cdot '+calKind_('pay').cls+'" title="payday expected">●</span> '+esc(p.name)+'<span style="color:var(--ink-3)"> · '+
         'payday expected '+(p.days===0 ? 'today' : (p.days===1 ? 'tomorrow' : esc(calLongDay_(p.date).split(',')[0])))+'</span></span>'+   // review round 4: an expectation, true whether or not it has come in
         '<span class="v">'+esc(calAbout_(p.cents))+'</span></div>';
     };
@@ -5180,11 +5231,10 @@ var DASH_WIDGETS = {
       return '<div class="dlbl">This week</div><div class="dnum big">'+(wk.length ? money(total) : esc(calAbout_(pin))+' in')+
         '</div><div class="dsub">'+subs+' · 7 days</div>';
     }
-    var dot = function(sev){
-      if(sev==='alarm')  return '<span title="short" style="color:var(--red)">●</span>';
-      if(sev==='nudge')  return '<span title="needs a transfer" style="color:var(--amber)">●</span>';
-      if(sev==='suppressed'||sev==='unknown') return '<span title="can\'t check" style="color:var(--ink-3)">●</span>';
-      return '<span title="covered" style="color:var(--teal-500)">●</span>';
+    var dot = function(o){   // v3.119.2: the Calendar's colour for the kind (bill / late); the account's state stays in words
+      var k = calKind_({ kind:'obligation', status:Number(o.daysUntil)<0 ? 'late' : 'expected', ref:{ obligationId:o.id, severity:o.severity } });
+      var sev = o.severity, t = sev==='alarm' ? 'short' : (sev==='nudge' ? 'needs a transfer' : ((sev==='suppressed'||sev==='unknown') ? 'can\'t check' : 'covered'));
+      return '<span class="cdot '+k.cls+'" title="'+t+'">●</span>';
     };
     var when = function(o){
       if(o.daysUntil < 0) return 'overdue';
@@ -5198,8 +5248,8 @@ var DASH_WIDGETS = {
       // v3.56.9: the amount explains itself on hover/long-press; the full
       // sentence lives in Calendar → Bills & payments.
       return '<div class="dkv cwk"'+(o.dueBasis?' title="'+esc(o.dueBasis)+'"':'')+
-        '><span class="k">'+dot(o.severity)+' '+esc(o.name)+
-        '<span style="color:var(--ink-3)"> · '+when(o)+' · '+esc(o.fundingAccount)+'</span>'+
+        '><span class="k">'+dot(o)+' '+esc(o.name)+
+        '<span style="color:var(--ink-3)"> · '+when(o)+' · '+esc(o.fundingAccount)+(o.severity==='alarm' ? ' · short' : (o.severity==='nudge' ? ' · needs a transfer' : ''))+'</span>'+
         (o.estimated?'<span style="color:var(--ink-3)"> (est.)</span>':'')+
         '</span><span class="v">'+money(o.due)+'</span></div>';
     }).join('');
@@ -9739,7 +9789,7 @@ function calDrawBody_(){
   try{ $all('#shell .calarrow').forEach(function(x){ x.disabled = !calInRange_(calShift_(c.month, x.getAttribute('data-act')==='cal-prev' ? -1 : 1)); }); }catch(z){}
   try{ $all('#shell .calsw').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-arg')===c.mode ? 'true' : 'false'); }); }catch(z){}
   var keep = calFocusKey_(b), h;
-  if(d) h = c.mode==='list' ? calListHtml_(c.month, d) : calGridHtml_(c.month, d);
+  if(d) h = ((d.items||[]).length ? calLegendHtml_() : '')+(c.mode==='list' ? calListHtml_(c.month, d) : calGridHtml_(c.month, d));   // v3.119.2: the legend, when there is anything to read
   else if(e.failed) h = '<div class="calmsg" role="alert">That didn’t load just now.</div>'+
     '<div class="actions" style="justify-content:center"><button class="btn ghost" data-act="cal-retry">Try again</button></div>';
   else h = '<div class="calmsg" role="status">Loading…</div>';
@@ -9775,43 +9825,78 @@ function calTone_(it){   // the only places colour speaks: late, and a bill the 
    is waiting in the Inbox, and what is SCHEDULED (bills, paydays, closing days, goal dates) with whole names - wrapped,
    never cut. Transactions themselves are in the day sheet and the List. A phone shows the compact figure and one small
    labelled marker per kind of scheduled thing instead of names. */
-var CAL_MK_ = { obligation:'bill', payday:'pay', close:'close', goal:'goal' };
-function calSched_(it){ return !!it && !!CAL_MK_[it.kind]; }
-function calSchedAmt_(it, cell){   // the line under a scheduled name: its amount, or its note when there is none
-  if(it.cents==null){ var n = String(it.note || (it.kind==='obligation' ? 'Amount not known yet' : '')); return cell ? calNoteShort_(n) : n; }
+/* v3.119.2 (Scott 12/8, Option A: "we need to use colors and more consistency"). ONE function decides what a thing is
+   on the Calendar - its label, its colour class and its place in a day's order - and every view uses it: the month cell,
+   the legend, the List, the day sheet, the footer, Bills & payments and Home's "This week". The colours are tokens
+   (--cal-*), light and dark. Red means two things only: the SPENT edge and tint (soft) and LATE (solid). */
+var CAL_KINDS_ = {
+  out:   { label:'Spent',       legend:'Spent',            mk:'',      order:0 },
+  'in':  { label:'In',          legend:'Money in',         mk:'',      order:1 },
+  late:  { label:'Late',        legend:'Late',             mk:'late',  order:2 },
+  bill:  { label:'Bill',        legend:'Bill due',         mk:'bill',  order:3 },
+  paid:  { label:'Paid',        legend:'Paid',             mk:'paid',  order:4 },
+  pay:   { label:'Payday',      legend:'Payday expected',  mk:'pay',   order:5 },
+  close: { label:'Closes',      legend:'Statement closes', mk:'close', order:6 },
+  goal:  { label:'Goal',        legend:'Goal',             mk:'goal',  order:7 },
+  none:  { label:'Not counted', legend:'Not counted',      mk:'',      order:8 }
+};
+/* -> { key, label, cls ('k-<key>'), order, mk, short (a bill the account can't cover or that needs a transfer) }.
+   it: a calendar item, or a kind's key ('out' for a day's spending, 'in' for its money in) */
+function calKind_(it){
+  var k = 'none';
+  if(typeof it==='string' && CAL_KINDS_[it]) k = it;
+  else if(it){
+    if(it.kind==='obligation') k = it.status==='late' ? 'late' : (it.status==='paid' ? 'paid' : 'bill');
+    else if(it.kind==='payday') k = 'pay';
+    else if(it.kind==='close') k = 'close';
+    else if(it.kind==='goal') k = 'goal';
+    else if((it.kind==='out' || it.kind==='in') && it.countedCents && calFact_(it)) k = it.kind==='in' ? 'in' : 'out';
+  }
+  var d = CAL_KINDS_[k], t = (k==='bill') ? calTone_(it) : '';
+  return { key:k, label:d.label, legend:d.legend, cls:'k-'+k, order:d.order, mk:d.mk, short:(t===' short' || t===' nudge') };
+}
+function calSched_(it){ var k = calKind_(it).key; return k!=='out' && k!=='in' && k!=='none'; }
+function calLegendHtml_(){
+  return '<div class="callegend" aria-label="What the colours mean">'+['out', 'in', 'bill', 'late', 'paid', 'pay', 'close', 'goal'].map(function(k){
+    var kd = calKind_(k); return '<span class="lg"><b class="lgsw '+kd.cls+'" aria-hidden="true"></b>'+esc(kd.legend)+'</span>'; }).join('')+'</div>';
+}
+function calSchedAmt_(it, cell){   // a scheduled row's amount (the label says the kind); in a cell an amount or nothing - elsewhere the note
+  if(it.cents==null){ if(cell) return ''; return String(it.note || (it.kind==='obligation' ? 'Amount not known yet' : '')); }
   var c = Number(it.cents)||0;
-  return (it.status==='late' ? 'Late · ' : (it.status==='paid' ? 'Paid · ' : ''))+((it.kind==='payday' || it.estimated) ? (c<0 ? 'about -'+calShort_(-c) : calAbout_(c)) : calMoney_(c));
+  return (it.kind==='payday' || it.estimated) ? calAbout_(c) : calMoney_(Math.abs(c));
 }
-/* v3.119.1 (render at 900 px): in a month cell a long note is its first sentence, about 40 characters at most, cut at a word
-   ("Statement closes. Spending after this day..." -> "Statement closes"); the whole note is in the day sheet and the List */
-function calNoteShort_(n){
-  var f = String(n||'').split(/\.\s/)[0].replace(/\.\s*$/, '').trim();
-  if(f.length <= 42) return f;
-  var w = f.slice(0, 41), i = w.lastIndexOf(' ');
-  return (i > 20 ? w.slice(0, i) : w)+'\u2026';
+function calByOrder_(its){ return its.map(function(it, i){ return { it:it, i:i, o:calKind_(it).order }; }).sort(function(a, b){ return (a.o-b.o) || (a.i-b.i); }).map(function(x){ return x.it; }); }
+/* one row of a day: the kind's coloured edge and tint, its label, the amount on the right; a name (if any) under it, whole */
+function calRowCell_(k, amtFx, amtFc, name, sub){
+  return '<span class="crow '+k.cls+(k.key==='out' ? ' cspent' : (k.key==='in' ? ' cinl' : ' csi'))+'"><span class="clb">'+esc(k.label)+(k.short ? '<span class="csh"> short</span>' : '')+'</span>'+
+    '<span class="cam'+(name ? ' csa' : '')+'">'+(amtFx ? '<span class="cfx">'+amtFx+'</span>' : '')+(amtFc!=null ? '<span class="cfc">'+amtFc+'</span>' : '')+'</span>'+
+    (name ? '<span class="csn">'+esc(name)+'</span>' : '')+(sub ? '<span class="cnt">'+esc(sub)+'</span>' : '')+'</span>';
 }
+/* v3.119.2 (render): in a cell the label says the kind, so a closing day shows the card's name without "closes", a goal its
+   name, and a bill with no amount yet a small line "after the statement closes" - never a sentence in the amount slot */
 function calSchedHtml_(it){
-  var a = calSchedAmt_(it, true);
-  return '<span class="csi k-'+esc(it.kind)+calTone_(it)+'"><span class="csn">'+esc(it.name||'')+'</span>'+(a ? '<span class="csa">'+esc(a)+'</span>' : '')+'</span>';
+  var k = calKind_(it), a = calSchedAmt_(it, true), nm = String(it.name||'');
+  if(k.key==='close') nm = nm.replace(/\s+closes$/i, '');
+  return calRowCell_(k, esc(a), null, nm, (k.key==='bill' || k.key==='late' || k.key==='paid') && it.cents==null ? 'after the statement closes' : '');
 }
 function calDayLabel_(ymd, its, dy, isT){
-  var sc = its.filter(calSched_), s = calLongDay_(ymd)+(isT ? ', today' : '');
+  var sc = calByOrder_(its.filter(calSched_)), s = calLongDay_(ymd)+(isT ? ', today' : '');
   if(dy && ymd<=calToday_()){ if(dy.outCents>0) s += '. Spent '+calMoney_(dy.outCents); if(dy.inCents>0) s += '. In '+calMoney_(dy.inCents); if(dy.waiting>0) s += '. Something is waiting in your Inbox'; }
-  if(sc.length) s += '. Scheduled: '+sc.map(function(it){ var a = calSchedAmt_(it); return (it.name||'')+(a ? ' ('+a+')' : ''); }).join(', ');
+  if(sc.length) s += '. '+sc.map(function(it){ var k = calKind_(it), a = calSchedAmt_(it); return k.label+(k.short ? ' (short)' : '')+': '+(it.name||'')+(a ? ' ('+a+')' : ''); }).join(', ');
   if(s===calLongDay_(ymd)+(isT ? ', today' : '')) s += its.length ? '. Nothing spent; open for the day' : '. Nothing';
   return s;
 }
 function calCellHtml_(ymd, its, dy, past){
-  var h = '', sc = its.filter(calSched_);
-  if(dy && past){
+  var h = '', sc = calByOrder_(its.filter(calSched_));
+  if(dy && past){   // SPENT first, then IN - two rows, never netted
     var k = function(c){ var t = calCompact_(c); return t==='0' ? '&lt;1' : t; };   // review F9: under 50 cents is "<1", never "0"
-    if(dy.outCents>0) h += '<span class="cspent"><span class="cfx">'+esc(calMoney_(dy.outCents))+'</span><span class="cfc">'+k(dy.outCents)+'</span><span class="clb">spent</span></span>';
-    if(dy.inCents>0) h += '<span class="cinl"><span class="cfx">+'+esc(calMoney_(dy.inCents))+' in</span><span class="cfc">+'+k(dy.inCents)+' in</span></span>';
+    if(dy.outCents>0) h += calRowCell_(calKind_('out'), esc(calMoney_(dy.outCents)), k(dy.outCents), '');
+    if(dy.inCents>0) h += calRowCell_(calKind_('in'), '+'+esc(calMoney_(dy.inCents)), k(dy.inCents), '');   // compact (phone): no "+" - the green edge says it
   }
   if(sc.length){
     h += '<span class="csched">'+sc.slice(0,3).map(calSchedHtml_).join('')+(sc.length>3 ? '<span class="cmore">+'+(sc.length-3)+' more</span>' : '')+'</span>';
     var seen = {}, mk = '';
-    sc.forEach(function(it){ var t = calTone_(it)===' late' ? ' late' : ''; if(seen[it.kind+t]) return; seen[it.kind+t] = 1; mk += '<span class="cmkb k-'+esc(it.kind)+t+'">'+CAL_MK_[it.kind]+'</span>'; });
+    sc.forEach(function(it){ var kd = calKind_(it); if(seen[kd.key]) return; seen[kd.key] = 1; mk += '<span class="cmkb '+kd.cls+'">'+kd.mk+'</span>'; });
     h += '<span class="cmk">'+mk+'</span>';
   }
   return h;
@@ -9841,7 +9926,7 @@ function calSub_(it){
   var r = it.ref || {}, note = String(it.note||'');
   if(it.kind==='out' || it.kind==='in'){
     if(it.status==='waiting') return note || 'Waiting in your Inbox';
-    if(calMixed_(it) && it.countedCents) return [it.account, 'In '+calMoney_(it.countedInCents||0)+' · Out '+calMoney_(it.countedOutCents||0), note].filter(Boolean).join(' · ');
+    if(calMixed_(it) && it.countedCents) return [it.account, 'Spent '+calMoney_(it.countedOutCents||0)+' · In '+calMoney_(it.countedInCents||0), note].filter(Boolean).join(' · ');   // v3.119.2: Spent first, as everywhere
     if(!it.countedCents) return note || (it.kind==='in' ? 'Not counted as money in' : 'Not counted as spending');
     return [it.account, it.envelopeName, note].filter(Boolean).join(' · ');   // note: the server's own words for the row (e.g. a date outside the month: "Dated 12/14/26; counted in this month.")
   }
@@ -9858,14 +9943,19 @@ function calAmtHtml_(it){
   var c = Number(it.cents)||0;
   return '<span class="v">'+esc((it.kind==='payday' || it.estimated) ? (c<0 ? 'about -'+calShort_(-c) : calAbout_(c)) : calMoney_(c))+'</span>';   // review F9: an estimate keeps its sign
 }
+/* the kind's tag; a plain spending row (List) and every row inside a Spent / Money in / Not counted group (sheet) shows
+   no tag - the edge and the day line / heading say it - but keeps the word for a screen reader */
+function calKindTag_(k, quiet){ return quiet ? '<span class="tvh">'+esc(k.label)+': </span>' : '<span class="ctag '+k.cls+'">'+esc(k.label)+(k.short ? ' · short' : '')+'</span>'; }
 function calRowHtml_(it, ymd){
-  var sub = calSub_(it);
-  return '<button class="trow calli'+(calFact_(it) ? ' fact' : ' exp')+calTone_(it)+'" data-act="cal-day" data-arg="'+esc(ymd)+'" data-id="'+esc(it.id||'')+'">'+
-    '<span class="ol"><span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+'</span>'+calAmtHtml_(it)+'</button>';
+  var sub = calSub_(it), k = calKind_(it);
+  return '<button class="trow calli '+k.cls+(calFact_(it) ? ' fact' : ' exp')+calTone_(it)+'" data-act="cal-day" data-arg="'+esc(ymd)+'" data-id="'+esc(it.id||'')+'">'+
+    '<span class="ol">'+calKindTag_(k, k.key==='out')+'<span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+'</span>'+calAmtHtml_(it)+'</button>';
 }
+/* a day's Spent and In, in their colours (List day lines); Spent first, never netted */
 function calDayTot_(dy, ymd){
   if(!dy || ymd>calToday_()) return '';
-  return [dy.inCents>0 ? 'In '+calMoney_(dy.inCents) : '', dy.outCents>0 ? 'Out '+calMoney_(dy.outCents) : ''].filter(Boolean).join(' · ');
+  var o = calKind_('out'), i = calKind_('in');
+  return [dy.outCents>0 ? '<span class="ctot '+o.cls+'">'+o.label+' '+esc(calMoney_(dy.outCents))+'</span>' : '', dy.inCents>0 ? '<span class="ctot '+i.cls+'">'+i.label+' '+esc(calMoney_(dy.inCents))+'</span>' : ''].filter(Boolean).join(' · ');
 }
 /* the same items by day: past days above today, expected below; a day with nothing is not drawn */
 function calListHtml_(ym, d){
@@ -9880,7 +9970,7 @@ function calListHtml_(ym, d){
     var isT = !!today && ymd===today, tot = calDayTot_((d.days||{})[ymd], ymd);
     if(isT) placed = true;
     h += '<div class="tday'+(isT ? ' calnow' : '')+'"'+(isT ? ' id="calToday"' : '')+'>'+(isT ? 'Today · ' : '')+esc(calLongDay_(ymd))+
-      (tot ? '<span class="caltot"> · '+esc(tot)+'</span>' : '')+'</div>'+
+      (tot ? '<span class="caltot"> · '+tot+'</span>' : '')+'</div>'+
       '<div class="tgroup">'+byDay[ymd].map(function(it){ return calRowHtml_(it, ymd); }).join('')+'</div>';
   });
   if(inMonth && !placed) h += now;
@@ -9891,8 +9981,8 @@ function calFootHtml_(d){
   // back-end round 2: a month after today has no facts - never "In $0 / Out $0", which reads as "you spent nothing"
   var fut = /^\d{4}-\d{2}$/.test(String(d.month||'')) && String(d.month) > calYmOf_(calToday_());
   var h = fut ? '<div class="calexp">This month hasn’t started yet.</div>' : '<div class="calsum">'+
-    '<div><span class="k">In</span><span class="v">'+calMoney_(t.inCents)+'</span></div>'+
-    '<div><span class="k">Out</span><span class="v">'+calMoney_(t.outCents)+'</span></div>'+
+    '<div class="'+calKind_('out').cls+'"><span class="k">'+calKind_('out').label+'</span><span class="v">'+calMoney_(t.outCents)+'</span></div>'+   // v3.119.2: "Spent", as everywhere on the Calendar
+    '<div class="'+calKind_('in').cls+'"><span class="k">'+calKind_('in').label+'</span><span class="v">'+calMoney_(t.inCents)+'</span></div>'+
     '<div><span class="k">Net so far</span><span class="v">'+calMoney_(t.netCents)+'</span></div></div>';
   if(ei>0 || eo>0) h += '<div class="calexp">Still expected: '+[ei>0 ? calAbout_(ei)+' in' : '', eo>0 ? calAbout_(eo)+' out' : ''].filter(Boolean).join(' · ')+'</div>';
   if(w>0) h += '<div class="calexp">'+(w===1 ? '1 of these is' : w+' of these are')+' still waiting in your Inbox.</div>';
@@ -9924,15 +10014,15 @@ function calSheetDraw_(){
     s.level = 'day'; s.id = '';
     var dy = (d.days||{})[s.ymd], past = s.ymd<=calToday_(), sum = '';
     if(dy && past){   // v3.119.1: the plus and minus lead (from `days`)
-      if(dy.outCents>0) sum += '<div><span class="k">Spent</span><span class="v">'+esc(calMoney_(dy.outCents))+'</span></div>';
-      if(dy.inCents>0) sum += '<div><span class="k">In</span><span class="v">'+esc(calMoney_(dy.inCents))+'</span></div>';
+      if(dy.outCents>0) sum += '<div class="'+calKind_('out').cls+'"><span class="k">'+calKind_('out').label+'</span><span class="v">'+esc(calMoney_(dy.outCents))+'</span></div>';
+      if(dy.inCents>0) sum += '<div class="'+calKind_('in').cls+'"><span class="k">'+calKind_('in').label+'</span><span class="v">'+esc(calMoney_(dy.inCents))+'</span></div>';
     }
     h = '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(calLongDay_(s.ymd))+(s.ymd===calToday_() ? ' · Today' : '')+'</h3></div>'+
       (sum ? '<div class="calshsum">'+sum+'</div>' : '');
     if(!its.length) h += '<div class="spmsg">Nothing on this day.</div>';
     else ['Scheduled', 'Spent', 'Money in', 'Not counted'].forEach(function(g, gi){
       var rows = its.filter(function(it){ return calGroup_(it)===gi; });
-      if(rows.length) h += '<div class="calgh">'+g+'</div>'+rows.map(calSheetRowHtml_).join('');
+      if(rows.length) h += '<div class="calgh'+(gi ? ' '+calKind_(['', 'out', 'in', 'none'][gi]).cls : '')+'">'+g+'</div>'+calByOrder_(rows).map(calSheetRowHtml_).join('');
     });
   }
   o.innerHTML = '<div class="ovl" data-act="cal-sheet-close"><div class="panel spsheet calsheet" role="dialog" aria-modal="true" aria-labelledby="calShTitle">'+
@@ -9949,18 +10039,15 @@ function calSheetRedraw_(){
   if(!(el && focusSafe_(el, { person:true }))) calSheetFocus_();
 }
 /* the sheet's groups: 0 Scheduled, 1 Spent, 2 Money in, 3 Not counted (transfers, refunds, dated ahead) */
-function calGroup_(it){
-  if(calSched_(it)) return 0;
-  if(it.kind==='transfer' || !it.countedCents || !calFact_(it)) return 3;
-  return it.kind==='in' ? 2 : 1;
-}
+function calGroup_(it){ return { out:1, 'in':2, none:3 }[calKind_(it).key] || 0; }   // from the one kind function
 function calSheetRowHtml_(it, i){
   var sub = calSub_(it);
   var parts = (Array.isArray(it.parts) && it.parts.length>1) ? '<span class="calparts">'+it.parts.map(function(p){
     var pc = Number(p.cents)||0;   // a mixed row's parts are signed: money in shows "+", spending "-"
     return '<span>'+esc(p.envelopeName || 'No envelope yet')+' · '+esc(calMixed_(it) ? (pc>0 ? '+' : '')+calMoney_(pc) : calMoney_(pc))+'</span>'; }).join('')+'</span>' : '';
-  return '<button class="opt calopt'+(calFact_(it) ? '' : ' exp')+calTone_(it)+'" data-act="cal-item" data-arg="'+esc(it.id||'')+'">'+   // N3: the item's own id, never its position
-    '<span class="ol"><span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+parts+'</span>'+
+  var k = calKind_(it);
+  return '<button class="opt calopt '+k.cls+(calFact_(it) ? '' : ' exp')+calTone_(it)+'" data-act="cal-item" data-arg="'+esc(it.id||'')+'">'+   // N3: the item's own id, never its position
+    '<span class="ol">'+calKindTag_(k, !calSched_(it))+'<span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+parts+'</span>'+
     calAmtHtml_(it)+'<i aria-hidden="true">›</i></button>';
 }
 /* a payday: what it usually is, and how often it comes. A guess, said as one. */
@@ -10153,12 +10240,12 @@ function oblListHtml_(o){
   var lastRep = (state.boot && state.boot.attention && state.boot.attention.obligations) || state.obligations;
   var byId = {}; ((lastRep && lastRep.upcoming) || []).forEach(function(u){ byId[u.id]=u; });
   live.forEach(function(r){
-    var u = byId[r.id];
+    var u = byId[r.id], k = oblCalKind_(r.id, u);   // v3.119.2: the same kind, word and colour as the Calendar
     h += '<div class="balrow oblrow" data-id="'+esc(r.id)+'" style="flex-wrap:wrap">'+   // v3.109.0 (Task 7, C4): oblrow - the name keeps its own line on a phone
-      '<span class="nm">'+esc(r.name)+'</span>'+
+      '<span class="nm">'+esc(r.name)+' <span class="ctag '+k.cls+'">'+(k.key==='bill' ? 'Due' : esc(k.label))+(k.short ? ' · short' : '')+'</span></span>'+
       '<span class="upd">'+esc(oblModeLabel_(r.mode))+' · due the '+r.dueDay+
         (r.fundingAccount?' · from '+esc(r.fundingAccount):'')+'</span>'+
-      '<span class="bal">'+(u ? money(u.due)+(u.estimated?' <span style="color:var(--ink-3);font-weight:400">est.</span>':'') : esc(r.fundingAccount))+'</span>'+
+      '<span class="bal">'+(u ? (u.estimated ? 'about ' : '')+money(u.due) : esc(r.fundingAccount))+'</span>'+   // v3.119.2: "about" on every estimate, as on the Calendar
       (u && u.dueBasis ? '<span style="flex-basis:100%;margin-top:4px;font-size:12px;color:var(--ink-3);line-height:1.5">'+
         esc(u.dueBasis)+'</span>' : '')+
       '<span style="flex-basis:100%;display:flex;gap:8px;margin-top:6px;justify-content:flex-end">'+
@@ -10166,6 +10253,13 @@ function oblListHtml_(o){
       '<button class="btn ghost sm" data-act="obl-remove" data-arg="'+esc(r.id)+'">Turn off</button></span></div>';
   });
   return h+'</div>';
+}
+/* v3.119.2: an obligation's kind this month (late / paid / due), from the Calendar's month when it is in memory (the same
+   item the grid draws), else from the warnings (overdue = late); always through calKind_ */
+function oblCalKind_(id, u){
+  var c = state.calendar, e = c && c.cache && c.cache[c.month], hit = null;
+  ((e && e.data && e.data.items) || []).forEach(function(it){ if(it && it.kind==='obligation' && it.ref && it.ref.obligationId===id && (!hit || it.status==='late')) hit = it; });
+  return calKind_(hit || { kind:'obligation', status:(u && Number(u.daysUntil)<0) ? 'late' : 'expected', ref:{ obligationId:id, severity:(u && u.severity) || '' } });
 }
 function oblListRedraw_(){ var el = document.getElementById('oblList'); if(el && state.oblConfig) el.innerHTML = oblListHtml_(state.oblConfig); }
 /* the list as the server sends it carries fixedCents (both back ends); the form edits dollars - exact, from the integer */
@@ -12334,6 +12428,10 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.119.2', d:'Dec 8, 2026', items:[
+    'The Calendar now uses colour, the same way everywhere: Spent, In, Bill, Late, Paid, Payday, Closes and Goal each have one colour and one label, in the month, the list, the day view, Bills & payments and Home\u2019s This week card. A legend sits above the month.',
+    'A day with both spending and money in shows two lines, Spent then In.',
+    'Descriptions and names are shown in full everywhere on the Calendar, on a phone too.' ]},
   { v:'v3.119.1', d:'Dec 8, 2026', items:[
     'The Calendar\u2019s month is easier to read: each past day shows one figure, what you spent, with money in on its own line. Bills, paydays, closing days and goal dates stay on the month with their whole names.',
     'Tap or click a day to see the plus and minus: what was spent and what came in, then every transaction with its full description.',
@@ -15759,11 +15857,11 @@ function renderHowTo(){
     B('<b>Month</b> or <b>List</b> switches the view; a phone starts on List. Your choice is remembered on this device. <b>‹</b> and <b>›</b> move a month; <b>Today</b> comes back.')+
     B('In <b>Month</b>, each day that has passed shows one figure: what you <b>spent</b> that day. Money that came in shows on a smaller line under it (“+$1,825.00 in”) and is never added to the spent figure. A small ring by the date means something from that day is still waiting in your Inbox.')+
     B('What is scheduled stays on the month with its whole name and amount: card and loan payments, expected paydays, statement closing days and goal dates. A busy day shows three and “+N more”. On a phone a day shows short labels instead (bill, pay, close, goal); the names are in the day and in List.')+
-    B('Colour means something needs you: a payment that is late, or a bill the account can’t cover.')+
+    B('Colours say what a thing is, the same everywhere on the Calendar: <b>Spent</b> rose, <b>In</b> (money in) green, a <b>Bill</b> due amber (“short” when the account can’t cover it), <b>Late</b> solid red, <b>Paid</b> grey, an expected <b>Payday</b> outlined in green, a statement that <b>Closes</b> slate, a <b>Goal</b> violet. The legend above the month says it too. A day that had both shows Spent first, then In — never netted.')+
     B('Tap a day to see its plus and minus: what was spent and what came in, then everything on it under Scheduled, Spent, Money in and Not counted (transfers, refunds and rows dated ahead). A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
-    B('<b>In</b>, <b>Out</b> and <b>Net so far</b> under the month count only what already happened. Out follows the same rule as <b>Spent this month</b>: transfers between your accounts and card payments aren’t spending. <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
+    B('<b>Spent</b>, <b>In</b> and <b>Net so far</b> under the month count only what already happened. Spent follows the same rule as <b>Spent this month</b>: transfers between your accounts and card payments aren’t spending. <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
     B('Expected paydays are a guess from your own past paychecks, one for each place you are paid. A paycheck that comes at no steady rhythm is not guessed at.')+
-    PL('Accounts you have hidden are not on the calendar, so its Out can be lower than the Spent this month card. <b>Bills & payments</b>, under the month, is where Obligations lives now: add, edit, <b>Check now</b> and <b>I moved it</b> work as before.'), {g:'tools'}),
+    PL('Accounts you have hidden are not on the calendar, so the month’s Spent can be lower than the Spent this month card. <b>Bills & payments</b>, under the month, is where Obligations lives now: add, edit, <b>Check now</b> and <b>I moved it</b> work as before.'), {g:'tools'}),
 
   S('🗓️','Budget & paychecks',
     P('<b>Settings → Budget & paychecks</b> decides what Home\u2019s <b>Funded</b> card measures you against. Default is <b>your funding plans</b>: each plan has a <b>How often</b> (once a month, every paycheck, or paycheck 1 / 2 / 3), and each is <b>In the budget</b> Automatic (the plan you used most recently for that How often), Always or Never — so old or seasonal plans can stay saved without counting.')+
