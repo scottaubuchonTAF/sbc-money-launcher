@@ -70,6 +70,7 @@
   --cal-late-bg:#b91c1c; --cal-late-ink:#ffffff;
   --cal-paid-edge:#94a3b8; --cal-paid-bg:#f8fafc; --cal-paid-ink:#475569;
   --cal-pay-line:#6ee7b7;
+  --cal-cash-edge:#1d4ed8; --cal-cash-bg:#eff6ff; --cal-cash-ink:#1e40af;   /* v3.120.0: OUT - money that left the bank */
   --cal-close-edge:#64748b; --cal-close-bg:#f1f5f9; --cal-close-ink:#475569;
   --cal-goal-edge:#6d28d9; --cal-goal-bg:#f5f3ff; --cal-goal-ink:#5b21b6;
 }
@@ -104,6 +105,7 @@
   --cal-late-bg:#b91c1c; --cal-late-ink:#ffffff;
   --cal-paid-edge:#64748b; --cal-paid-bg:#1a2335; --cal-paid-ink:#cbd5e1;
   --cal-pay-line:#047857;
+  --cal-cash-edge:#60a5fa; --cal-cash-bg:#172554; --cal-cash-ink:#bfdbfe;
   --cal-close-edge:#94a3b8; --cal-close-bg:#1c2740; --cal-close-ink:#cbd5e1;
   --cal-goal-edge:#a78bfa; --cal-goal-bg:#241a3d; --cal-goal-ink:#c4b5fd;
   /* the same in both modes, said out loud: these sit on surfaces that are dark in BOTH modes (the sidebar, the
@@ -1301,7 +1303,10 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .spsheet .sptx .ds{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .spsheet .sptx .ds small{display:block;color:var(--ink-3);font-size:12px}
 .spsheet .sptx .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.spsheet .spdiff{color:var(--ink-2);margin-top:4px}   /* review F1: what Home showed, when the answer differs */
+.spsheet .spdiff{color:var(--ink-2);margin-top:4px}
+.spentsh .opt .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}   /* v3.120.0: an envelope's whole name */
+.spsheet .spleft{color:var(--ink-2);padding:12px 2px 4px;flex:none;line-height:1.5}   /* v3.120.0: what is not counted as spending, by reason */
+.spsheet .sptx li.sprf .v{color:var(--cal-out-ink)}   /* review F1: what Home showed, when the answer differs */
 /* v3.114.0: Age of money - the (i) on the card (a 44 px target, the mark itself small) and its one sentence on a computer
    (hover or keyboard focus); the sheet's picture. Tokens only, so light and dark both work. */
 .dtile .binfo{position:absolute;top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
@@ -1497,6 +1502,8 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .k-late{--ke:var(--cal-late-bg);--kb:var(--cal-late-bg);--ki:var(--cal-late-ink)}
 .k-paid{--ke:var(--cal-paid-edge);--kb:var(--cal-paid-bg);--ki:var(--cal-paid-ink)}
 .k-pay{--ke:var(--cal-in-edge);--kb:var(--card);--ki:var(--cal-in-ink)}
+.k-cash{--ke:var(--cal-cash-edge);--kb:var(--cal-cash-bg);--ki:var(--cal-cash-ink)}   /* v3.120.0: OUT - left the bank */
+.k-ret{--ke:var(--cal-out-edge);--kb:var(--card);--ki:var(--cal-out-ink)}   /* v3.120.0: a return - the Spent colour, outlined (spent going down) */
 .k-close{--ke:var(--cal-close-edge);--kb:var(--cal-close-bg);--ki:var(--cal-close-ink)}
 .k-goal{--ke:var(--cal-goal-edge);--kb:var(--cal-goal-bg);--ki:var(--cal-goal-ink)}
 .k-none{--ke:var(--line);--kb:transparent;--ki:var(--ink-3)}
@@ -1504,6 +1511,7 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .callegend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .callegend .lgsw{display:inline-block;width:14px;height:12px;border-radius:3px;background:var(--kb);box-shadow:inset 3px 0 0 var(--ke)}   /* the row in small: Spent a soft tint with its edge, Late solid */
 .callegend .lgsw.k-pay{background:var(--card);outline:1.5px dashed var(--cal-pay-line);outline-offset:-1.5px}
+.callegend .lgsw.k-ret{background:var(--card);outline:1.5px dashed var(--cal-out-edge);outline-offset:-1.5px}
 .crow{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:baseline;min-width:0;border-left:4px solid var(--ke);background:var(--kb);border-radius:5px;padding:3px 6px;line-height:1.25}
 .crow .clb{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--ki);white-space:nowrap}
 .crow .csh{text-transform:none;font-weight:600}
@@ -1511,6 +1519,8 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .crow .csn{grid-column:1 / 3;font-size:12px;color:var(--ink);line-height:1.25;margin-top:1px;white-space:normal;overflow-wrap:anywhere}
 .crow.k-in .cam,.crow.k-pay .cam{color:var(--ki)}
 .crow.k-pay{outline:1.5px dashed var(--cal-pay-line);outline-offset:-1.5px}
+.crow.k-ret{outline:1.5px dashed var(--cal-out-edge);outline-offset:-1.5px}
+.crow.k-cash .cam,.crow.k-ret .cam{color:var(--ki)}
 .crow.k-late .cam,.crow.k-late .csn{color:var(--cal-late-ink)}
 .crow.k-paid .cam,.crow.k-paid .csn{color:var(--ki)}
 .crow .cnt{grid-column:1 / 3;font-size:11.5px;font-weight:400;color:var(--ink-2);line-height:1.25;white-space:normal;overflow-wrap:anywhere}
@@ -1525,6 +1535,7 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
   .calday .cdn{font-size:12px;line-height:20px}
   .crow{display:block;padding:1px 2px 1px 3px;border-left-width:3px;border-radius:4px;overflow:hidden}
   .crow.cspent .clb,.crow.cinl .clb{display:none}   /* the colour and the legend say SPENT / IN; the day's label says it in words */
+  .crow.ccash .clb,.crow.cret .clb{display:none}   /* v3.120.0: OUT and RETURNED too */
   .crow .cfx{display:none} .crow .cfc{display:inline;font-size:11px;letter-spacing:-.01em}   /* fits a 320 px cell with air */
   .csched{display:none}
   .cmk{display:flex;flex-direction:column;gap:2px}
@@ -1533,21 +1544,21 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 }
 /* the same kinds elsewhere: a small label tag (List, sheet, Bills & payments), the row edge, the footer, Home's dot */
 .ctag{display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--ki);background:var(--kb);border:1px solid var(--ke);border-radius:5px;padding:0 5px;line-height:1.5;margin:0 0 2px;white-space:nowrap}
-.ctag.k-pay{border-style:dashed}
-.callist .calli.k-out,.callist .calli.k-in,.callist .calli.k-bill,.callist .calli.k-late,.callist .calli.k-paid,.callist .calli.k-pay,.callist .calli.k-close,.callist .calli.k-goal,.calsheet .calopt.k-out,.calsheet .calopt.k-in,.calsheet .calopt.k-bill,.calsheet .calopt.k-late,.calsheet .calopt.k-paid,.calsheet .calopt.k-pay,.calsheet .calopt.k-close,.calsheet .calopt.k-goal{box-shadow:inset 4px 0 0 var(--ke)}
+.ctag.k-pay,.ctag.k-ret{border-style:dashed}
+.callist .calli.k-out,.callist .calli.k-in,.callist .calli.k-cash,.callist .calli.k-ret,.calsheet .calopt.k-cash,.calsheet .calopt.k-ret,.callist .calli.k-bill,.callist .calli.k-late,.callist .calli.k-paid,.callist .calli.k-pay,.callist .calli.k-close,.callist .calli.k-goal,.calsheet .calopt.k-out,.calsheet .calopt.k-in,.calsheet .calopt.k-bill,.calsheet .calopt.k-late,.calsheet .calopt.k-paid,.calsheet .calopt.k-pay,.calsheet .calopt.k-close,.calsheet .calopt.k-goal{box-shadow:inset 4px 0 0 var(--ke)}
 .ctot{font-weight:700;padding:0 4px;border-radius:4px;border-left:3px solid var(--ke);background:var(--kb);color:var(--ink)}
 .ctot.k-in{color:var(--ki)}
-.calsum>div.k-out,.calsum>div.k-in{border-left:4px solid var(--ke)}
-.calsum>div.k-in .v{color:var(--ki)}
+.calsum>div.k-out,.calsum>div.k-in,.calsum>div.k-cash{border-left:4px solid var(--ke)}
+.calsum>div.k-in .v,.calsum>div.k-cash .v{color:var(--ki)}
 .cdot{color:var(--ke)}
 .oblrow .ctag{vertical-align:middle;margin:0 0 0 6px}
 .calsheet .calshsum{display:flex;gap:10px;margin:0 0 6px}
 .calsheet .calshsum>div{flex:1 1 0;min-width:0;background:var(--kb);border-left:4px solid var(--ke);border-radius:12px;padding:8px 12px}
-.calsheet .calshsum>div.k-in .v{color:var(--ki)}
+.calsheet .calshsum>div.k-in .v,.calsheet .calshsum>div.k-cash .v{color:var(--ki)}
 .calsheet .calshsum .k{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
 .calsheet .calshsum .v{display:block;font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .calsheet .calgh{font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;padding:12px 2px 4px 8px;margin-top:6px;flex:none;border-left:4px solid var(--line)}
-.calsheet .calgh.k-out,.calsheet .calgh.k-in{border-left-color:var(--ke);color:var(--ki)}
+.calsheet .calgh.k-out,.calsheet .calgh.k-in,.calsheet .calgh.k-cash{border-left-color:var(--ke);color:var(--ki)}
 .calsheet .calopt .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}   /* the whole description */
 .calsheet .calopt{align-items:flex-start;padding:8px 6px 8px 14px}   /* text clear of the coloured edge, as in the List */
 .calsheet .calopt .v,.calsheet .calopt i{padding-top:1px}
@@ -1569,10 +1580,11 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .calfoot{margin:12px 0 4px}
 .betatag{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 8px;border-radius:99px;border:1.5px solid var(--teal-600);background:var(--teal-50);color:var(--teal-700);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}   /* v3.119.0 (Scott 12/8): Calendar is marked Beta */
 .calsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.calsum.c4{grid-template-columns:repeat(4,minmax(0,1fr))}   /* v3.120.0: Spent | Out | In | Net cash */
 .calsum>div{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;min-width:0}
 .calsum .k{display:block;font-size:12px;color:var(--ink-3);font-weight:600}
 .calsum .v{display:block;font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}   /* a figure never wraps */
-@media(max-width:560px){ .calsum{grid-template-columns:1fr;gap:6px} .calsum>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 12px}
+@media(max-width:560px){ .calsum{grid-template-columns:1fr;gap:6px} .calsum.c4{grid-template-columns:1fr} .calsum>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 12px}
   .calsum .k{font-size:13px} }   /* phone: one row per figure (a three-across tile cut "$1,825.00" in two at 320 px) */
 .calexp{font-size:12.5px;color:var(--ink-2);margin-top:8px}
 .calmsg{padding:18px 4px;color:var(--ink-3);font-size:14px;text-align:center}
@@ -1912,6 +1924,7 @@ var MIRROR_ONLY = { apiRetryWriteBack:1, apiDiscardWriteBack:1, apiWriteBackStat
   apiPushClear:1,       // v3.94.0
   apiWealth:1, apiWealthSave:1, // v3.85.0: Wealth's tables exist only in the mirror (no Apps Script fallback)
   apiCalendar:1,        // v3.119.0: the Calendar reads the database only - no Apps Script twin (design 9)
+  apiSpentMonth:1,      // v3.120.0: Spent rule 2 lives in the database only - Apps Script's twin keeps the old rule, so it never answers
   apiRefreshSettings:1, // v3.93.4
   apiMirrorAccountHide:1, // v3.107.0
   apiOperatorAccess:1, // v3.99.0: no Apps Script fallback - the operator access log lives only in the mirror
@@ -2099,11 +2112,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.119.5';
+var FE_VERSION = 'v3.120.0';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.119.5+20261209.1611';
+var BUILD_ID = 'v3.120.0+20261210.1403';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -3398,9 +3411,16 @@ function saveSnapshot_(){
     if(!auth || !auth.email) return;   // v3.109.0 (Task 6, Session 10 #3): a snapshot always names whose it is
     if(state._signedOut) return;       // round 2 (F5): nothing is written back to the device after Log out
     var sv = state._savedDash, keepAt = (sv && sv.at && state.dash===sv.dash) ? sv.at : 0;   // round 2 (F3): old numbers keep their old date
+    /* v3.120.0: a dashboard answer without spentRule came from Apps Script's fallback (the old Spent rule). It is shown, but it
+       never replaces a saved rule-2 answer on the device: the saved Home keeps the rule-2 numbers and their own date */
+    var dashOut = state.dash||null;
+    if(dashOut && dashOut.spentRule==null){
+      try{ var pv = JSON.parse(localStorage.getItem('sbcSnapshot')||'null');
+        if(pv && pv.email===String(auth.email).toLowerCase() && pv.dash && pv.dash.spentRule===2){ dashOut = pv.dash; keepAt = pv.at || keepAt; } }catch(e0){}
+    }
     localStorage.setItem('sbcSnapshot', JSON.stringify({
       v:1, at:(keepAt || Date.now()), email:String(auth.email).toLowerCase(), boot:state.boot, picker:state.picker||null,
-      dash:state.dash||null, dashSeries:state.dashSeries||null
+      dash:dashOut, dashSeries:state.dashSeries||null
     }));
   }catch(e){ /* quota or serialize error — non-fatal, just skip caching */ }
 }
@@ -7110,9 +7130,17 @@ function spentRowSub_(g){
   return [w, n, q, rq].filter(Boolean).join(' · ');
 }
 function spentNote_(data){
+  if(data.rule===2) return 'What you bought this month, on the day you bought it, including pending. A return takes it down. Card payments and moves between your accounts are money out, not spending.';   // v3.120.0
   return data.source==='tiller'
     ? 'Everything that went out of your accounts this month, including pending. Refunds, transfers between your accounts and hidden envelopes aren’t counted.'
     : 'Approved spending this month. Refunds and hidden envelopes aren’t counted.';
+}
+/* v3.120.0 (Spent rule 2): what the old rule counted that no longer counts, by the back end's own plain reason - one quiet line */
+function spentLeftHtml_(data){
+  var n = data && data.notCounted, rs = (n && Array.isArray(n.reasons)) ? n.reasons : [];
+  if(!n || !(Number(n.count)>0) || !rs.length) return '';
+  return '<div class="m spleft">Not counted as spending: '+rs.map(function(r){
+    return esc(String(r.label||''))+' ('+Number(r.count||0)+', '+money(r.total)+')'; }).join(' · ')+'.</div>';
 }
 function spentDay_(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||'')); return m ? SPENT_MON_[Number(m[2])-1]+' '+Number(m[3]) : String(iso||''); }
 function spentDraw_(){
@@ -7131,7 +7159,8 @@ function spentDraw_(){
       '<div class="sphead"><h3 id="spTitle" tabindex="-1">'+esc(spentRowName_(g))+'</h3><div class="sptot">'+money(g.total)+'</div>'+
       '<div class="m">'+esc(title)+(g.txns ? ' · newest first' : '')+'</div></div>';   // round 2 (L7): the whole-month line only at level one
     if(g.txns) h += '<ul class="sptx">'+g.txns.map(function(t){
-      return '<li><span class="d">'+esc(spentDay_(t.date))+'</span><span class="ds">'+esc(t.description||'—')+(t.account ? '<small>'+esc(t.account)+'</small>' : '')+'</span>'+
+      return '<li'+(t.refund ? ' class="sprf"' : '')+'><span class="d">'+esc(spentDay_(t.date))+'</span><span class="ds">'+esc(t.description||'—')+(t.account ? '<small>'+esc(t.account)+'</small>' : '')+
+        (t.refund ? '<small>Return \u2013 takes off spent</small>' : '')+'</span>'+   // v3.120.0: a return is a negative line
         '<span class="v">'+money(t.amount)+'</span></li>'; }).join('')+'</ul>';
     else h += msg;
   } else {
@@ -7145,6 +7174,7 @@ function spentDraw_(){
         '<span class="ol"><span class="nm">'+esc(spentRowName_(x))+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+'</span>'+
         '<span class="v">'+money(x.total)+'</span><i aria-hidden="true">›</i></button>'; }).join('');
     else h += msg;
+    if(data) h += spentLeftHtml_(data);
   }
   o.innerHTML = '<div class="ovl" data-act="spent-close"><div class="panel spsheet spentsh" role="dialog" aria-modal="true" aria-labelledby="spTitle">'+
     '<div class="grab" aria-hidden="true"></div>'+h+'<button class="opt close" data-act="spent-close" data-arg="x">Close</button></div></div>';
@@ -9635,7 +9665,11 @@ var calSeq_ = 0, calHiddenAt_ = 0;
 function calStale_(){ var c = state.calendar; if(c) c.gen++; }
 /* review round 3 (R3-3): "came back different" compares the facts - every `asOf` (the minute an answer was made) left out */
 function calPrint_(x){ try{ return JSON.stringify(x, function(k, v){ return k==='asOf' ? undefined : v; }); }catch(e){ return String(Math.random()); } }
-function calFresh_(e){ var c = state.calendar; return !!(c && e && e.data && e.gen===c.gen); }
+/* v3.120.0: the month copies are kept in memory only (never on the device), each marked with the version of the page code that
+   took it (e.v). A copy marked with another version - a v3.119 copy (v:1 meaning: "Out" was Spent) - is never fresh: it is asked
+   again, and meanwhile drawn only as what it is (calV2_: no Out, no Net cash). Bump CAL_DATA_V_ when the answer's meaning changes. */
+var CAL_DATA_V_ = 2;
+function calFresh_(e){ var c = state.calendar; return !!(c && e && e.data && e.gen===c.gen && e.v===CAL_DATA_V_); }
 /* something the month shows may have changed (a save anywhere, Bills & payments, coming back next day, a sync push): stale
    everything, and ask for the month on screen if the Calendar is the page and the app is in front (never while hidden) */
 function calChanged_(){
@@ -9670,7 +9704,7 @@ function calFetch_(ym, kind){
     if(!r || r.ok===false || !Array.isArray(r.items) || !r.totals || !r.days || typeof r.days!=='object' || (r.month && r.month!==ym)) throw new Error((r && r.error) || 'no answer');
     if(!mine()) return;   // signed out / someone else since: nobody sees this
     var was = e.data;
-    e.data = r; e.gen = f.gen; e.failed = false; e.at = Date.now();
+    e.data = r; e.gen = f.gen; e.failed = false; e.at = Date.now(); e.v = CAL_DATA_V_;
     // L4: the month on screen came back different -> its neighbours (asked earlier) are asked again; unchanged -> they are not
     if(ym===c.month && f.gen===c.gen && (!was || calPrint_(was)!==calPrint_(r))) c.changedGen = c.gen;
     var moved = false;
@@ -9829,17 +9863,53 @@ function calTone_(it){   // the only places colour speaks: late, and a bill the 
    on the Calendar - its label, its colour class and its place in a day's order - and every view uses it: the month cell,
    the legend, the List, the day sheet, the footer, Bills & payments and Home's "This week". The colours are tokens
    (--cal-*), light and dark. Red means two things only: the SPENT edge and tint (soft) and LATE (solid). */
+/* v3.120.0 (Scott 12/9-12/10): SPENT = what you bought, on the day bought; OUT = money that left a bank account that day
+   (card payments, transfers, debit purchases); IN = money that came into a bank account; a card return takes Spent down
+   (RETURNED). Order everywhere: Spent, Out, In. */
 var CAL_KINDS_ = {
-  out:   { label:'Spent',       legend:'Spent',            mk:'',      order:0 },
-  'in':  { label:'In',          legend:'Money in',         mk:'',      order:1 },
-  late:  { label:'Late',        legend:'Late',             mk:'late',  order:2 },
-  bill:  { label:'Bill',        legend:'Bill due',         mk:'bill',  order:3 },
-  paid:  { label:'Paid',        legend:'Paid',             mk:'paid',  order:4 },
-  pay:   { label:'Payday',      legend:'Payday expected',  mk:'pay',   order:5 },
-  close: { label:'Closes',      legend:'Statement closes', mk:'close', order:6 },
-  goal:  { label:'Goal',        legend:'Goal',             mk:'goal',  order:7 },
-  none:  { label:'Not counted', legend:'Not counted',      mk:'',      order:8 }
+  out:   { label:'Spent',       legend:'Spent \u2013 what you bought',      mk:'',      order:0 },
+  ret:   { label:'Returned',    legend:'Returned \u2013 takes off spent',   mk:'',      order:1 },
+  cash:  { label:'Out',         legend:'Out \u2013 left the bank',          mk:'',      order:2 },
+  'in':  { label:'In',          legend:'In \u2013 came into the bank',      mk:'',      order:3 },
+  late:  { label:'Late',        legend:'Late',             mk:'late',  order:4 },
+  bill:  { label:'Bill',        legend:'Bill due',         mk:'bill',  order:5 },
+  paid:  { label:'Paid',        legend:'Paid',             mk:'paid',  order:6 },
+  pay:   { label:'Payday',      legend:'Payday expected',  mk:'pay',   order:7 },
+  close: { label:'Closes',      legend:'Statement closes', mk:'close', order:8 },
+  goal:  { label:'Goal',        legend:'Goal',             mk:'goal',  order:9 },
+  none:  { label:'Not counted', legend:'Not counted',      mk:'',      order:10 }
 };
+/* v3.120.0: a day's (or the month's) figures from the answer - v:2 (spentCents / cashOutCents / cashInCents / netCents), or an
+   answer of v3.119's shape (v:1: outCents was Spent, inCents was In, no Out): out:null says "Out is not known" and nothing is
+   drawn for it - a v:1 month is never shown as if it were complete */
+function calV2_(d){ return !!d && Number(d.v)>=2 && !!d.totals && d.totals.spentCents!=null; }
+function calFig_(x, v2){
+  x = x || {};
+  return v2 ? { spent:Number(x.spentCents)||0, out:Number(x.cashOutCents)||0, inn:Number(x.cashInCents)||0, net:Number(x.netCents)||0, waiting:Number(x.waiting)||0 }
+            : { spent:Number(x.outCents)||0, out:null, inn:Number(x.inCents)||0, net:Number(x.netCents)||0, waiting:Number(x.waiting)||0 };
+}
+/* a day's money rows, in order: Spent (or Returned when the day's spent is below zero), Out, In. Out is left out only when it
+   is exactly the same rows as Spent - every purchase that day came from the bank and nothing else left it (a debit-only day
+   would say the same figure twice). Review S2-7: equal NUMBERS are not enough - a $300 card charge and a $300 card payment are
+   two different things; without the day's items Out is always shown. */
+function calOutSameAsSpent_(its){
+  if(!Array.isArray(its)) return false;
+  var any = false;
+  for(var i=0;i<its.length;i++){
+    var s = Number(its[i] && its[i].spentCents)||0, o = Number(its[i] && its[i].outCents)||0;
+    if(s>0 || o>0){ if(s!==o) return false; any = true; }
+  }
+  return any;
+}
+function calMoneyRows_(f, its){
+  var r = [];
+  if(f.spent>0) r.push({ k:calKind_('out'), c:f.spent });
+  else if(f.spent<0) r.push({ k:calKind_('ret'), c:f.spent });
+  if(f.out!=null && f.out>0 && !(f.out===f.spent && calOutSameAsSpent_(its))) r.push({ k:calKind_('cash'), c:f.out });
+  if(f.inn>0) r.push({ k:calKind_('in'), c:f.inn });
+  return r;
+}
+function calMoneyTxt_(row){ return row.k.key==='in' ? '+'+calMoney_(row.c) : (row.c<0 ? '-'+calMoney_(-row.c) : calMoney_(row.c)); }
 /* -> { key, label, cls ('k-<key>'), order, mk, short (a bill the account can't cover or that needs a transfer) }.
    it: a calendar item, or a kind's key ('out' for a day's spending, 'in' for its money in) */
 function calKind_(it){
@@ -9851,13 +9921,16 @@ function calKind_(it){
     else if(it.kind==='close') k = 'close';
     else if(it.kind==='goal') k = 'goal';
     else if((it.kind==='out' || it.kind==='in') && it.countedCents && calFact_(it)) k = it.kind==='in' ? 'in' : 'out';
+    else if(it.kind==='refund' && calFact_(it) && Number(it.spentCents)<0) k = 'ret';                 // v3.120.0: a card return
+    else if(it.kind==='transfer' && calFact_(it) && Number(it.outCents)>0) k = 'cash';               // v3.120.0: left the bank, not spending
   }
   var d = CAL_KINDS_[k], t = (k==='bill') ? calTone_(it) : '';
   return { key:k, label:d.label, legend:d.legend, cls:'k-'+k, order:d.order, mk:d.mk, short:(t===' short' || t===' nudge') };
 }
-function calSched_(it){ var k = calKind_(it).key; return k!=='out' && k!=='in' && k!=='none'; }
+var CAL_MONEY_K_ = { out:1, ret:1, cash:1, 'in':1, none:1 };
+function calSched_(it){ return !CAL_MONEY_K_[calKind_(it).key]; }
 function calLegendHtml_(){
-  return '<div class="callegend" aria-label="What the colours mean">'+['out', 'in', 'bill', 'late', 'paid', 'pay', 'close', 'goal'].map(function(k){
+  return '<div class="callegend" aria-label="What the colours mean">'+['out', 'cash', 'in', 'ret', 'bill', 'late', 'paid', 'pay', 'close', 'goal'].map(function(k){
     var kd = calKind_(k); return '<span class="lg"><b class="lgsw '+kd.cls+'" aria-hidden="true"></b>'+esc(kd.legend)+'</span>'; }).join('')+'</div>';
 }
 function calSchedAmt_(it, cell){   // a scheduled row's amount (the label says the kind); in a cell an amount or nothing - elsewhere the note
@@ -9868,7 +9941,7 @@ function calSchedAmt_(it, cell){   // a scheduled row's amount (the label says t
 function calByOrder_(its){ return its.map(function(it, i){ return { it:it, i:i, o:calKind_(it).order }; }).sort(function(a, b){ return (a.o-b.o) || (a.i-b.i); }).map(function(x){ return x.it; }); }
 /* one row of a day: the kind's coloured edge and tint, its label, the amount on the right; a name (if any) under it, whole */
 function calRowCell_(k, amtFx, amtFc, name, sub){
-  return '<span class="crow '+k.cls+(k.key==='out' ? ' cspent' : (k.key==='in' ? ' cinl' : ' csi'))+'"><span class="clb">'+esc(k.label)+(k.short ? '<span class="csh"> short</span>' : '')+'</span>'+
+  return '<span class="crow '+k.cls+({ out:' cspent', 'in':' cinl', cash:' ccash', ret:' cret' }[k.key] || ' csi')+'"><span class="clb">'+esc(k.label)+(k.short ? '<span class="csh"> short</span>' : '')+'</span>'+
     '<span class="cam'+(name ? ' csa' : '')+'">'+(amtFx ? '<span class="cfx">'+amtFx+'</span>' : '')+(amtFc!=null ? '<span class="cfc">'+amtFc+'</span>' : '')+'</span>'+
     (name ? '<span class="csn">'+esc(name)+'</span>' : '')+(sub ? '<span class="cnt">'+esc(sub)+'</span>' : '')+'</span>';
 }
@@ -9881,17 +9954,25 @@ function calSchedHtml_(it){
 }
 function calDayLabel_(ymd, its, dy, isT){
   var sc = calByOrder_(its.filter(calSched_)), s = calLongDay_(ymd)+(isT ? ', today' : '');
-  if(dy && ymd<=calToday_()){ if(dy.outCents>0) s += '. Spent '+calMoney_(dy.outCents); if(dy.inCents>0) s += '. In '+calMoney_(dy.inCents); if(dy.waiting>0) s += '. Something is waiting in your Inbox'; }
+  if(dy && ymd<=calToday_()){
+    var f = calFig_(dy, calV2_(calDayData_(ymd)));
+    calMoneyRows_(f, its).forEach(function(r){ s += '. '+r.k.label+' '+calMoneyTxt_(r).replace(/^\+/, ''); });
+    if(f.waiting>0) s += '. Something is waiting in your Inbox';
+  }
   if(sc.length) s += '. '+sc.map(function(it){ var k = calKind_(it), a = calSchedAmt_(it); return k.label+(k.short ? ' (short)' : '')+': '+(it.name||'')+(a ? ' ('+a+')' : ''); }).join(', ');
   if(s===calLongDay_(ymd)+(isT ? ', today' : '')) s += its.length ? '. Nothing spent; open for the day' : '. Nothing';
   return s;
 }
-function calCellHtml_(ymd, its, dy, past){
+/* the month answer a day belongs to (the cache), for which shape it is */
+function calDayData_(ymd){ var c = state.calendar, e = c && c.cache && c.cache[calYmOf_(ymd)]; return (e && e.data) || null; }
+function calCellHtml_(ymd, its, dy, past, v2){
   var h = '', sc = calByOrder_(its.filter(calSched_));
-  if(dy && past){   // SPENT first, then IN - two rows, never netted
+  if(dy && past){   // Spent (or Returned), Out, In - separate rows, never netted
     var k = function(c){ var t = calCompact_(c); return t==='0' ? '&lt;1' : t; };   // review F9: under 50 cents is "<1", never "0"
-    if(dy.outCents>0) h += calRowCell_(calKind_('out'), esc(calMoney_(dy.outCents)), k(dy.outCents), '');
-    if(dy.inCents>0) h += calRowCell_(calKind_('in'), '+'+esc(calMoney_(dy.inCents)), k(dy.inCents), '');   // compact (phone): no "+" - the green edge says it
+    if(v2===undefined) v2 = calV2_(calDayData_(ymd));
+    calMoneyRows_(calFig_(dy, v2), its).forEach(function(r){   // compact (phone): no "+" - the green edge says it; a return keeps its "-"
+      h += calRowCell_(r.k, esc(calMoneyTxt_(r)), (r.c<0 ? '-' : '')+k(r.c), '');
+    });
   }
   if(sc.length){
     h += '<span class="csched">'+sc.slice(0,3).map(calSchedHtml_).join('')+(sc.length>3 ? '<span class="cmore">+'+(sc.length-3)+' more</span>' : '')+'</span>';
@@ -9914,7 +9995,7 @@ function calGridHtml_(ym, d){
       h += '<button class="calday'+(isT ? ' today' : '')+(ymd<today ? ' past' : '')+'" data-act="cal-day" data-arg="'+ymd+'"'+(isT ? ' aria-current="date"' : '')+
         ' aria-label="'+esc(calDayLabel_(ymd, its, dy, isT))+'"><span class="ctop" aria-hidden="true"><span class="cdn">'+dn+'</span>'+
         ((dy && ymd<=today && dy.waiting>0) ? '<span class="cwait" title="Waiting in your Inbox"></span>' : '')+'</span>'+
-        '<span class="cbody" aria-hidden="true">'+calCellHtml_(ymd, its, dy, ymd<=today)+'</span></button>';
+        '<span class="cbody" aria-hidden="true">'+calCellHtml_(ymd, its, dy, ymd<=today, calV2_(d))+'</span></button>';
     }
     if(i%7===6) h += '</div>';
   }
@@ -9928,9 +10009,10 @@ function calSub_(it){
     if(it.status==='waiting') return note || 'Waiting in your Inbox';
     if(calMixed_(it) && it.countedCents) return [it.account, 'Spent '+calMoney_(it.countedOutCents||0)+' · In '+calMoney_(it.countedInCents||0), note].filter(Boolean).join(' · ');   // v3.119.2: Spent first, as everywhere
     if(!it.countedCents) return note || (it.kind==='in' ? 'Not counted as money in' : 'Not counted as spending');
-    return [it.account, it.envelopeName, note].filter(Boolean).join(' · ');   // note: the server's own words for the row (e.g. a date outside the month: "Dated 12/14/26; counted in this month.")
+    return [it.account, it.envelopeName, (it.kind==='out' && Number(it.outCents)>0 && it.spentCents!=null) ? 'from your bank' : '', note].filter(Boolean).join(' · ');   // v3.120.0: a debit purchase is one Spent row, "from your bank"; note: the server's own words for the row (e.g. a date outside the month: "Dated 12/14/26; counted in this month.")
   }
   if(it.kind==='transfer') return [note || 'Not counted as spending', it.account].filter(Boolean).join(' · ');
+  if(it.kind==='refund') return [it.account, it.envelopeName, note].filter(Boolean).join(' · ');   // v3.120.0: "Return - reduces spent"
   if(it.kind==='obligation') return [it.status==='late' ? 'Late' : (it.status==='paid' ? 'Paid'+(r.paidCents ? ' '+calMoney_(r.paidCents) : '') : 'Due'), r.fundingAccount ? 'from '+r.fundingAccount : '',
     (it.status==='late' && it.cents!=null) ? note : ''].filter(Boolean).join(' · ');   // a late statement says what was paid of it ("$100.00 of $500.00 was paid.")
   if(it.kind==='payday') return 'Expected payday'+(it.account ? ' · '+it.account : '');
@@ -9952,10 +10034,10 @@ function calRowHtml_(it, ymd){
     '<span class="ol">'+calKindTag_(k, k.key==='out')+'<span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+'</span>'+calAmtHtml_(it)+'</button>';
 }
 /* a day's Spent and In, in their colours (List day lines); Spent first, never netted */
-function calDayTot_(dy, ymd){
+function calDayTot_(dy, ymd){   // the List's day line: the same rows as the cell (calMoneyRows_ -> calKind_(key))
   if(!dy || ymd>calToday_()) return '';
-  var o = calKind_('out'), i = calKind_('in');
-  return [dy.outCents>0 ? '<span class="ctot '+o.cls+'">'+o.label+' '+esc(calMoney_(dy.outCents))+'</span>' : '', dy.inCents>0 ? '<span class="ctot '+i.cls+'">'+i.label+' '+esc(calMoney_(dy.inCents))+'</span>' : ''].filter(Boolean).join(' · ');
+  var dd = calDayData_(ymd);
+  return calMoneyRows_(calFig_(dy, calV2_(dd)), dd ? calDayItems_(dd, ymd) : null).map(function(r){ return '<span class="ctot '+r.k.cls+'">'+r.k.label+' '+esc(calMoneyTxt_(r).replace(/^\+/, ''))+'</span>'; }).join(' · ');
 }
 /* the same items by day: past days above today, expected below; a day with nothing is not drawn */
 function calListHtml_(ym, d){
@@ -9980,10 +10062,12 @@ function calFootHtml_(d){
   var t = d.totals || {}, ei = Number(t.expectedInCents)||0, eo = Number(t.expectedOutCents)||0, w = Number(t.waiting)||0;
   // back-end round 2: a month after today has no facts - never "In $0 / Out $0", which reads as "you spent nothing"
   var fut = /^\d{4}-\d{2}$/.test(String(d.month||'')) && String(d.month) > calYmOf_(calToday_());
-  var h = fut ? '<div class="calexp">This month hasn’t started yet.</div>' : '<div class="calsum">'+
-    '<div class="'+calKind_('out').cls+'"><span class="k">'+calKind_('out').label+'</span><span class="v">'+calMoney_(t.outCents)+'</span></div>'+   // v3.119.2: "Spent", as everywhere on the Calendar
-    '<div class="'+calKind_('in').cls+'"><span class="k">'+calKind_('in').label+'</span><span class="v">'+calMoney_(t.inCents)+'</span></div>'+
-    '<div><span class="k">Net so far</span><span class="v">'+calMoney_(t.netCents)+'</span></div></div>';
+  var v2 = calV2_(d), f = calFig_(t, v2);
+  var cell = function(k, c){ return '<div class="'+k.cls+'"><span class="k">'+k.label+'</span><span class="v">'+calMoney_(c)+'</span></div>'; };
+  // v3.120.0: Spent | Out | In | Net cash (= In - Out). An answer of v3.119's shape has no Out: Spent | In | Net so far, as then
+  var h = fut ? '<div class="calexp">This month hasn’t started yet.</div>' : '<div class="calsum'+(v2 ? ' c4' : '')+'">'+
+    cell(calKind_('out'), f.spent)+(v2 ? cell(calKind_('cash'), f.out) : '')+cell(calKind_('in'), f.inn)+
+    '<div><span class="k">'+(v2 ? 'Net cash' : 'Net so far')+'</span><span class="v">'+calMoney_(f.net)+'</span></div></div>';
   if(ei>0 || eo>0) h += '<div class="calexp">Still expected: '+[ei>0 ? calAbout_(ei)+' in' : '', eo>0 ? calAbout_(eo)+' out' : ''].filter(Boolean).join(' · ')+'</div>';
   if(w>0) h += '<div class="calexp">'+(w===1 ? '1 of these is' : w+' of these are')+' still waiting in your Inbox.</div>';
   return h;
@@ -10013,16 +10097,17 @@ function calSheetDraw_(){
   else {
     s.level = 'day'; s.id = '';
     var dy = (d.days||{})[s.ymd], past = s.ymd<=calToday_(), sum = '';
-    if(dy && past){   // v3.119.1: the plus and minus lead (from `days`)
-      if(dy.outCents>0) sum += '<div class="'+calKind_('out').cls+'"><span class="k">'+calKind_('out').label+'</span><span class="v">'+esc(calMoney_(dy.outCents))+'</span></div>';
-      if(dy.inCents>0) sum += '<div class="'+calKind_('in').cls+'"><span class="k">'+calKind_('in').label+'</span><span class="v">'+esc(calMoney_(dy.inCents))+'</span></div>';
+    if(dy && past){   // v3.120.0: three figures lead - Spent, Out, In (from `days`); v3.119's shape: Spent, In
+      var f = calFig_(dy, calV2_(d)), fig = function(k, c){ return '<div class="'+k.cls+'"><span class="k">'+k.label+'</span><span class="v">'+esc(calMoney_(c))+'</span></div>'; };
+      sum = f.out!=null ? fig(calKind_('out'), f.spent)+fig(calKind_('cash'), f.out)+fig(calKind_('in'), f.inn)
+        : (f.spent>0 ? fig(calKind_('out'), f.spent) : '')+(f.inn>0 ? fig(calKind_('in'), f.inn) : '');   // v3.119's shape: as then (what is there)
     }
     h = '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(calLongDay_(s.ymd))+(s.ymd===calToday_() ? ' · Today' : '')+'</h3></div>'+
       (sum ? '<div class="calshsum">'+sum+'</div>' : '');
     if(!its.length) h += '<div class="spmsg">Nothing on this day.</div>';
-    else ['Scheduled', 'Spent', 'Money in', 'Not counted'].forEach(function(g, gi){
+    else ['Scheduled', 'Spent', 'Out (not spending)', 'Money in', 'Not counted'].forEach(function(g, gi){
       var rows = its.filter(function(it){ return calGroup_(it)===gi; });
-      if(rows.length) h += '<div class="calgh'+(gi ? ' '+calKind_(['', 'out', 'in', 'none'][gi]).cls : '')+'">'+g+'</div>'+calByOrder_(rows).map(calSheetRowHtml_).join('');
+      if(rows.length) h += '<div class="calgh'+(gi ? ' '+calKind_(['', 'out', 'cash', 'in', 'none'][gi]).cls : '')+'">'+g+'</div>'+calByOrder_(rows).map(calSheetRowHtml_).join('');
     });
   }
   o.innerHTML = '<div class="ovl" data-act="cal-sheet-close"><div class="panel spsheet calsheet" role="dialog" aria-modal="true" aria-labelledby="calShTitle">'+
@@ -10039,7 +10124,7 @@ function calSheetRedraw_(){
   if(!(el && focusSafe_(el, { person:true }))) calSheetFocus_();
 }
 /* the sheet's groups: 0 Scheduled, 1 Spent, 2 Money in, 3 Not counted (transfers, refunds, dated ahead) */
-function calGroup_(it){ return { out:1, 'in':2, none:3 }[calKind_(it).key] || 0; }   // from the one kind function
+function calGroup_(it){ return { out:1, ret:1, cash:2, 'in':3, none:4 }[calKind_(it).key] || 0; }   // from the one kind function
 function calSheetRowHtml_(it, i){
   var sub = calSub_(it);
   var parts = (Array.isArray(it.parts) && it.parts.length>1) ? '<span class="calparts">'+it.parts.map(function(p){
@@ -12428,6 +12513,12 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.120.0', d:'Dec 10, 2026', items:[
+    'Calendar: Spent, Out and In now mean three different things. Spent is what you bought, on the day you bought it. Out is money that left your bank that day. In is money that came into your bank. A card payment is Out, not Spent \u2014 you spent that money when you used the card.',
+    'Each day shows Spent, then Out in blue when money left the bank, then In. Tap a day for all three and every transaction, with a note on anything that is not spending. The month ends with Spent, Out, In and Net cash.',
+    'A return on a card takes off Spent on the day it lands, once you file it to an envelope. Loan and mortgage payments count as Spent and as Out.',
+    'Home\u2019s Spent this month uses the same rule, so it matches the Calendar. A card payment or a move between your own accounts that you have not filed no longer counts as spending. If you approve something into an envelope, that is what counts.',
+    'The Spent list shows returns as minus lines, and says what was not counted as spending and why.' ]},
   { v:'v3.119.5', d:'Dec 9, 2026', items:[
     'Faster again: the bills check behind the Calendar, Bills & payments and the frozen-feed banner now reads only the last 180 days of balance history instead of all of it. Nothing you see changes.' ]},
   { v:'v3.119.4', d:'Dec 9, 2026', items:[
@@ -15859,13 +15950,17 @@ function renderHowTo(){
     PL('<b>“I moved it” hides the warning for three days and records nothing.</b> That is deliberate: the real transfer arrives in your Inbox on its own as two transactions. It is deliberately pessimistic — today\u2019s money against what leaves, never counting on a paycheck first. Want the answer this second? <b>Check now</b> in Bills & payments.'), {g:'tools'}),
 
   S('📅','Calendar — your month on one page',
-    P('<b>Calendar</b> (in the sidebar on a computer, <b>More → Calendar</b> on a phone) puts the month on one page: what already happened — money in and out, day by day — and what is coming: card and loan payments, statement closing days, expected paydays and goal dates.')+
+    P('<b>Calendar</b> (in the sidebar on a computer, <b>More → Calendar</b> on a phone) puts the month on one page: what already happened — what you spent, what left the bank and what came in, day by day — and what is coming: card and loan payments, statement closing days, expected paydays and goal dates.')+
     B('<b>Month</b> or <b>List</b> switches the view; a phone starts on List. Your choice is remembered on this device. <b>‹</b> and <b>›</b> move a month; <b>Today</b> comes back.')+
-    B('In <b>Month</b>, each day that has passed shows one figure: what you <b>spent</b> that day. Money that came in shows on a smaller line under it (“+$1,825.00 in”) and is never added to the spent figure. A small ring by the date means something from that day is still waiting in your Inbox.')+
+    B('Three words, three different things. <b>Spent</b> is what you bought, on the day you bought it — on a card or straight from the bank. <b>Out</b> is money that left a bank account that day: debit purchases, but also card payments, transfers and loan payments. <b>In</b> is money that came into a bank account. <b>Net cash</b> is In minus Out.')+
+    B('Why a card payment is Out and not Spent: the spending already happened, on the days you used the card. Paying the card moves money from the bank to the card company — it leaves the bank (Out), but you bought nothing new that day. Counting it as Spent would count the same purchases twice. So within a month Spent and Out are different numbers, by design. A loan payment is both: it leaves the bank (Out) and counts as Spent.')+
+    B('A return on a card takes Spent down on the day it reaches the card, so a day with only a return shows <b>Returned</b> and a minus amount. A deposit on a card counts as a return once you file it to an envelope; until then it is not counted.')+
+    B('If you approve something into an envelope, the Calendar believes you - it is only for things you have not filed that it works out card payments and transfers by matching amounts.')+
+    B('In <b>Month</b>, each day that has passed shows what you <b>spent</b> that day. <b>Out</b> shows on its own line only when it differs from Spent (a debit-only day would say the same figure twice), and money that came <b>In</b> on another — never added together. A small ring by the date means something from that day is still waiting in your Inbox.')+
     B('What is scheduled stays on the month with its whole name and amount: card and loan payments, expected paydays, statement closing days and goal dates. A busy day shows three and “+N more”. On a phone a day shows short labels instead (bill, pay, close, goal); the names are in the day and in List.')+
-    B('Colours say what a thing is, the same everywhere on the Calendar: <b>Spent</b> rose, <b>In</b> (money in) green, a <b>Bill</b> due amber (“short” when the account can’t cover it), <b>Late</b> solid red, <b>Paid</b> grey, an expected <b>Payday</b> outlined in green, a statement that <b>Closes</b> slate, a <b>Goal</b> violet. The legend above the month says it too. A day that had both shows Spent first, then In — never netted.')+
-    B('Tap a day to see its plus and minus: what was spent and what came in, then everything on it under Scheduled, Spent, Money in and Not counted (transfers, anything with no envelope yet, and rows dated ahead). A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
-    B('<b>Spent</b>, <b>In</b> and <b>Net so far</b> under the month count only what already happened. Spent follows the same rule as <b>Spent this month</b>: transfers between your accounts and card payments aren’t spending. In is the mirror of it: money you received that isn’t a transfer — paychecks, and also refunds and money people pay you back, once it is in an envelope. A deposit with no envelope yet isn’t counted until you file it. <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
+    B('Colours say what a thing is, the same everywhere on the Calendar: <b>Spent</b> rose (a <b>Returned</b> day rose and outlined), <b>Out</b> blue, <b>In</b> (money in) green, a <b>Bill</b> due amber (“short” when the account can’t cover it), <b>Late</b> solid red, <b>Paid</b> grey, an expected <b>Payday</b> outlined in green, a statement that <b>Closes</b> slate, a <b>Goal</b> violet. The legend above the month says it too. A day shows Spent, then Out, then In — never netted.')+
+    B('Tap a day to see its three figures — Spent, Out and In — then everything on it, each row with its whole description, under Scheduled, Spent, Out (not spending: card payments and transfers, each saying what it was), Money in and Not counted. A debit purchase is one row under Spent, marked “from your bank”. A bank transaction opens Transactions (or the Inbox while it is still waiting), a bill opens Bills & payments, a goal opens Goals, and a payday says what it usually is and how often it comes.')+
+    B('<b>Spent</b>, <b>Out</b>, <b>In</b> and <b>Net cash</b> under the month count only what already happened. Spent is the same number as the <b>Spent this month</b> card on Home (accounts you have hidden aside). <b>Still expected</b> is always “about” — nothing expected is ever added to a day.')+
     B('Expected paydays are a guess from your own past paychecks, one for each place you are paid. A paycheck that comes at no steady rhythm is not guessed at.')+
     PL('Accounts you have hidden are not on the calendar, so the month’s Spent can be lower than the Spent this month card. <b>Bills & payments</b>, under the month, is where Obligations lives now: add, edit, <b>Check now</b> and <b>I moved it</b> work as before.'), {g:'tools'}),
 
@@ -15906,6 +16001,7 @@ function renderHowTo(){
     PL('⚠ <b>A manual account is a balance, not a spending account.</b> It will never have transactions and nothing you spend from it touches an envelope. That\u2019s right for an HSA or a car. It is <i>not</i> the way to track cash in your wallet — for that, keep an envelope and let the money live in the pool.'), {g:'trust'}),
 
   S('📊','Checking on yourself',
+    B('<b>Spent this month</b> on Home is what you bought this month, on the day you bought it, pending included; a return takes it down. Card payments and moves between your own accounts are money out, not spending, so they are not in it. Tap the card to see it by envelope; at the bottom one line says what is not counted as spending and how much.')+
     B('<b>Home</b> (the Dashboard) — available to fund, Funded, Spent this month, Budget health, This week, Goals, recent transactions. Tap <b>Customize</b> at the top to show, hide or reorder the cards. On a phone, <b>Inbox</b> and <b>Budget health</b> sit side by side right under Available to fund; while everything is accounted for Budget health is a small card, and a tap opens the details (<b>Show less</b> folds it). If anything needs your attention it shows in full by itself. Tap <b>Spent this month</b> to see which envelopes the money went to, then tap an envelope to see its transactions.')+
     B('<b>Envelopes</b> — every balance at a glance; negatives in red. Tap one for its full Activity (every movement names the other envelope — tap to jump). With dozens of envelopes, type in the <b>Find an envelope…</b> box at the top. <b>Hide from lists</b> quiets an envelope you never want to see (it stays pickable, leaves the list, and stops counting toward available to fund); <b>Archive</b> is for one that is finished for good.')+
     B('<b>Transactions</b> — everything approved; search by description, filter by account or envelope, tap a row for its choices (move it, split it, tags, a note, or un-approve it), or <b>🏷 Tag many</b> to tag a whole trip at once. The search box finds words in notes too.')+
