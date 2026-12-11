@@ -2114,11 +2114,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.120.1';
+var FE_VERSION = 'v3.120.2';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.120.1+20261211.0815';
+var BUILD_ID = 'v3.120.2+20261211.1317';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -9702,11 +9702,12 @@ function calFetch_(ym, kind){
   var mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
   var done = function(){ if(calFlight_[key]===f) delete calFlight_[key]; if(mine() && state.view==='calendar') calPump_(); };
   calFlight_[key] = f;
-  run('apiCalendar', { month:ym }).then(function(r){
+  run('apiCalendar', e.whole ? { month:ym } : { month:ym, bills:'apart' }).then(function(r){   // v3.120.2 fix (B1): e.whole - this month one piece (calBillsGap_)   // v3.120.2 (CALSPEED): money first - the bills come apart (calBillsFetch_)
     if(!r || r.ok===false || !Array.isArray(r.items) || !r.totals || !r.days || typeof r.days!=='object' || (r.month && r.month!==ym)) throw new Error((r && r.error) || 'no answer');
     if(!mine()) return;   // signed out / someone else since: nobody sees this
     var was = e.data;
     e.data = r; e.gen = f.gen; e.failed = false; e.at = Date.now(); e.v = CAL_DATA_V_;
+    if(r.billsApart) c.apart = true;   // v3.120.2 (CALSPEED): this server sends the bills apart - from now on they are asked once, beside the month
     // L4: the month on screen came back different -> its neighbours (asked earlier) are asked again; unchanged -> they are not
     if(ym===c.month && f.gen===c.gen && (!was || calPrint_(was)!==calPrint_(r))) c.changedGen = c.gen;
     var moved = false;
@@ -9730,10 +9731,17 @@ function calFetch_(ym, kind){
 function calPump_(force){
   var c = state.calendar; if(!c) return;
   var e = c.cache[c.month];
+  if(calBillsGap_(c, e)){   // v3.120.2 fix (B1): never left drawn without its bills
+    if(c.bills.again!==c.gen){ c.bills.again = c.gen; calBillsFetch_(true); }   // once per generation: the bills again (the day / month moved on)
+    else { e.whole = true; e.gen = -1; }   // still not covered: this month one piece (always right), from now on in this calendar
+  }
+  if(calBillsNeed_(c, e, force)) calBillsFetch_();   // v3.120.2 (CALSPEED): the bills once per visit, beside the month on screen
   if(!calFresh_(e)){
     if(e && e.failed && !force) return;
     if(calFlight_[c.who+'|'+c.sess+'|'+c.month] || calFlights_('screen')) return;   // the one out lands first; then this one is asked
-    calFetch_(c.month, 'screen'); return;
+    calFetch_(c.month, 'screen');
+    if(calBillsEarly_(c)) calBillsFetch_();   // v3.120.2 (CALSPEED-API, B3): a session's first look asks the bills at the same moment
+    return;
   }
   if(calFlights_()) return;
   var n = [calShift_(c.month, -1), calShift_(c.month, 1)].filter(function(m){
@@ -9741,6 +9749,139 @@ function calPump_(force){
     return calInRange_(m) && !(x && x.failed) && (!x || !x.data || (!calFresh_(x) && c.changedGen===c.gen));
   })[0];
   if(n) calFetch_(n, 'near');
+}
+/* v3.120.2 (lane CALSPEED, Scott 12/11: "show the month's money first, compute the bills report once per visit not per month").
+   The bills (the obligations report: 180 days of balance history, the slowest part of a month's answer) come APART from the
+   month, once per visit, when the server can do that:
+   - every month is asked with bills:'apart'. A server that knows it answers the month WITHOUT bills and says billsApart:true
+     (only for the months that have bills: this month -1 .. +2); a server that does not know it ignores it and answers as
+     before, and then the page works exactly as before (nothing below is ever used).
+   - once a month came back apart (c.apart), the bills are asked ONCE (apiCalendar { bills:'only' }: every month this month
+     -1 .. +2 from one report) and kept in c.bills; paging months reuses them. They are asked again only after something
+     marked the calendar stale (calStale_: a save anywhere, Bills & payments, a refresh, coming back to the page, another day)
+     - the same generation rule as the months. Another person / sign-in gets a new state.calendar (calState_), so nothing
+     kept for one owner is ever drawn for another; an answer for an older owner is dropped (mine()), and Log out clears the
+     request (calForget_ clears calFlight_).
+   - the month draws as soon as its money is in (calData_ = the month alone until the bills land); the bills then fill in
+     the month on screen (calBillsLanded_), keeping the focused control (calDrawBody_) and, when the month is scrolled past,
+     where the person is on the page (calHoldScroll_). Bills that come in for another month are kept, never drawn over the
+     month on screen.
+   - one bills request in flight at a time (calFlight_ key who|sess|bills); the months either side wait for it. */
+var CAL_SORT_KINDS_ = ['out', 'in', 'transfer', 'refund', 'obligation', 'close', 'payday', 'goal'];   // = calendar.ts CAL_KINDS (the server's order; a test holds them equal)
+var CAL_BILLS_BACK_ = 1, CAL_BILLS_AHEAD_ = 2;   // = calendar.ts CAL_OBLIG_BACK / CAL_OBLIG_AHEAD (a test holds them equal)
+function calBillsKey_(c){ return c.who+'|'+c.sess+'|bills'; }
+function calBillsWin_(ym){ var n = calMonths_(calYmOf_(calToday_()), ym); return n >= -CAL_BILLS_BACK_ && n <= CAL_BILLS_AHEAD_; }
+function calBillsFresh_(c){ var b = c && c.bills; return !!(b && b.data && b.gen===c.gen && !b.failed); }   // fix S1: a failed ask in this generation is not fresh (Try again re-asks)
+/* v3.120.2 fix (B1, reviewer 12/11): the bills answer covers the server's months at ITS moment; a month answered at another moment
+   (the tab open across month-end midnight, or the two first-look requests either side of it) can come back apart while the bills
+   answer has no entry for it. Such a month - fresh, apart, the bills fresh and not failed, none in flight, no entry - is a GAP: the
+   bills are not in yet for it. calPump_ asks the bills again ONCE per generation; if that answer still has no entry, the month is
+   asked one piece (no `bills` word: today's request, always right). Never a loop: the second gap in a generation asks the month,
+   and a one-piece month is never apart. */
+function calBillsGap_(c, e){
+  var b = c && c.bills;
+  return !!(e && e.data && e.data.billsApart && calFresh_(e) && b && b.data && !b.failed && b.gen===c.gen && !calFlight_[calBillsKey_(c)] &&
+    !(b.data.months && b.data.months[c.month]));
+}
+/* v3.120.2 fix (S1): the last bills ask failed and this apart month is drawn from bills loaded earlier -> when they were loaded (the
+   "Couldn't refresh - showing what was loaded ..." line, as for a month whose own refresh failed); else 0 */
+function calBillsOld_(ym){
+  var c = state.calendar, e = c && c.cache && c.cache[ym], b = c && c.bills;
+  return (e && e.data && e.data.billsApart && b && b.failed && b.data && b.data.months && b.data.months[ym]) ? (b.at || 1) : 0;
+}
+/* the server's item order (shapeCalendarMonth): date, kind, name, id */
+function calItemCmp_(a, b){
+  var s = function(x, y){ return x<y ? -1 : (x>y ? 1 : 0); }, r = function(k){ var i = CAL_SORT_KINDS_.indexOf(k); return i<0 ? 99 : i; };
+  return s(a.date, b.date) || (r(a.kind)-r(b.kind)) || s(a.name, b.name) || s(a.id, b.id);
+}
+/* what a month draws from: its answer, with the bills put back in when it came apart - the same items, order, "still expected
+   out" and bills status the one-piece answer has. Bills not in yet: the month alone (no bills, nothing said). Bills failed: the
+   one quiet "Couldn't check your bills" line, as when the one-piece answer said so. Kept per month until either part changes. */
+function calData_(ym){
+  var c = state.calendar, e = c && c.cache && c.cache[ym], d = e && e.data;
+  if(!d || !d.billsApart) return d || null;
+  var b = c.bills, bm = (b && b.data && b.data.months && b.data.months[ym]) || null, failed = !bm && !!(b && b.failed);
+  if(e.mix && e.mix.d===d && e.mix.bm===bm && e.mix.f===failed) return e.mix.v;
+  var v = {}, t = {};
+  Object.keys(d).forEach(function(k){ v[k] = d[k]; });
+  Object.keys(d.totals||{}).forEach(function(k){ t[k] = d.totals[k]; });
+  if(bm){
+    v.items = (d.items||[]).concat(bm.items||[]).sort(calItemCmp_);
+    t.expectedOutCents = (Number(t.expectedOutCents)||0) + (Number(bm.expectedOutCents)||0);
+    v.obligations = bm.obligations;
+  } else if(failed) v.obligations = { configured:0, asOf:'', computed:false, failed:true };
+  v.totals = t;
+  e.mix = { d:d, bm:bm, f:failed, v:v };
+  return v;
+}
+/* are the bills wanted now? only once a month came back apart; for the month on screen (its answer says so, or - not in yet -
+   it is one of the bills' months); not while fresh; a failed ask is asked again only by the person (force), never in a loop */
+function calBillsNeed_(c, e, force){
+  if(!c || !c.apart || calBillsFresh_(c) || calFlight_[calBillsKey_(c)]) return false;
+  if(!(e && e.data ? !!e.data.billsApart : calBillsWin_(c.month))) return false;
+  return !(c.bills && c.bills.failed && c.bills.failGen===c.gen && !force);
+}
+/* v3.120.2 (lane CALSPEED-API, B3): a session's FIRST look at the Calendar asks the bills at the same moment as the month, once,
+   instead of only after the first apart answer - only when this page KNOWS the server answers bills:'only': the edge build that
+   answered sign-in (state.mirrorVersion, from the mirror boot) is CAL_BILLS_SERVER_ or newer. Not known, or older: exactly the
+   behaviour before (the bills only after a month came back apart). Then only when nothing is known yet: no month of this calendar
+   in memory, the month on screen is one of the bills' months and its own request has just gone out; once per calendar (c.early).
+   If a server that cannot answer it is asked anyway (a newer-numbered build without it): before v3.120.2 apiCalendar answers
+   { bills:'only' } (no month) with { ok:false, error:'Pick a month to show.' } before reading anything; the page takes that as a
+   failed bills ask that is drawn nowhere (calData_ / calBillsLanded_ use the bills only for a month that came back apart, which such
+   a server never sends) and is never asked again (c.early here; calBillsNeed_ needs c.apart). Any other answer shape fails the same
+   way (calBillsFetch_ needs months). */
+var CAL_BILLS_SERVER_ = 'v3.120.2';   // the first edge build with apiCalendar bills:'apart' / 'only' (release: this release's number or lower)
+function calBillsEarly_(c){
+  var v = state.mirrorVersion;
+  if(!c || c.apart || c.early || !v || verNewer_(CAL_BILLS_SERVER_, v) || !calBillsWin_(c.month) || !calFlight_[c.who+'|'+c.sess+'|'+c.month]) return false;
+  if(Object.keys(c.cache).some(function(m){ var x = c.cache[m]; return !!(x && x.data); })) return false;
+  c.early = true; return true;
+}
+function calBillsFetch_(again){
+  var c = calState_(), key = calBillsKey_(c);
+  if((calBillsFresh_(c) && !again) || calFlight_[key]) return;   // fix B1: again - the gap's one re-ask
+  var b = c.bills || (c.bills = { data:null, gen:-1, failed:false, failGen:-1 });
+  var who = c.who, sess = c.sess, f = { ym:'', kind:'bills', seq:++calSeq_, gen:c.gen };
+  var mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
+  var done = function(){ if(calFlight_[key]===f) delete calFlight_[key]; if(mine() && state.view==='calendar') calPump_(); };
+  calFlight_[key] = f; b.failed = false;
+  run('apiCalendar', { bills:'only' }).then(function(r){
+    if(!r || r.ok===false || !r.months || typeof r.months!=='object') throw new Error((r && r.error) || 'no answer');
+    Object.keys(r.months).forEach(function(m){ var x = r.months[m]; if(!x || !Array.isArray(x.items) || !x.obligations) throw new Error('no answer'); });
+    if(!mine()) return;   // signed out / someone else since: nobody sees this
+    b.data = r; b.gen = f.gen; b.failed = false; b.at = Date.now();   // fix S1: when they were loaded
+    calBillsLanded_();
+  }).catch(function(err){
+    if(!mine()) return;
+    b.failed = true; b.failGen = f.gen;   // an older copy keeps showing; else the quiet "Couldn't check your bills" line
+    calBillsLanded_();
+    try{ console.info('Calendar bills: '+(err && err.message || err)); }catch(z){}
+  }).then(done, done);
+}
+/* the bills came in (or failed): the month on screen and an open day sheet show them; nothing else moves */
+function calBillsLanded_(){
+  var c = state.calendar;
+  if(!c || state.view!=='calendar' || !document.getElementById('calBody')) return;
+  var apart = function(ym){ var e = c.cache[ym]; return !!(e && e.data && e.data.billsApart); };
+  if(apart(c.month)){ calHoldScroll_(calDrawBody_); calOblWords_(); }
+  if(c.sheet && calSheetOn_() && apart(calYmOf_(c.sheet.ymd))) calSheetRedraw_();
+}
+/* Bills & payments says Late / Due / Paid from the month's bills (oblCalKind_): when they come in after its list was drawn, the
+   list (only - an open form is never touched) says it again; the control the person is on keeps focus */
+function calOblWords_(){
+  var el = document.getElementById('oblList'); if(!el || !state.oblConfig || !oblOnScreen_()) return;
+  var h = oblListHtml_(state.oblConfig); if(el.innerHTML===h) return;
+  var k = calFocusKey_(el); el.innerHTML = h; calFocusBack_(el, k);
+}
+/* a fill-in redraw never moves what the person is looking at: when the month (and its footer) is scrolled up past the top of
+   the screen - they are further down, at Bills & payments - the page moves by exactly what the month grew or shrank */
+function calHoldScroll_(draw){
+  var top = function(){ var b = document.getElementById('calBody'), f = document.getElementById('calFoot'); try{ return { t:b.getBoundingClientRect().top, b:(f || b).getBoundingClientRect().bottom }; }catch(e){ return null; } };
+  var r0 = top();
+  draw();
+  var r1 = r0 && r0.b <= 0 ? top() : null;
+  if(r1){ var dh = (r1.b - r1.t) - (r0.b - r0.t); if(dh){ try{ window.scrollBy(0, dh); }catch(e){} } }
 }
 function calLanded_(ym, moved){
   var c = state.calendar;
@@ -9820,7 +9961,7 @@ function calFocusBack_(root, key){
 }
 function calDrawBody_(){
   var c = state.calendar, b = document.getElementById('calBody'); if(!c || !b) return;
-  var e = c.cache[c.month] || { data:null, loading:true, failed:false }, d = e.data;
+  var e = c.cache[c.month] || { data:null, loading:true, failed:false }, d = calData_(c.month);   // v3.120.2: with its bills, when they came apart
   var t = document.getElementById('calTitle'); if(t) t.textContent = calTitle_(c.month);
   try{ $all('#shell .calarrow').forEach(function(x){ x.disabled = !calInRange_(calShift_(c.month, x.getAttribute('data-act')==='cal-prev' ? -1 : 1)); }); }catch(z){}
   try{ $all('#shell .calsw').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-arg')===c.mode ? 'true' : 'false'); }); }catch(z){}
@@ -9830,7 +9971,8 @@ function calDrawBody_(){
     '<div class="actions" style="justify-content:center"><button class="btn ghost" data-act="cal-retry">Try again</button></div>';
   else h = '<div class="calmsg" role="status">Loading…</div>';
   // back-end round 2: the bills could not be checked - one quiet line, the month's facts stand (Bills & payments loads its own list)
-  if(d && e.failed) h += '<div class="calbills" role="status">Couldn’t refresh – showing what was loaded '+esc(calLoadedAt_(e.at))+'. <button class="btn ghost sm" data-act="cal-retry">Try again</button></div>';   // review round 2 (L2)
+  var bOld = calBillsOld_(c.month), at = e.failed ? (bOld ? Math.min(e.at, bOld) : e.at) : bOld;   // v3.120.2 fix (S1): the bills' refresh failing says so too
+  if(d && (e.failed || bOld)) h += '<div class="calbills" role="status">Couldn’t refresh – showing what was loaded '+esc(calLoadedAt_(at))+'. <button class="btn ghost sm" data-act="cal-retry">Try again</button></div>';   // review round 2 (L2)
   if(d && d.obligations && d.obligations.failed) h += '<div class="calbills" role="status">Couldn’t check your bills just now. <button class="btn ghost sm" data-act="cal-reask">Try again</button></div>';
   b.innerHTML = h;
   var f = document.getElementById('calFoot'); if(f) f.innerHTML = d ? calFootHtml_(d) : '';
@@ -9966,7 +10108,7 @@ function calDayLabel_(ymd, its, dy, isT){
   return s;
 }
 /* the month answer a day belongs to (the cache), for which shape it is */
-function calDayData_(ymd){ var c = state.calendar, e = c && c.cache && c.cache[calYmOf_(ymd)]; return (e && e.data) || null; }
+function calDayData_(ymd){ return calData_(calYmOf_(ymd)); }   // v3.120.2: with its bills, when they came apart
 function calCellHtml_(ymd, its, dy, past, v2){
   var h = '', sc = calByOrder_(its.filter(calSched_));
   if(dy && past){   // Spent (or Returned), Out, In - separate rows, never netted
@@ -10088,11 +10230,11 @@ function calDayOpen_(ymd){
 function calSheetFocus_(){ try{ var h = document.getElementById('calShTitle'); if(h) focusSafe_(h); }catch(e){} }   // the heading - never a control
 function calSheetItems_(){
   var c = state.calendar, s = c && c.sheet; if(!s) return [];
-  var e = c.cache[calYmOf_(s.ymd)]; return (e && e.data) ? calDayItems_(e.data, s.ymd) : [];
+  var d = calData_(calYmOf_(s.ymd)); return d ? calDayItems_(d, s.ymd) : [];   // v3.120.2: with its bills
 }
 function calSheetDraw_(){
   var c = state.calendar, s = c && c.sheet, o = $('#ovl'); if(!s || !o) return;
-  var e = c.cache[calYmOf_(s.ymd)], d = e && e.data; if(!d) return;
+  var d = calData_(calYmOf_(s.ymd)); if(!d) return;   // v3.120.2: with its bills
   var its = calDayItems_(d, s.ymd), h;
   var pi = s.level==='payday' ? its.filter(function(x){ return String(x.id)===String(s.id); })[0] : null;
   if(pi) h = calPaydayHtml_(pi, d, s.ymd);
@@ -10246,7 +10388,7 @@ function calMode_(v){
   if((v!=='month' && v!=='list') || c.mode===v) return;
   c.mode = v; c.anchored = ''; c.jump = null; calModeSave_(v); calDrawBody_();
 }
-function calReask_(){ var c = state.calendar; if(c && calFlight_[c.who+'|'+c.sess+'|'+c.month]) return; calChanged_(); }   // R3-7: one send per press in flight   // bills Try again: the month again, its copy stays drawn
+function calReask_(){ var c = state.calendar; if(c && (calFlight_[c.who+'|'+c.sess+'|'+c.month] || calFlight_[calBillsKey_(c)])) return; calChanged_(); }   // R3-7: one send per press in flight   // bills Try again: the month again, its copy stays drawn
 function calRetry_(){ var c = state.calendar; if(!c) return; var e = c.cache[c.month]; if(e && !e.data){ e.failed = false; e.loading = true; } calDrawBody_(); calPump_(true); }
 /* Home's "This week" card: expected paydays only once the Calendar has been opened in this session (no Home request) */
 function calWeekPaydays_(){
@@ -10392,8 +10534,8 @@ function oblListHtml_(o){
 /* v3.119.2: an obligation's kind this month (late / paid / due), from the Calendar's month when it is in memory (the same
    item the grid draws), else from the warnings (overdue = late); always through calKind_ */
 function oblCalKind_(id, u){
-  var c = state.calendar, e = c && c.cache && c.cache[c.month], hit = null;
-  ((e && e.data && e.data.items) || []).forEach(function(it){ if(it && it.kind==='obligation' && it.ref && it.ref.obligationId===id && (!hit || it.status==='late')) hit = it; });
+  var c = state.calendar, d = c ? calData_(c.month) : null, hit = null;   // v3.120.2: with its bills
+  ((d && d.items) || []).forEach(function(it){ if(it && it.kind==='obligation' && it.ref && it.ref.obligationId===id && (!hit || it.status==='late')) hit = it; });
   return calKind_(hit || { kind:'obligation', status:(u && Number(u.daysUntil)<0) ? 'late' : 'expected', ref:{ obligationId:id, severity:(u && u.severity) || '' } });
 }
 function oblListRedraw_(){ var el = document.getElementById('oblList'); if(el && state.oblConfig) el.innerHTML = oblListHtml_(state.oblConfig); }
@@ -12563,6 +12705,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.120.2', d:'Dec 11, 2026', items:[
+    'The Calendar opens faster: your month\u2019s money shows straight away, and your bills fill in a moment later.' ]},
   { v:'v3.120.1', d:'Dec 10, 2026', items:[
     'Calendar: tap a day and each figure now has its own list. Spent, Out and In each show exactly the transactions that add up to them. Something paid straight from your bank is in both Spent and Out, and says so.' ]},
   { v:'v3.120.0', d:'Dec 10, 2026', items:[
