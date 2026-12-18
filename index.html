@@ -1410,6 +1410,19 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .txdet .reglinks{margin-top:6px;gap:10px}
 .txdet .reglinks button{min-height:44px}
 .txdet .actions .btn{min-height:44px}
+/* v3.120.3 (LEGTAG): a split's tags, line by line - each line (envelope and amount) with its own chips and "+ tag" (the phone
+   sheet, the wide detail, and one line's editor under the row on a phone). Tokens only, so dark mode follows. */
+.legtags{display:flex;flex-direction:column}
+.legtag{padding:10px 0;border-top:1px solid var(--line)}
+.legtag:first-child{border-top:none;padding-top:2px}
+.legtag .lth{display:flex;align-items:baseline;gap:10px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.legtag .ltn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legtag .lta{flex:none;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.legtag .tagchips{margin-top:6px}
+.trexp .legtag{border-top:none;padding:10px 0 2px}
+.sheetlegtags{border-top:1px solid var(--line);padding:12px 2px 8px}
+.sheetlegtags>.lbl{font-size:11px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.sheetlegtags .tagadd{min-height:44px}
 /* v3.110.0 (Task 3): browser-test fixes */
 @media(min-width:900px){ .shell.ibxwide{max-width:1600px} }   /* M4: a wide Inbox / Transactions uses the window */
 .ibxdetcard .go{height:auto;min-height:44px;padding:10px 20px;text-align:left}
@@ -2114,11 +2127,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.120.2';
+var FE_VERSION = 'v3.120.3';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.120.2+20261211.1317';
+var BUILD_ID = 'v3.120.3+20261218.1245';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -6793,7 +6806,7 @@ function busyRefused_(act, arg){
     if(act==='repl-remove-one') (state.inbox||[]).forEach(function(t){ if(t.txnId===arg) c.push(inboxId_(t)); });
     for(i=0;i<c.length;i++) if(c[i] && inboxFind_(c[i]) && ibxCardBusy_(c[i])) return true;
   } else if(state.view==='txns'){
-    for(i=0;i<c.length;i++) if(txnRowBusy_(c[i])) return true;
+    for(i=0;i<c.length;i++) if(txnRowBusy_(c[i]) || txnRowBusy_(tagRowOf_(c[i]))) return true;   // v3.120.3 (LEGTAG round 2, F3): + a split's line
   }
   return false;
 }
@@ -8530,7 +8543,7 @@ function tagChipsHtml(t, mode){
       (mode==='edit' ? '<span class="tx" data-act="tag-rm" data-arg="'+esc(t._rid || t.txnId)+'|'+esc(x)+'">\u00d7</span>' : '')+
     '</span>';
   }).join('');
-  if(mode==='add') h += '<button class="tagadd" data-act="tag-edit-on" data-arg="'+esc(t._rid || t.txnId)+'">+ tag</button>';
+  if(mode==='add') h += '<button class="tagadd" data-act="tag-edit-on" data-arg="'+esc(t._rid || t.txnId)+'"'+(t._aria ? ' aria-label="'+esc(t._aria)+'"' : '')+'>+ tag</button>';   // v3.120.3: _aria names a split's line
   return h;
 }
 function selBoxHtml(t){
@@ -8608,8 +8621,57 @@ function tagSugsHtml_(txnId, list){
       (s.isNew ? '+ Add \u201c'+esc(s.tag)+'\u201d' : esc(s.tag))+'</button>';
   }).join('');
 }
+/* v3.120.3 (LEGTAG) - Scott 12/18/26: "When a transaction is split there is no way to tag the split amounts. You can still only tag
+   the entire transaction." A split's tags now live on each LINE (one Register row per line). The row in the list shows every line's
+   tags together (the server sends them as t.tags, and each line's own as t.legs[n].tags). The phone sheet and the wide detail show
+   each line - envelope and amount - with its own chips and its own "+ tag": the same one-tap picker, one line's editor open at a
+   time. A line's editor id is the row's id + ':L' + its place in t.legs (a row id never holds ':' - regRowId_ URI-encodes it).
+   Saving sends the line as { envelopeId, cents, i } (i = which of the lines with that same envelope and amount, counted in t.legs
+   order - the order both back ends list them), and the server tags that line only. A one-line transaction is unchanged. */
+function tagLineId_(rid, n){ return rid+':L'+n; }
+function tagRowOf_(id){ return String(id||'').replace(/:L\d+$/, ''); }
+function tagLineOf_(id){
+  var m = /^(.+):L(\d+)$/.exec(String(id||''));
+  if(!m) return null;
+  var t = regFind_(m[1]), n = Number(m[2]);
+  // (round 2, F1) a line whose tags the page does not know (just re-split, not reloaded yet) is never written: null
+  if(!t || (t.legs||[]).length<2 || !t.legs[n] || !Array.isArray(t.legs[n].tags)) return null;
+  return { t:t, n:n, leg:t.legs[n] };
+}
+function tagLegRef_(t, n){
+  var legs = t.legs||[], l = legs[n]||{}, c = Math.round(Number(l.amount)*100), i = 0;
+  for(var k=0;k<n;k++) if(legs[k].envelopeId===l.envelopeId && Math.round(Number(legs[k].amount)*100)===c) i++;
+  return { envelopeId:l.envelopeId, cents:c, i:i };
+}
+/* The row's tags = every line's together (first-seen, case-insensitive), as the server sends them. */
+function tagLegsSync_(t){
+  var legs = (t && t.legs) || [];
+  if(legs.length<2 || !legs.every(function(l){ return Array.isArray(l.tags); })) return;
+  var seen = {}, out = [];
+  legs.forEach(function(l){ l.tags.forEach(function(x){ var k = String(x).toLowerCase(); if(!seen[k]){ seen[k]=1; out.push(x); } }); });
+  t.tags = out;
+}
+function tagLineView_(t, n){
+  var l = t.legs[n];
+  return { txnId:t.txnId, _rid:tagLineId_(regRowId_(t), n), tags:(l.tags||[]), _aria:'Add a tag to the '+(l.envelopeName||'')+' line' };
+}
+function tagLineHeadHtml_(l, hid, pre){
+  return '<div class="lth"><span class="ltn">'+(pre||'')+esc(l.envelopeName)+(hid && hid[l.envelopeId]?' (hidden)':'')+'</span>'+
+    '<span class="lta">'+money(l.amount)+'</span></div>';
+}
+/* Each line of a split with its own chips and "+ tag". withEd: the open line's editor is drawn here (the wide detail); on a phone it
+   is drawn under the row instead (txnEditorsHtml_), because the sheet closes when "+ tag" is tapped. */
+function tagLinesHtml_(t, withEd){
+  var hid = hiddenEnvIds_();
+  return '<div class="legtags">'+(t.legs||[]).map(function(l, n){
+    var lt = tagLineView_(t, n), open = !!(withEd && state.tagEdit[lt._rid] && Array.isArray(l.tags));
+    return '<div class="legtag'+(open?' on':'')+'">'+tagLineHeadHtml_(l, hid)+
+      '<div class="tagchips">'+tagChipsHtml(lt, open ? 'edit' : Array.isArray(l.tags) ? 'add' : 'plain')+'</div>'+(open ? tagEditorHtml(lt) : '')+'</div>';
+  }).join('')+'</div>';
+}
 function tagsOnRow_(txnId){
   if(state.view==='inbox') return inboxTagsOf(txnId);
+  var ln = tagLineOf_(txnId); if(ln) return ln.leg.tags;   // v3.120.3 (LEGTAG): one line of a split
   var t = regFind_(txnId);   // v3.109.0
   return (t && t.tags) || [];
 }
@@ -8639,14 +8701,16 @@ function tagPick_(txnId, tag){
     drawInbox();
     return;
   }
-  var t = regFind_(txnId);   // v3.109.0
+  if(txnRowBusy_(tagRowOf_(txnId))){ toast(BUSY_WAIT_); return; }   // v3.120.3 (round 2, F3): a save for this row is on its way
+  var ln = tagLineOf_(txnId);   // v3.120.3 (LEGTAG): one line of a split
+  var t = ln ? ln.t : regFind_(txnId);   // v3.109.0
   if(!t) return;
-  var prev = (t.tags||[]).slice(0);
-  t.tags = t.tags || [];
-  if(t.tags.length >= 10){ toast('10 tags is the limit'); return; }
-  if(!t.tags.some(same)) t.tags.push(tag);
+  var cur = ln ? ln.leg.tags : (t.tags = t.tags || []);
+  var prev = cur.slice(0);
+  if(cur.length >= 10){ toast('10 tags is the limit'); return; }
+  if(!cur.some(same)) cur.push(tag);
   tagNoteRecent_(tag);
-  saveTags(t, prev);
+  saveTags(t, prev, ln ? ln.n : -1);
 }
 function tagEditorHtml(t){
   tagCacheHydrate_();
@@ -8673,35 +8737,42 @@ function fetchTags(){
 }
 /* Optimistic save of a txn's full tag list (v3.27 pattern: patch now, rollback
    on failure). No invalidateData — tags move no balances. */
-function saveTags(t, prevTags){
+function saveTags(t, prevTags, n){
+  var line = (n>=0 && (t.legs||[]).length>1) ? t.legs[n] : null;   // v3.120.3 (LEGTAG): one line of a split - only it is saved
+  if(line) tagLegsSync_(t);
   if(state.view==='txns') drawTxns();
-  run('apiSetTxnTags', { txnId:t.txnId, key:t.key||'', tags:t.tags||[] })
+  var args = { txnId:t.txnId, key:t.key||'', tags:(line ? line.tags : t.tags)||[] };
+  if(line) args.leg = tagLegRef_(t, n);
+  run('apiSetTxnTags', args)
   .then(function(res){
-    t.tags = (res && res.tags) || t.tags;
-    if(state.tagsList){ (t.tags||[]).forEach(function(x){
+    if(line){ line.tags = (res && res.tags) || line.tags; tagLegsSync_(t); }
+    else { t.tags = (res && res.tags) || t.tags; (t.legs||[]).forEach(function(l){ l.tags = (t.tags||[]).slice(0); }); }   // v3.120.3: the server put it on every line
+    if(state.tagsList){ ((line ? line.tags : t.tags)||[]).forEach(function(x){
       if(!state.tagsList.some(function(r){ return r.tag.toLowerCase()===x.toLowerCase(); }))
         state.tagsList.push({ tag:x, count:1 });
     }); }
     toast('Tags saved \u2713');
     if(state.view==='txns') drawTxns();
   }).catch(function(e){
-    t.tags = prevTags;
+    if(line){ line.tags = prevTags; tagLegsSync_(t); }   // v3.120.3 (LEGTAG)
+    else t.tags = prevTags;
     if(state.view==='txns') drawTxns();
     toast('Tags failed: '+((e&&e.message)||e));
   });
 }
 function tagAdd(txnId){
-  if(txnRowBusy_(txnId)){ toast(BUSY_WAIT_); return; }   // Task 8
+  var ln = tagLineOf_(txnId);   // v3.120.3 (LEGTAG): one line of a split
+  if(txnRowBusy_(ln ? tagRowOf_(txnId) : txnId)){ toast(BUSY_WAIT_); return; }   // Task 8
   var inp = document.querySelector('.tagedit input[data-txn]');
   var val = inp ? String(inp.value||'').trim() : '';
   if(!val) return;
-  var t = regFind_(txnId);   // v3.109.0
+  var t = ln ? ln.t : regFind_(txnId);   // v3.109.0
   if(!t) return;
-  var prev = (t.tags||[]).slice(0);
-  t.tags = t.tags || [];
-  if(!t.tags.some(function(x){ return x.toLowerCase()===val.toLowerCase(); })) t.tags.push(val);
+  var cur = ln ? ln.leg.tags : (t.tags = t.tags || []);
+  var prev = cur.slice(0);
+  if(!cur.some(function(x){ return x.toLowerCase()===val.toLowerCase(); })) cur.push(val);
   tagNoteRecent_(val);   // v3.108.0
-  saveTags(t, prev);
+  saveTags(t, prev, ln ? ln.n : -1);
   setTimeout(function(){ var i2=document.querySelector('.tagedit input[data-txn]'); if(i2) focusSafe_(i2); }, 0);
 }
 function tagBulkGo(){
@@ -8710,7 +8781,7 @@ function tagBulkGo(){
   var ids = Object.keys(state.tagSelIds);
   if(!tag){ toast('Type a tag first'); return; }
   if(!ids.length){ toast('Tick some transactions first'); return; }
-  var items = [], touched = [];
+  var items = [], touched = [], touchedL = [];
   ids.forEach(function(id){
     // v3.109.0: the selection holds each row's OWN id + key (taken when it was ticked), so a row that a
     // later search took off the screen is still tagged exactly - never "the first row with this ID"
@@ -8718,7 +8789,9 @@ function tagBulkGo(){
     var t = regFind_(id);
     items.push({ txnId: sel.txnId || (t && t.txnId) || '', key: sel.key || (t && t.key) || '' });
     if(t){ t.tags = t.tags||[];
-      if(!t.tags.some(function(x){ return x.toLowerCase()===tag.toLowerCase(); })){ t.tags.push(tag); touched.push(t); } }
+      if(!t.tags.some(function(x){ return x.toLowerCase()===tag.toLowerCase(); })){ t.tags.push(tag); touched.push(t); }
+      if((t.legs||[]).length>1) t.legs.forEach(function(l){   // v3.120.3 (LEGTAG): the server adds it to every line's own list
+        if(Array.isArray(l.tags) && !l.tags.some(function(x){ return x.toLowerCase()===tag.toLowerCase(); })){ l.tags.push(tag); touchedL.push(l); } }); }
   });
   state.tagSel = false; state.tagSelIds = {};
   tagNoteRecent_(tag);   // v3.108.0
@@ -8732,6 +8805,7 @@ function tagBulkGo(){
   })
   .catch(function(e){
     touched.forEach(function(t){ t.tags = t.tags.filter(function(x){ return x!==tag; }); });
+    touchedL.forEach(function(l){ l.tags = l.tags.filter(function(x){ return x!==tag; }); });   // v3.120.3 (LEGTAG)
     if(state.view==='txns') drawTxns();
     toast('Bulk tag failed: '+((e&&e.message)||e));
   });
@@ -8824,8 +8898,12 @@ function txnSplitEdHtml_(t){
   return h;
 }
 function txnEditorsHtml_(t){
-  var rid = regRowId_(t), h = txnSplitEdHtml_(t);
-  if(state.tagEdit[rid]) h += '<div class="tagchips">'+tagChipsHtml(t,'edit')+'</div>'+tagEditorHtml(t);
+  var rid = regRowId_(t), h = txnSplitEdHtml_(t), legs = t.legs || [];
+  if(state.tagEdit[rid] && legs.length<2) h += '<div class="tagchips">'+tagChipsHtml(t,'edit')+'</div>'+tagEditorHtml(t);
+  if(legs.length>1) legs.forEach(function(l, n){   // v3.120.3 (LEGTAG): a split's line - its own editor, saying which line
+    var lt = tagLineView_(t, n); if(!state.tagEdit[lt._rid] || !Array.isArray(l.tags)) return;
+    h += '<div class="legtag on">'+tagLineHeadHtml_(l, hiddenEnvIds_(), 'Tags on ')+'<div class="tagchips">'+tagChipsHtml(lt,'edit')+'</div>'+tagEditorHtml(lt)+'</div>';
+  });
   if(state.noteEdit[rid]) h += noteEditorHtml(rid, t.note||'');
   return h;
 }
@@ -8865,7 +8943,8 @@ function txnSheetHtml_(t){
     (st ? '<div class="prestart">'+st+'</div>' : '')+'</div>';
   if(legs.length===1 && !state.resplit[rid]) h += sheetOptHtml_('txn-move', rid, '✉', 'Move to another envelope…');   // L2 / L4: one envelope line, no split in progress
   h += sheetOptHtml_('resplit-on', rid, '✂', split ? 'Edit split…' : 'Split…');
-  h += sheetOptHtml_('tag-edit-on', rid, '🏷', 'Tags', tags.length ? esc(tags.join(' · ')) : 'none');
+  if(split) h += '<div class="sheetlegtags"><div class="lbl">Tags</div>'+tagLinesHtml_(t, false)+'</div>';   // v3.120.3 (LEGTAG): line by line
+  else h += sheetOptHtml_('tag-edit-on', rid, '🏷', 'Tags', tags.length ? esc(tags.join(' · ')) : 'none');
   h += sheetOptHtml_('note-edit-on', rid, '📝', 'Note', t.note ? esc(t.note) : 'none');
   var q = txnSpentBtnHtml_(t);   // v3.109.0: the start-date answers, exactly as before
   if(q) h += '<div class="optq">'+q+'</div>';
@@ -8890,8 +8969,9 @@ function txnDetailHtml_(t){
     (legs.length===1 && !state.resplit[rid] ? '<button class="pill" data-act="txn-move" data-arg="'+esc(rid)+'">Move…</button>' : '')+
     '<button class="pill" data-act="resplit-on" data-arg="'+esc(rid)+'">✂ '+(split?'Edit split…':'Split…')+'</button></div>'; }
   h += '</div><div class="blk"><div class="lbl">Tags and note</div>'+
-    '<div class="tagchips">'+tagChipsHtml(t, state.tagEdit[rid]?'edit':'add')+(t.note || state.noteEdit[rid] ? '' : noteAddBtnHtml(rid))+'</div>'+
-    (state.tagEdit[rid] ? tagEditorHtml(t) : '')+noteLineHtml(rid, t.note||'')+'</div>'+
+    (split ? tagLinesHtml_(t, true)+(t.note || state.noteEdit[rid] ? '' : '<div class="tagchips">'+noteAddBtnHtml(rid)+'</div>')   // v3.120.3 (LEGTAG): line by line
+    : '<div class="tagchips">'+tagChipsHtml(t, state.tagEdit[rid]?'edit':'add')+(t.note || state.noteEdit[rid] ? '' : noteAddBtnHtml(rid))+'</div>'+
+    (state.tagEdit[rid] ? tagEditorHtml(t) : ''))+noteLineHtml(rid, t.note||'')+'</div>'+
     '<div class="actions"><button class="btn ghost" data-act="unapprove" data-arg="'+esc(rid)+'">↩ Un-approve</button></div>';
   return h+'</div>';
 }
@@ -9102,6 +9182,7 @@ function resplitGo(txnId, okMsg){   // v3.110.0: okMsg = 'Moved to …' when it 
     toast(okMsg || 'Split saved ✓', opId ? { label:'Undo', fn:function(){ undoNow_(opId, okMsg ? 'the move' : 'the split'); } } : null);
     invalidateData();
     refreshBoot();
+    if(state.view==='txns') renderTxns(true);   // v3.120.3 (LEGTAG round 2, F1): each new line's tags (and order) come from the server
   }).catch(function(e){
     release();
     if(t && prevLegs) t.legs = prevLegs;
@@ -12705,6 +12786,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.120.3', d:'Dec 18, 2026', items:[
+    'Split transactions: each line now has its own tags. Open the transaction and tap + tag beside a line. Tag totals in Reports count just that line\u2019s amount.' ]},
   { v:'v3.120.2', d:'Dec 11, 2026', items:[
     'The Calendar opens faster: your month\u2019s money shows straight away, and your bills fill in a moment later.' ]},
   { v:'v3.120.1', d:'Dec 10, 2026', items:[
@@ -16203,6 +16286,7 @@ function renderHowTo(){
     B('<b>Transactions</b> — everything approved; search by description, filter by account or envelope, tap a row for its choices (move it, split it, tags, a note, or un-approve it), or <b>🏷 Tag many</b> to tag a whole trip at once. The search box finds words in notes too.')+
     B('<b>Reports</b> — pick <b>Weekly / Monthly / Quarterly / Yearly</b> and step through periods with ◀ ▶; every report is scoped to your <b>spending accounts</b> and filters by group, envelope, or tag. Start on <b>Period summary</b>.')+
     B('<b>Tags</b> — label transactions with events that cut across envelopes (“2027 Myrtle Beach Vacation”). Tags also write to the Tags column of your Tiller sheet, so nothing lives only in SBC. Tag totals get their own report under <b>Reports → Tags</b>.')+
+    B('<b>Tags on a split</b> — each line of a split has its own tags: open the transaction and tap <b>+ tag</b> beside the line. A tag on one line counts just that line\u2019s amount in Reports. <b>🏷 Tag many</b> adds its tag to every line.')+
     B('<b>Notes</b> — one line of your own words on any transaction: tap the note to change it, or <b>Remove</b> to clear it. Notes also write to the Note column of your Tiller sheet; a note typed at approve time never overwrites one you already wrote in Tiller.')+
     B('<b>Balances</b> — your real account balances from the bank feeds, assets minus liabilities. <b>↻ Save & re-read Tiller sheet</b> sends any balance you typed to Tiller, then re-reads the balances in your Tiller sheet (it does not ask the banks \u2014 that is <b>↻ Refresh my banks</b>); the ✎ on a manual account sets its balance; <b>Reorder</b> arranges groups and accounts.')+
     PL('• <b>Wealth</b> — net worth over time, what you added versus what the market did, and whether you are on pace to retire. Its own section above.'), {g:'tools'}),
@@ -16995,14 +17079,18 @@ document.addEventListener('click', function(ev){
     // v3.73.0: the same four actions now serve the Inbox editor too. On the
     // Inbox nothing is written until Approve — there is no register row yet.
     case 'tag-edit-on': state.tagEdit = {}; state.tagEdit[arg] = true; state.noteEdit = {}; fetchTags(); drawTagHost_(); break;
-    case 'tag-edit-off': delete state.tagEdit[arg]; drawTagHost_(); focusBack_(arg); break;   // v3.110.0 (Task 3, H1)
+    case 'tag-edit-off': delete state.tagEdit[arg]; drawTagHost_(); focusBack_(tagRowOf_(arg)); break;   // v3.110.0 (Task 3, H1); v3.120.3: a line's -> its row
     case 'tag-add': if(state.view==='inbox') inboxTagAdd(arg); else tagAdd(arg); break;
     case 'tag-pick': tagPick_(p[0], p.slice(1).join('|')); break;   // v3.108.0: one tap on a tag button
     case 'tag-rm': (function(){
       var tag = p.slice(1).join('|');
       if(state.view==='inbox'){ inboxTagRm(p[0], tag); return; }
+      var ln = tagLineOf_(p[0]);   // v3.120.3 (LEGTAG): one line of a split
+      if(txnRowBusy_(tagRowOf_(p[0]))){ toast(BUSY_WAIT_); return; }   // v3.120.3 (round 2, F3)
+      if(ln){ var prevL = ln.leg.tags.slice(0); ln.leg.tags = prevL.filter(function(x){ return x!==tag; }); saveTags(ln.t, prevL, ln.n); return; }
       var t = regFind_(p[0]);   // v3.109.0
       if(!t) return;
+      if((t.legs||[]).length>1) return;   // v3.120.3: a split's tags come off line by line, never from the whole
       var prev = (t.tags||[]).slice(0);
       t.tags = (t.tags||[]).filter(function(x){ return x!==tag; });
       saveTags(t, prev);
