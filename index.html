@@ -73,6 +73,7 @@
   --cal-cash-edge:#1d4ed8; --cal-cash-bg:#eff6ff; --cal-cash-ink:#1e40af;   /* v3.120.0: OUT - money that left the bank */
   --cal-close-edge:#64748b; --cal-close-bg:#f1f5f9; --cal-close-ink:#475569;
   --cal-goal-edge:#6d28d9; --cal-goal-bg:#f5f3ff; --cal-goal-ink:#5b21b6;
+  --cal-rec-edge:#0e7490; --cal-rec-bg:#ecfeff; --cal-rec-ink:#155e75;   /* v3.121.0 (REC-UI): a recurring charge you said yes to */
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -108,6 +109,7 @@
   --cal-cash-edge:#60a5fa; --cal-cash-bg:#172554; --cal-cash-ink:#bfdbfe;
   --cal-close-edge:#94a3b8; --cal-close-bg:#1c2740; --cal-close-ink:#cbd5e1;
   --cal-goal-edge:#a78bfa; --cal-goal-bg:#241a3d; --cal-goal-ink:#c4b5fd;
+  --cal-rec-edge:#22d3ee; --cal-rec-bg:#0b2a33; --cal-rec-ink:#a5f3fc;   /* v3.121.0 (REC-UI) */
   /* the same in both modes, said out loud: these sit on surfaces that are dark in BOTH modes (the sidebar, the
      sign-in screen, heroes, toasts and tooltips), or are mid tones that read on either (bars, the progress line) */
   --teal-900:#0d3b36; --teal-500:#14b8a6; --teal-300:#5eead4; --teal-400:#2dd4bf;
@@ -1519,6 +1521,28 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .k-ret{--ke:var(--cal-out-edge);--kb:var(--card);--ki:var(--cal-out-ink)}   /* v3.120.0: a return - the Spent colour, outlined (spent going down) */
 .k-close{--ke:var(--cal-close-edge);--kb:var(--cal-close-bg);--ki:var(--cal-close-ink)}
 .k-goal{--ke:var(--cal-goal-edge);--kb:var(--cal-goal-bg);--ki:var(--cal-goal-ink)}
+.k-rec{--ke:var(--cal-rec-edge);--kb:var(--cal-rec-bg);--ki:var(--cal-rec-ink)}   /* v3.121.0 (REC-UI): a recurring charge you said yes to - dotted, never filled like a fact */
+.crow.k-rec,.callegend .lgsw.k-rec{outline:1.5px dotted var(--cal-rec-edge);outline-offset:-1.5px}
+.cmkb.k-rec,.ctag.k-rec{border-style:dotted}
+.callist .calli.k-rec,.calsheet .calopt.k-rec{box-shadow:inset 4px 0 0 var(--ke)}
+.calrec{margin:0 0 10px}
+.calrec:empty{display:none}
+.calrecbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.calreclist,.calrecform,.calsug{padding:12px;margin-top:8px}
+.calreclist h4,.calrecform h4,.calsug h4{margin:0 0 4px;font-size:14px;color:var(--ink)}
+.calrecnote{font-size:12.5px;color:var(--ink-3);margin:0 0 6px}
+.calrecrow,.calsugrow{flex-wrap:wrap}
+.calrecrow .upd,.calsugrow .upd{flex-basis:100%;white-space:normal;line-height:1.5}
+.calrecact{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin-top:6px}
+.calrecbusy{font-size:12.5px;color:var(--ink-3)}
+.calrecf{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:8px 0}
+.calrecf label{flex-basis:38%;color:var(--ink-2);font-size:13px}
+.calrecf .amt{flex:1;min-width:0}
+.calrecerr{flex-basis:100%;font-size:12.5px;color:var(--red)}
+.calrechint{flex-basis:100%;font-size:12.5px;color:var(--ink-3)}   /* v3.121.0 (REC-MERGE): the hint under Name */
+.calrecerr:empty{display:none}
+.calsugk{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
+.calrecsheet{gap:8px;flex-wrap:wrap;margin-top:8px}
 .k-none{--ke:var(--line);--kb:transparent;--ki:var(--ink-3)}
 .callegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2);margin:0 0 10px;align-items:center}
 .callegend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -1897,6 +1921,7 @@ var SUPA_READS = { apiRegister:1, apiReport:1, apiDashboard:1, apiDashSeries:1, 
   apiObligationsFlags:1, // v3.118.23: Obligations → Check now from the database (Stage 1; an exact port of Obligations.gs obligationsReport_ with the frozen-feed gate; parity OK for all 4 people 11/30). The server re-reads the Obligations tab first. Same 15-min bypass as Reconcile after Update balance / Refresh from Tiller; Apps Script is the fallback
   apiFeedLag:1,         // v3.118.19: the Reconcile page's feed check from the database (Stage 1; an exact port of FeedHealth.gs feedLagReport_). Parity 11/30: Scott + the outside person SAME; Brady + Corey differ only in a date shown (their Tiller sheets are not on New York time) - Scott chose to switch. Same 15-min bypass as apiReconcile. Reconcile to bank's guard still uses Apps Script's own report
   apiCalendar:1,        // v3.119.0 (lane CAL-UI): the Calendar, one month per call - database only (also MIRROR_ONLY, like apiWealth)
+  apiRecurring:1,       // v3.121.0 (lane REC): the Calendar's "Looks recurring" list and Obligations suggestions - database only (also MIRROR_ONLY)
   apiObligations:1,     // v3.118.14: the Obligations page's list from the database (Stage 1; parity OK for all 4 people 11/25). The server re-reads the tab on every open (its saves are Apps-Script-only), so NOT in MIRROR_REFRESH_ONE. The pickers and Check now stay on Apps Script
   apiHistory:1,         // v3.118.12: History + Sign-ins & activity from the database (Stage 1; parity 11/24: every row the copy had was the same). Each open first copies the newest Audit Log rows into it (the server does it, no dirty flag needed), so NOT in MIRROR_REFRESH_ONE. Undo is unchanged (apiUndo)
   apiTags:1,            // v3.118.3: the tag list from the mirror (database plan Stage 1; parity OK for all 4 people 11/23). Tag saves are mirror-first, so NOT in MIRROR_REFRESH_ONE: nothing to re-read from the sheet
@@ -1939,6 +1964,7 @@ var MIRROR_ONLY = { apiRetryWriteBack:1, apiDiscardWriteBack:1, apiWriteBackStat
   apiPushClear:1,       // v3.94.0
   apiWealth:1, apiWealthSave:1, // v3.85.0: Wealth's tables exist only in the mirror (no Apps Script fallback)
   apiCalendar:1,        // v3.119.0: the Calendar reads the database only - no Apps Script twin (design 9)
+  apiRecurring:1, apiCalendarItemSave:1,   // v3.121.0 (lane REC): recurring charges live only in the database (sbc.calendar_items)
   apiSpentMonth:1,      // v3.120.0: Spent rule 2 lives in the database only - Apps Script's twin keeps the old rule, so it never answers
   apiRefreshSettings:1, // v3.93.4
   apiMirrorAccountHide:1, // v3.107.0
@@ -2127,11 +2153,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.120.4';
+var FE_VERSION = 'v3.121.0';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.120.4+20261218.1712';
+var BUILD_ID = 'v3.121.0+20261221.1055';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -2834,6 +2860,7 @@ var MUTATING = { apiApprove:1, apiApproveBatch:1, apiResplit:1, apiUnapprove:1, 
   apiSetBirthday:1, apiSetDensity:1, apiSetSpendingAccount:1, apiSetTimeZone:1, // v3.81.0
   apiSetBudgetSettings:1, // v3.93.0: budget source / pay schedule / plan "How often" (mirror-first, see SUPA_WRITES)
   apiRetryWriteBack:1, apiDiscardWriteBack:1 }; // v3.60: mirror-only (see MIRROR_ONLY)
+MUTATING.apiCalendarItemSave = 1;   // v3.121.0 (lane REC): a recurring-charge answer - one send at a time, never repeated by a retry
 MUTATING.apiWealthSave = 1;   // v3.85.0: Wealth settings - mirror-only, SBC-owned tables (see MIRROR_ONLY)
 // v3.64: the routing tables must agree — a mirror-first write that isn't MUTATING
 // silently takes the read path. Loud in the console; pinned by tests/wiring_test.js.
@@ -5236,10 +5263,10 @@ var DASH_WIDGETS = {
     // older server lives up to 6 hours — filter here too so the fix is visible
     // on the next load rather than after the cache expires.
     var up = ((f && f.upcoming) || []).filter(function(o){ return Math.abs(Number(o.due)||0) > 0.005; });
-    var pays = calWeekPaydays_();
+    var pays = calWeekPaydays_(), recs = calWeekRecurring_();   // v3.121.0 (REC-UI): + recurring charges, like paydays
     // Nothing configured and no payday known → render NOTHING. A card that says "set this up" on
     // every Home load is an advert, not information.
-    if((!f || !f.configured) && !pays.length) return '';
+    if((!f || !f.configured) && !pays.length && !recs.length) return '';
     var cfg = !!(f && f.configured);
     var head='<div class="dhead"><div class="dlbl">This week</div></div>';
     var payRow = function(p){
@@ -5253,17 +5280,18 @@ var DASH_WIDGETS = {
        true instead of disappearing. */
     if(cfg && f.pending) return head+'<div class="dwmiss">'+f.configured+' set up · amounts arrive with the next hourly check'+
       '<div class="dsub" style="margin-top:4px">Calendar → <b>Check now</b> for an answer this second.</div></div>'+
-      (pays.length ? '<div class="dscroll">'+pays.slice(0,5).map(payRow).join('')+'</div>' : '');
+      ((pays.length || recs.length) ? '<div class="dscroll">'+pays.map(payRow).concat(recs.map(calRecHomeRow_)).slice(0,5).join('')+'</div>' : '');
     var wk = up.filter(function(o){ return Number(o.daysUntil) <= 7; });
     var lines = wk.map(function(o){ return { d:Number(o.daysUntil)||0, k:0, o:o }; })
       .concat(pays.map(function(p){ return { d:p.days, k:1, p:p }; }))
+      .concat(recs.map(function(p){ return { d:p.days, k:2, r:p }; }))
       .sort(function(a, b){ return (a.d-b.d) || (a.k-b.k); });
     if(!lines.length) return head+'<div class="dwmiss">✓ Nothing due in the next 7 days</div>';
     var total = wk.reduce(function(t,o){ return t + (Number(o.due)||0); }, 0);
     if(sz==='s'){   // review F6: a coming payday counts here too - never "$0.00 · 0 payments" when one is coming
       var pin = pays.reduce(function(t,p){ return t + (Number(p.cents)||0); }, 0);
-      var subs = [wk.length ? wk.length+' payment'+(wk.length===1?'':'s') : '', pays.length ? pays.length+' payday'+(pays.length===1?'':'s')+' expected' : ''].filter(Boolean).join(' · ');
-      return '<div class="dlbl">This week</div><div class="dnum big">'+(wk.length ? money(total) : esc(calAbout_(pin))+' in')+
+      var subs = [wk.length ? wk.length+' payment'+(wk.length===1?'':'s') : '', pays.length ? pays.length+' payday'+(pays.length===1?'':'s')+' expected' : '', recs.length ? recs.length+' recurring' : ''].filter(Boolean).join(' · ');
+      return '<div class="dlbl">This week</div><div class="dnum big">'+(wk.length ? money(total) : (pays.length || !recs.length ? esc(calAbout_(pin))+' in' : esc(calAbout_(recs.reduce(function(t,p){ return t + p.cents; }, 0)))+' out'))+
         '</div><div class="dsub">'+subs+' · 7 days</div>';
     }
     var dot = function(o){   // v3.119.2: the Calendar's colour for the kind (bill / late); the account's state stays in words
@@ -5278,6 +5306,7 @@ var DASH_WIDGETS = {
       return esc(o.dueDate);
     };
     var rows = lines.slice(0, 5).map(function(x){
+      if(x.r) return calRecHomeRow_(x.r);   // v3.121.0 (REC-UI)
       if(x.p) return payRow(x.p);
       var o = x.o;
       // v3.56.9: the amount explains itself on hover/long-press; the full
@@ -6851,7 +6880,7 @@ function focusBack_(id){
    list, Fund, and a confirm's main button (except a neutral confirm - OK, Build plan...). Returns false when refused,
    so the caller can choose a safe place instead. {person:true} is the person's own Tab inside a dialog (sheetKeys_):
    they moved there themselves. */
-var FOCUS_NEVER_ACTS_ = /^(approve|approve-split|txn-spent|prestart-resolve|unapprove|resplit-go|fund-go|picker-pick|env-move-go|goal-move-over|accept-tiller|recon-bank|books-reconcile|tiller-connect|tiller-confirm|tiller-check|tiller-disconnect|tiller-refresh)$/;   // v3.111.0: + the Tiller card's and Refresh my banks' buttons
+var FOCUS_NEVER_ACTS_ = /^(approve|approve-split|txn-spent|prestart-resolve|unapprove|resplit-go|fund-go|picker-pick|env-move-go|goal-move-over|accept-tiller|recon-bank|books-reconcile|tiller-connect|tiller-confirm|tiller-check|tiller-disconnect|tiller-refresh|rec-yes|rec-not|rec-item-not|rec-item-remove|rec-form-save|sug-yes|sug-no|rec-not-pay|rec-np-undo)$/;   // v3.111.0: + the Tiller card's and Refresh my banks' buttons
 function focusSafe_(el, opt){
   if(!el || typeof el.focus!=='function') return false;
   if(!(opt && opt.person)){
@@ -9817,6 +9846,7 @@ function calPump_(force){
     else { e.whole = true; e.gen = -1; }   // still not covered: this month one piece (always right), from now on in this calendar
   }
   if(calBillsNeed_(c, e, force)) calBillsFetch_();   // v3.120.2 (CALSPEED): the bills once per visit, beside the month on screen
+  if(calRecNeed_(c, e)) calRecFetch_();   // v3.121.0 (REC-UI): recurring charges, once the month on screen has drawn
   if(!calFresh_(e)){
     if(e && e.failed && !force) return;
     if(calFlight_[c.who+'|'+c.sess+'|'+c.month] || calFlights_('screen')) return;   // the one out lands first; then this one is asked
@@ -9878,7 +9908,7 @@ function calItemCmp_(a, b){
 /* what a month draws from: its answer, with the bills put back in when it came apart - the same items, order, "still expected
    out" and bills status the one-piece answer has. Bills not in yet: the month alone (no bills, nothing said). Bills failed: the
    one quiet "Couldn't check your bills" line, as when the one-piece answer said so. Kept per month until either part changes. */
-function calData_(ym){
+function calDataBase_(ym){   // v3.121.0 (REC-UI): was calData_ - calData_ adds the month's confirmed recurring charges
   var c = state.calendar, e = c && c.cache && c.cache[ym], d = e && e.data;
   if(!d || !d.billsApart) return d || null;
   var b = c.bills, bm = (b && b.data && b.data.months && b.data.months[ym]) || null, failed = !bm && !!(b && b.failed);
@@ -10019,6 +10049,7 @@ function renderCalendar(){
       '<button class="calarrow" data-act="cal-next" aria-label="Next month">›</button></div>'+
     '<div class="calctl"><button class="btn ghost sm" data-act="cal-today">Today</button>'+
       '<div class="calmode" role="group" aria-label="Show as">'+sw('month','Month')+sw('list','List')+'</div></div></div>'+
+    '<div id="calRec" class="calrec"></div>'+   // v3.121.0 (REC-UI): Looks recurring / add one by hand
     '<div id="calBody" class="calbody"></div><div id="calFoot" class="calfoot"></div>'+
     '<section class="grp calobl" id="calOblSec" aria-labelledby="calOblTitle"><h3 id="calOblTitle" tabindex="-1">Bills &amp; payments</h3>'+
       '<div id="calObl"></div></section>';
@@ -10027,6 +10058,7 @@ function renderCalendar(){
   calDrawBody_();
   calPump_(true);   // the month on screen if it is not fresh; else (already drawn) a neighbour
   renderObligations();
+  calRecVisit_();   // v3.121.0 (REC-UI)
   if(jump==='obl'){ calJumpObl_(jid); if(calFresh_(c.cache[c.month])) c.jump.m = true; }
 }
 /* the control the person is on inside the month keeps focus across a redraw (an answer landing never pulls it away) */
@@ -10102,6 +10134,7 @@ var CAL_KINDS_ = {
   pay:   { label:'Payday',      legend:'Payday expected',  mk:'pay',   order:7 },
   close: { label:'Closes',      legend:'Statement closes', mk:'close', order:8 },
   goal:  { label:'Goal',        legend:'Goal',             mk:'goal',  order:9 },
+  rec:   { label:'Recurring',   legend:'Recurring charge', mk:'rec',   order:6.5 },   // v3.121.0 (REC-UI): a recurring charge you said yes to - scheduled, never counted
   none:  { label:'Not counted', legend:'Not counted',      mk:'',      order:10 }
 };
 /* v3.120.0: a day's (or the month's) figures from the answer - v:2 (spentCents / cashOutCents / cashInCents / netCents), or an
@@ -10145,6 +10178,7 @@ function calKind_(it){
     else if(it.kind==='payday') k = 'pay';
     else if(it.kind==='close') k = 'close';
     else if(it.kind==='goal') k = 'goal';
+    else if(it.kind==='recurring') k = 'rec';   // v3.121.0 (REC-UI)
     else if((it.kind==='out' || it.kind==='in') && it.countedCents && calFact_(it)) k = it.kind==='in' ? 'in' : 'out';
     else if(it.kind==='refund' && calFact_(it) && Number(it.spentCents)<0) k = 'ret';                 // v3.120.0: a card return
     else if(it.kind==='transfer' && calFact_(it) && Number(it.outCents)>0) k = 'cash';               // v3.120.0: left the bank, not spending
@@ -10155,7 +10189,7 @@ function calKind_(it){
 var CAL_MONEY_K_ = { out:1, ret:1, cash:1, 'in':1, none:1 };
 function calSched_(it){ return !CAL_MONEY_K_[calKind_(it).key]; }
 function calLegendHtml_(){
-  return '<div class="callegend" aria-label="What the colours mean">'+['out', 'cash', 'in', 'ret', 'bill', 'late', 'paid', 'pay', 'close', 'goal'].map(function(k){
+  return '<div class="callegend" aria-label="What the colours mean">'+['out', 'cash', 'in', 'ret', 'bill', 'late', 'paid', 'pay', 'close', 'goal'].concat(calRecOnScreen_() ? ['rec'] : []).map(function(k){
     var kd = calKind_(k); return '<span class="lg"><b class="lgsw '+kd.cls+'" aria-hidden="true"></b>'+esc(kd.legend)+'</span>'; }).join('')+'</div>';
 }
 function calSchedAmt_(it, cell){   // a scheduled row's amount (the label says the kind); in a cell an amount or nothing - elsewhere the note
@@ -10175,7 +10209,7 @@ function calRowCell_(k, amtFx, amtFc, name, sub){
 function calSchedHtml_(it){
   var k = calKind_(it), a = calSchedAmt_(it, true), nm = String(it.name||'');
   if(k.key==='close') nm = nm.replace(/\s+closes$/i, '');
-  return calRowCell_(k, esc(a), null, nm, (k.key==='bill' || k.key==='late' || k.key==='paid') && it.cents==null ? 'after the statement closes' : '');
+  return calRowCell_(k, esc(a), null, nm, k.key==='rec' ? calRecWord_(it) : ((k.key==='bill' || k.key==='late' || k.key==='paid') && it.cents==null ? 'after the statement closes' : ''));   // v3.121.0 (REC-UI): its status word
 }
 function calDayLabel_(ymd, its, dy, isT){
   var sc = calByOrder_(its.filter(calSched_)), s = calLongDay_(ymd)+(isT ? ', today' : '');
@@ -10230,6 +10264,7 @@ function calGridHtml_(ym, d){
 }
 function calSub_(it, noBank){   // noBank: the day view's sections, whose tag says where else the row counts
   var r = it.ref || {}, note = String(it.note||'');
+  if(it.kind==='recurring') return calRecSub_(it);   // v3.121.0 (REC-UI): the status in words
   if(it.kind==='out' || it.kind==='in'){
     if(it.status==='waiting') return note || 'Waiting in your Inbox';
     if(calMixed_(it) && it.countedCents) return [it.account, 'Spent '+calMoney_(it.countedOutCents||0)+' · In '+calMoney_(it.countedInCents||0), note].filter(Boolean).join(' · ');   // v3.119.2: Spent first, as everywhere
@@ -10317,8 +10352,8 @@ function calSheetDraw_(){
   var c = state.calendar, s = c && c.sheet, o = $('#ovl'); if(!s || !o) return;
   var d = calData_(calYmOf_(s.ymd)); if(!d) return;   // v3.120.2: with its bills
   var its = calDayItems_(d, s.ymd), h;
-  var pi = s.level==='payday' ? its.filter(function(x){ return String(x.id)===String(s.id); })[0] : null;
-  if(pi) h = calPaydayHtml_(pi, d, s.ymd);
+  var pi = (s.level==='payday' || s.level==='rec') ? its.filter(function(x){ return String(x.id)===String(s.id); })[0] : null;   // v3.121.0 (REC-UI): + a recurring item
+  if(pi) h = pi.kind==='recurring' ? calRecItemHtml_(pi, s.ymd) : calPaydayHtml_(pi, d, s.ymd);
   else {
     s.level = 'day'; s.id = '';
     var dy = (d.days||{})[s.ymd], past = s.ymd<=calToday_(), sum = '';
@@ -10420,7 +10455,8 @@ function calPaydayHtml_(it, d, ymd){
   return '<button class="spback" data-act="cal-sheet-back">‹ '+esc(calLongDay_(ymd))+'</button>'+
     '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(it.name || 'Payday')+'</h3><div class="sptot">'+esc(calAbout_(typ))+'</div></div>'+
     lines.map(function(l){ return '<p class="calp">'+esc(l)+'</p>'; }).join('')+
-    '<p class="calp m">A guess from your past paychecks, so it can be off. It isn’t counted in any total until it arrives.</p>';
+    '<p class="calp m">A guess from your past paychecks, so it can be off. It isn’t counted in any total until it arrives.</p>'+
+    calRecPayHtml_(it);   // v3.121.0 (REC-MERGE) (E5): "This isn't a paycheck" - only when the server has R2
 }
 function calSheetBack_(){ var c = state.calendar; if(!c || !c.sheet) return; c.sheet.level = 'day'; c.sheet.id = ''; calSheetDraw_(); calSheetFocus_(); }
 function calSheetClose_(quiet){
@@ -10439,6 +10475,7 @@ function calItem_(id){
   var c = state.calendar, it = calSheetItems_().filter(function(x){ return String(x.id)===String(id); })[0];
   if(!it){ if(c && c.sheet && calSheetOn_()){ calSheetDraw_(); calSheetFocus_(); } return; }   // N3: gone from the newer answer - show the day as it is now, open nothing
   if(it.kind==='payday'){ c.sheet.level = 'payday'; c.sheet.id = String(it.id); calSheetDraw_(); calSheetFocus_(); return; }
+  if(it.kind==='recurring'){ c.sheet.level = 'rec'; c.sheet.id = String(it.id); calSheetDraw_(); calSheetFocus_(); return; }   // v3.121.0 (REC-UI)
   calSheetClose_(true);
   if(it.kind==='obligation' || it.kind==='close'){ calJumpObl_((it.ref && it.ref.obligationId) || ''); return; }
   if(it.kind==='goal'){ go('goals'); return; }
@@ -10482,6 +10519,7 @@ function calWeekPaydays_(){
   var t0 = calDayNo_(calLocalToday_()), seen = {}, out = [];
   Object.keys(c.cache).forEach(function(ym){
     var d = c.cache[ym] && c.cache[ym].data; if(!d) return;   // review round 2 (L1): expectations - kept while still ahead, replaced by a newer answer
+    if(d.recurring && d.recurring.npKnown===false) d = calRecNpKeep_(c.cache[ym], d);   // v3.121.0 (REC-FIX3) (round 3 N1): as the month does
     (d.items||[]).forEach(function(it){
       if(!it || it.kind!=='payday' || it.status!=='expected' || seen[it.id]) return;
       var n = calDayNo_(it.date) - t0; if(!(n>=0 && n<=7)) return;
@@ -10489,6 +10527,577 @@ function calWeekPaydays_(){
     });
   });
   return out.sort(function(a, b){ return a.days-b.days || (a.name<b.name ? -1 : a.name>b.name ? 1 : 0); });
+}
+/* ================= v3.121.0 (R2, lane REC-UI, design 3.3 / 3.6 / 8.3 / 9.4): recurring charges on the Calendar =================
+   The page half of R2 (the back end: _shared/recurringapi.ts, lane-REC-notes.md). Smallest design that does the job:
+   - ONE read, apiRecurring, asked once the month on screen has drawn, again only after something changed (the calendar's
+     generation, calStale_ - the same rule as the months and the bills); kept in state.calendar.rec, so another person / sign-in
+     starts empty (calState_) and Log out drops it (calForget_). A late answer for an older owner is dropped (mine()).
+     An older server has no such read (or answers setup:false): NOTHING is drawn - no line, no box, no error (E8).
+   - "Looks recurring" (E1): a quiet button with the count, above the month; it opens the offered charges in plain words, each
+     with Yes / Edit / Not recurring. Detected charges are never on the grid, in a day, on Home or in a total - only CONFIRMED
+     items are, and those come from the month answer's own `recurring` block (calData_ puts them in among the items, as a
+     scheduled kind: never in days, totals, Spent / Out / In or "Still expected").
+   - Every save is apiCalendarItemSave, one per row in flight (busyHold_ + c.rec.busy[key]); the row answers at once
+     ("Saving..."), and the message carries the back end's one-step Undo.
+   - Add by hand / Edit (E3): a small form drawn ONCE when it opens; errors are written next to the field (never a redraw over
+     typing); Cancel sends nothing.
+   - Obligations suggestions (E6) inside Bills & payments: Yes saves through the EXISTING apiSaveObligation (sheet-owned,
+     History, Undo on the message) - REC-FIX2 (review B1): the obligation as it is at the moment of Yes (a fresh read) with
+     only the suggestion's one field changed, refused if that field changed since; a new one that is not saved as it stands
+     (a card, a loan, a bill that varies) opens the existing form filled in; "No, don't ask again" is apiCalendarItemSave op
+     suggest-no. */
+var REC_RHYTHM_W_ = { weekly:'Every week', biweekly:'Every 2 weeks', monthly:'Every month', quarterly:'Every 3 months', yearly:'Every year' };   // = recurring.ts REC_RHYTHM_WORDS (a test holds them equal)
+var REC_RHYTHMS_ = ['weekly', 'biweekly', 'monthly', 'quarterly', 'yearly'];
+/* REC-MERGE: the page asks apiRecurring only when the edge build that answered sign-in (state.mirrorVersion, the mirror boot) is
+   CAL_REC_SERVER_ or newer - an older or unknown server is never asked (no request, nothing drawn, no error: exactly the page
+   before R2). Release: set it to the first number whose edge has apiRecurring (lower is harmless; higher hides R2 until then). */
+var CAL_REC_SERVER_ = 'v3.121.0';
+function calRecServer_(){ var v = state.mirrorVersion; return !!v && !verNewer_(CAL_REC_SERVER_, v); }
+/* every N days (27-33, saved as monthly with every_days): its own words, not "Every month" */
+function calRecRhW_(rh, every){ var n = Number(every)||0; return (rh==='monthly' && n>=27 && n<=33) ? 'Every '+n+' days' : (REC_RHYTHM_W_[rh] || ''); }
+function calRec_(c){
+  c = c || state.calendar; if(!c) return null;
+  return c.rec || (c.rec = { data:null, gen:-1, failGen:-1, flight:null, again:false, busy:{}, hide:{}, gone:{}, open:false, form:null, np:{}, npOpen:false });   // np / npOpen: REC-MERGE (E5)
+}
+/* one send per row in flight: the page's own hold (busyHold_, scope 'rec' - it greys nothing else) plus the row's busy mark */
+function calRecHold_(key){ return busyHold_('rec:'+key, 'rec'); }
+function calRecOn_(r){ var d = r && r.data; return !!(d && d.setup!==false); }
+function calRecDay_(ymd){ var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd||'')); return p ? CAL_MON_[Number(p[2])-1].slice(0,3)+' '+Number(p[3]) : ''; }
+function calRecAmt_(c){ return 'about '+calMoney_(Math.abs(Number(c)||0)); }
+/* REC-FIX2 (review B2): ONE figure for an offered charge - the one its row shows (the typical amount) is the one a Yes, a Not
+   recurring and the Edit form carry */
+function calRecShownCents_(o){ return Math.abs(Number(o && (o.typicalCents || o.amountCents))||0); }
+/* asked when the month on screen is fresh and this generation has no copy (or a failed one): once per change, never in a loop */
+function calRecNeed_(c, e){ var r = calRec_(c); return !!r && !r.flight && r.gen!==c.gen && r.failGen!==c.gen && calFresh_(e) && calRecServer_(); }   // calRecServer_: REC-MERGE
+function calRecFetch_(){
+  var c = state.calendar, r = calRec_(c); if(!r) return;
+  if(r.flight){ r.again = true; return; }   // one read in flight; a change meanwhile asks once more when it lands
+  var who = c.who, sess = c.sess, f = { gen:c.gen };
+  var mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
+  r.flight = f;
+  run('apiRecurring').then(function(a){
+    if(!mine()) return;   // signed out / someone else since: nobody sees this
+    if(!a || a.ok===false || !Array.isArray(a.offered) || !Array.isArray(a.items) || !Array.isArray(a.suggestions)) throw new Error((a && a.error) || 'no answer');
+    r.data = a; r.gen = f.gen;
+  }).catch(function(err){
+    if(!mine()) return;
+    r.failGen = f.gen;   // quiet: the page is exactly as without recurring charges; asked again only after the next change
+    try{ console.info('Recurring: '+(err && err.message || err)); }catch(z){}
+  }).then(function(){
+    if(r.flight===f) r.flight = null;
+    if(!mine()) return;
+    if(r.again){ r.again = false; calRecFetch_(); }
+    calRecShow_();
+    // REC-FIX2 (N3): a month on screen whose "not a paycheck" answers the server could not read is drawn again with the ones now known
+    var e0 = c.cache && c.cache[c.month], d0 = e0 && e0.data;
+    if(d0 && d0.recurring && d0.recurring.npKnown===false && state.view==='calendar' && document.getElementById('calBody')) calHoldScroll_(calDrawBody_);
+  });
+}
+/* the month answer's confirmed items, for drawing only: in among the items by date (the server's items keep their order),
+   minus what was just removed here; paid / changed show what was charged, the rest is "about" */
+function calRecMix_(ym, d){
+  var c = state.calendar, e = c && c.cache && c.cache[ym], rc = d && d.recurring;
+  if(d && e && rc && typeof rc==='object' && rc.npKnown===false) d = calRecNpKeep_(e, d);   // REC-FIX2 (review N3)
+  if(!d || !e || !rc || typeof rc!=='object' || !Array.isArray(rc.items) || !rc.items.length) return d;
+  var r = c.rec, gone = (r && r.gone) || {}, gk = Object.keys(gone).sort().join(',');
+  if(e.rmix && e.rmix.d===d && e.rmix.g===gk) return e.rmix.v;
+  var add = rc.items.filter(function(it){ return it && it.kind==='recurring' && /^\d{4}-\d{2}-\d{2}$/.test(String(it.date)) && calYmOf_(it.date)===ym && !gone[String((it.ref||{}).itemId||'')]; })
+    .map(function(it){
+      var ch = (it.ref && it.ref.chargeCents!=null && (it.status==='paid' || it.status==='changed')) ? Math.abs(Number(it.ref.chargeCents)||0) : null;
+      return Object.assign({}, it, { cents: ch!=null ? -ch : -Math.abs(Number(it.cents)||0), countedCents:0, spentCents:0, outCents:0, inCents:0, estimated: ch==null });
+    }).sort(function(a, b){ return a.date<b.date ? -1 : a.date>b.date ? 1 : (String(a.name)<String(b.name) ? -1 : String(a.name)>String(b.name) ? 1 : (String(a.id)<String(b.id) ? -1 : 1)); });
+  var out = [], j = 0;
+  (d.items||[]).forEach(function(x){ while(j<add.length && add[j].date < String(x && x.date)) out.push(add[j++]); out.push(x); });
+  while(j<add.length) out.push(add[j++]);
+  var v = {}; Object.keys(d).forEach(function(k){ v[k] = d[k]; }); v.items = out;
+  e.rmix = { d:d, g:gk, v:v };
+  return v;
+}
+/* REC-FIX2 (review N3): the server could not read the person's "this isn't a paycheck" answers for this month (recurring.npKnown
+   false): the month must not quietly expect those paydays again. The answers this visit already has (apiRecurring's notPaycheck,
+   and one just given here) are applied the way the server applies them: an EXPECTED payday of that source leaves the month and
+   its cents leave "still expected". Nothing else changes. With no answer known, the month is as the server sent it. */
+function calRecNpKeep_(e, d){
+  var r = state.calendar && state.calendar.rec, known = {};
+  if(r && r.data && Array.isArray(r.data.notPaycheck)) r.data.notPaycheck.forEach(function(n){ if(n && n.key && !r.hide['n:'+n.itemId]) known[String(n.key)] = 1; });
+  Object.keys((r && r.np) || {}).forEach(function(k){ known[k] = 1; });
+  var kk = Object.keys(known).sort().join(',');
+  if(!kk) return d;
+  if(e.npk && e.npk.d===d && e.npk.k===kk) return e.npk.v;
+  var pid = (d.recurring && d.recurring.payIds && typeof d.recurring.payIds==='object') ? d.recurring.payIds : null;
+  var dropped = 0, items = (d.items||[]).filter(function(it){
+    // REC-FIX3 (round 3 N1): the source id, or any id the server matches for this payday (payIds: the pre-split group id too)
+    var ids = [String(((it && it.ref)||{}).sourceId||'')].concat((pid && it && Array.isArray(pid[it.id])) ? pid[it.id] : []);
+    var drop = !!(it && it.kind==='payday' && it.status==='expected' && ids.some(function(x){ return !!known[String(x)]; }));
+    if(drop) dropped += Number(it.cents)||0;
+    return !drop;
+  });
+  var v = d;
+  if(items.length!==(d.items||[]).length){
+    v = {}; Object.keys(d).forEach(function(k){ v[k] = d[k]; }); v.items = items;
+    if(d.totals && typeof d.totals.expectedInCents==='number'){ v.totals = Object.assign({}, d.totals); v.totals.expectedInCents = d.totals.expectedInCents - dropped; }
+  }
+  e.npk = { d:d, k:kk, v:v };
+  return v;
+}
+function calData_(ym){ return calRecMix_(ym, calDataBase_(ym)); }   // v3.121.0: with the month's confirmed recurring charges
+function calRecOnScreen_(){ var c = state.calendar, d = c ? calData_(c.month) : null; return !!(d && (d.items||[]).some(function(it){ return it && it.kind==='recurring'; })); }
+/* the saved item behind a calendar row (from apiRecurring), or null */
+function calRecItem_(id){ var r = calRec_(), d = r && r.data; return (d && Array.isArray(d.items) ? d.items : []).filter(function(x){ return x && String(x.itemId)===String(id); })[0] || null; }
+function calRecWord_(it){ return { paid:'paid', changed:'paid, a different amount', late:'late', skipped:'skipped', unclear:'a different amount – is this it?' }[it.status] || ''; }   // unclear: REC-FIX4
+/* E2: the status in words (never colour alone): paid / paid at a different amount / expected / late / skipped, and
+   "price went up" when the back end says so */
+function calRecSub_(it){
+  var r = it.ref || {}, ch = r.chargeCents!=null ? Math.abs(Number(r.chargeCents)||0) : null, s = '';
+  if(it.status==='paid') s = 'Paid'+(ch!=null ? ' '+calMoney_(ch) : '');
+  else if(it.status==='changed') s = 'Paid '+(ch!=null ? calMoney_(ch)+' ' : '')+'– a different amount';
+  else if(it.status==='late') s = 'Late – not charged yet';
+  else if(it.status==='skipped') s = 'Skipped – not charged the last two times';
+  else if(it.status==='unclear') s = calRecUnclear_(r.seen);   // REC-FIX4: a charge there at another amount - never "late" or "skipped"
+  else s = 'Expected';
+  var sv = calRecItem_(r.itemId), up = sv && sv.priceUp;
+  return [s, (up && up.toCents) ? 'price went up to '+calMoney_(up.toCents) : '', (r.paysFrom || it.account) ? 'from '+(r.paysFrom || it.account) : ''].filter(Boolean).join(' · ');
+}
+/* REC-FIX4 (review round 4 SF-A / SF-B): an `unclear` cycle - the rules could not call it paid, but money went to the merchant in
+   its window (ref.seen: [{cents, date}], oldest first). Plain words, never "late" / "skipped"; the person's answer is the item's
+   own Edit (to set the new amount). Nothing here is counted anywhere (like every recurring row). */
+function calRecUnclear_(seen){
+  var xs = (Array.isArray(seen) ? seen : []).filter(function(x){ return x && isFinite(Number(x.cents)) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date||'')); });
+  var one = function(x){ return 'about '+calMoney_(Math.abs(Number(x.cents)))+' on '+calRecDay_(x.date); };
+  if(!xs.length) return 'A different amount – is this it?';
+  if(xs.length===1) return 'A different amount: '+one(xs[0])+' – is this it?';
+  return 'Different amounts: '+xs.slice(0, 3).map(one).join(', ')+(xs.length>3 ? ' and '+(xs.length-3)+' more' : '')+' – is one of these it?';
+}
+/* REC-FIX4 (review round 4 SF-C): while a suggestion's Yes is saving obligation `id` (state._oblSaving = 'sug:'+id, the flag every
+   obligation save already sets), its Edit / Remove do not open a form - the form would hold the row as it was and its Save would
+   silently undo the Yes. When the save lands the list redraws from the fresh row. */
+function oblSugHeld_(id){
+  if(!(state._oblSaving && String(state._oblSaving)==='sug:'+String(id))) return false;
+  toast('A suggestion for this obligation is being saved. Try again in a moment.');
+  return true;
+}
+/* ---- the "Looks recurring" region (above the month) ---- */
+function calRecList_(r){ return calRecOn_(r) ? r.data.offered.filter(function(o){ return o && o.id && !r.hide['o:'+o.id]; }) : []; }
+function calRecShow_(){
+  if(state.view!=='calendar') return;
+  var c = state.calendar, r = calRec_(c), host = document.getElementById('calRec');
+  if(host && r && !r.form){   // an open form is never redrawn under the person
+    var keep = calFocusKey_(host), was = !!(document.activeElement && host.contains && host.contains(document.activeElement));
+    var h = calRecHtml_(r);
+    if(host.innerHTML!==h){
+      host.innerHTML = h;
+      calFocusBack_(host, keep);
+      if(was && !(document.activeElement && host.contains(document.activeElement))){ var t = document.getElementById('calRecTitle') || document.getElementById('calTitle'); if(t) focusSafe_(t); }
+    }
+  }
+  calSugShow_();
+}
+function calRecHtml_(r){
+  if(!calRecOn_(r)) return '';   // E8: an older server, not set up yet, or not read: nothing at all
+  var list = calRecList_(r), h = '<div class="calrecbar">';
+  if(list.length) h += '<button class="btn ghost sm calrecbtn" data-act="rec-open" aria-expanded="'+(r.open ? 'true' : 'false')+'">Looks recurring · '+list.length+'</button>';
+  var np = calRecNpList_(r);   // v3.121.0 (REC-MERGE) (E5): the pay sources the person said are not paychecks
+  if(np.length) h += '<button class="btn ghost sm calrecbtn" data-act="rec-np-open" aria-expanded="'+(r.npOpen ? 'true' : 'false')+'">Not paychecks · '+np.length+'</button>';
+  h += '<button class="btn ghost sm" data-act="rec-add">+ Add a recurring charge</button></div>';
+  if(list.length && r.open){
+    h += '<div class="card calreclist"><h4 id="calRecTitle" tabindex="-1">Looks recurring</h4>'+
+      '<p class="calrecnote">Found in your transactions. None of these is on your calendar or in any total until you say yes.</p>'+
+      list.map(function(o){ return calRecRowHtml_(o, r); }).join('')+'</div>';
+  }
+  if(np.length && r.npOpen) h += calRecNpHtml_(np, r);
+  return h;
+}
+function calRecRowHtml_(o, r){
+  var k = 'o:'+o.id, busy = !!r.busy[k], dis = busy ? ' disabled' : '';
+  var line = [calRecAmt_(calRecShownCents_(o)), String(calRecRhW_(o.rhythm, o.everyDays) || o.rhythmWords || '').toLowerCase(),
+    o.nextDate ? 'next about '+calRecDay_(o.nextDate) : '', o.account ? 'from '+o.account : ''].filter(Boolean).join(' · ');
+  var more = [o.priceUp && o.priceUp.toCents ? 'price went up from '+calMoney_(o.priceUp.fromCents)+' to '+calMoney_(o.priceUp.toCents) : '',
+    o.state==='late' ? 'the last one hasn’t come yet' : '', o.confidence==='low' ? 'not sure yet' : '',
+    Number(o.copies) > 1 ? 'shows up '+(Number(o.copies)===2 ? 'twice' : Number(o.copies)+' times')+' each time – a duplicate, or separate charges? Yes covers them all' : ''].filter(Boolean).join(' · ');   // v3.121.0 (REC-MERGE): copies
+  return '<div class="balrow calrecrow" data-id="'+esc(o.id)+'"><span class="nm">'+esc(o.name || 'A charge')+'</span>'+
+    '<span class="upd">'+esc(line)+(more ? ' · '+esc(more) : '')+'</span>'+
+    '<span class="calrecact">'+(busy ? '<span class="calrecbusy" role="status">Saving…</span>' : '')+
+      '<button class="btn sm" data-act="rec-yes" data-arg="'+esc(o.id)+'"'+dis+'>Yes</button>'+
+      '<button class="btn ghost sm" data-act="rec-edit" data-arg="'+esc(o.id)+'"'+dis+'>Edit</button>'+
+      '<button class="btn ghost sm" data-act="rec-not" data-arg="'+esc(o.id)+'"'+dis+'>Not recurring</button></span></div>';
+}
+function calRecOpen_(){ var r = calRec_(); if(!r) return; r.open = !r.open; calRecShow_(); if(r.open){ var t = document.getElementById('calRecTitle'); if(t) focusSafe_(t); } }
+function calRecOffer_(id){ var r = calRec_(); return calRecList_(r).filter(function(o){ return String(o.id)===String(id); })[0] || null; }
+/* plain words for a refusal; anything else is "didn't save" (never a technical message) */
+function calRecErr_(e){
+  var m = String((e && e.message) || e || '');
+  return /not there any more|not set up yet|Give it a name|Pick |Enter the amount|too long|could not be matched|Nothing to|already saving|logged out|being deleted|Another obligation/i.test(m) ? m : 'That didn’t save just now. Try again.';
+}
+/* one save: one per row (key) in flight; the row says "Saving..." at once; the message carries the one-step Undo */
+function calRecSend_(key, args, okMsg, local){
+  var c = state.calendar, r = calRec_(c); if(!r || r.busy[key]) return;
+  var who = c.who, sess = c.sess, mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
+  var rel = calRecHold_(key), freed = false, free = function(){ if(freed) return; freed = true; rel(); delete r.busy[key]; };
+  r.busy[key] = true;
+  calRecShow_(); calRecSheetShow_();
+  run('apiCalendarItemSave', args).then(function(a){
+    if(!a || a.ok===false) throw new Error((a && a.error) || 'no answer');
+    free();
+    if(!mine()) return;
+    if(local) local.on();
+    calChanged_(); calRecFetch_(); calRecShow_(); calRecSheetShow_();
+    if(local && state.view==='calendar' && document.getElementById('calBody')) calHoldScroll_(calDrawBody_);   // removed / back: the month shows it at once
+    toast(okMsg, (a.undo && typeof a.undo==='object') ? { label:'Undo', fn:function(){ calRecUndo_(key, a.undo, local); } } : null);
+  }).catch(function(e){
+    free();
+    if(!mine()) return;
+    calRecShow_(); calRecSheetShow_();
+    toast('⚠ '+calRecErr_(e));
+  });
+}
+function calRecUndo_(key, undo, local){
+  calRecSend_(key, { op:'undo', undo:undo }, 'Undone ✓', local ? { on:function(){ local.off(); } } : null);
+}
+function calRecHideMark_(r, k){ return { on:function(){ r.hide[k] = 1; }, off:function(){ delete r.hide[k]; } }; }
+function calRecGoneMark_(r, id){ return { on:function(){ r.gone[id] = 1; }, off:function(){ delete r.gone[id]; } }; }
+function calRecYes_(id){
+  var o = calRecOffer_(id), r = calRec_(); if(!o || !r) return;
+  var a = { op:'confirm', name:String(o.name||''), merchantKey:String(o.merchantKey||''), account:String(o.account||''),
+    paysFrom: o.paysFromKind==='cash' ? String(o.account||'') : '', rhythm:o.rhythm, anchorDate:o.anchorDate, anchorDom:o.anchorDom, weekendShift:o.weekendShift || 'none',
+    amountCents:calRecShownCents_(o), envelopeId:'' };   // REC-FIX2 (review B2): the amount the row shows ("about $44.00"), never the last charge
+  if(o.everyDays) a.everyDays = o.everyDays;   // REC-FIX1 (SF3): "every N days" keeps its gap
+  calRecSend_('o:'+o.id, a, 'Saved – '+String(o.name||'it')+' is on your calendar now.', calRecHideMark_(r, 'o:'+o.id));
+}
+function calRecNot_(id){
+  var o = calRecOffer_(id), r = calRec_(); if(!o || !r) return;
+  calRecSend_('o:'+o.id, { op:'dismiss', merchantKey:String(o.merchantKey||''), account:String(o.account||''), amountCents:calRecShownCents_(o), name:String(o.name||'') },
+    'OK – '+String(o.name||'it')+' won’t be suggested again.', calRecHideMark_(r, 'o:'+o.id));
+}
+/* ---- the form: add by hand (E3), edit an offered charge before saying yes, edit a saved one ---- */
+function calRecCentsStr_(c){ c = Math.abs(Math.round(Number(c)||0)); return Math.floor(c/100)+'.'+(c%100<10 ? '0' : '')+(c%100); }
+function calRecCents_(s){
+  var t = String(s||'').replace(/[\s,$]/g, '');
+  var m = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(t); if(!m) return NaN;
+  return Number(m[1])*100 + (m[2] ? Number((m[2]+'0').slice(0,2)) : 0);
+}
+function calRecFormOpen_(mode, src){
+  var c = state.calendar, r = calRec_(c); if(!r) return;
+  var f = { mode:mode, id:'', name:'', amount:'', rhythm:'monthly', date:'', acct:'', env:'', key:'', account:'', a0:null, d0:'', rh0:'' };
+  if(mode==='confirm' && src){
+    f.id = String(src.id); f.name = String(src.name||''); f.amount = calRecCentsStr_(calRecShownCents_(src)); f.rhythm = src.rhythm; f.key = String(src.merchantKey||'');   // REC-FIX2 (B2): the amount the row shows
+    f.account = String(src.account||''); f.acct = String(src.account||''); f.date = String(src.nextDate||src.anchorDate||'');
+  } else if(mode==='edit' && src){
+    var nx = (src.cycles||[]).filter(function(x){ return x && x.status==='expected'; })[0];
+    f.id = String(src.itemId); f.name = String(src.name||''); f.amount = src.amountCents!=null ? calRecCentsStr_(src.amountCents) : ''; f.rhythm = src.rhythm; f.key = String(src.merchantKey||'');
+    f.account = String(src.account||''); f.acct = String(src.paysFrom || src.account || ''); f.env = String(src.envelopeId||''); f.date = String((nx && nx.date) || src.anchorDate || '');
+  }
+  if(src) f.a0 = { anchorDate:String(src.anchorDate||''), anchorDom:src.anchorDom==null ? null : src.anchorDom, weekendShift:src.weekendShift || 'none', everyDays:src.everyDays || null };   // everyDays: REC-FIX1 (SF3)
+  f.d0 = f.date; f.rh0 = f.rhythm;
+  f.acct0 = f.acct; f.pf0 = mode==='confirm' ? (src && src.paysFromKind==='cash' ? f.account : '') : (mode==='edit' && src ? String(src.paysFrom||'') : '');   // "Paid from" left as shown keeps what it was
+  r.form = f;
+  var host = document.getElementById('calRec'); if(!host) return;
+  host.innerHTML = calRecFormHtml_(f);   // drawn ONCE; nothing redraws it until it closes
+  try{ if(host.scrollIntoView) host.scrollIntoView({ block:'nearest' }); }catch(e){}
+  var n = document.getElementById('rec_name'); if(n) focusSafe_(n);   // a text box - never a control that acts
+}
+function calRecFormHtml_(f){
+  var acc = state.oblAccounts || {}, names = {};
+  [acc.cashAccounts, acc.debtAccounts, acc.otherAccounts].forEach(function(l){ (l||[]).forEach(function(n){ if(n) names[String(n)] = 1; }); });
+  var rd = calRec_() && calRec_().data; ((rd && rd.offered) || []).concat((rd && rd.items) || []).forEach(function(x){ if(x && x.account) names[String(x.account)] = 1; });
+  var envs = (state.picker || []).filter(function(e){ return e && e.id; });
+  var row = function(label, id, ctrl){ return '<div class="calrecf"><label for="'+id+'">'+label+'</label>'+ctrl+'<div class="calrecerr" id="'+id+'_err" role="alert"></div></div>'; };
+  var title = f.mode==='add' ? 'Add a recurring charge' : (f.mode==='confirm' ? 'Is this right?' : 'Edit '+(f.name || 'this charge'));
+  return '<div class="card calrecform"><h4 id="calRecTitle" tabindex="-1">'+esc(title)+'</h4>'+
+    row('Name', 'rec_name', '<input id="rec_name" class="amt" maxlength="80" value="'+esc(f.name)+'" placeholder="Streaming service"'+(f.mode==='add' ? ' aria-describedby="rec_name_hint"' : '')+'>'+
+      (f.mode==='add' ? '<div class="calrechint" id="rec_name_hint">Use the name on your bank statement.</div>' : ''))+   // v3.121.0 (REC-MERGE): the name hint (a hand-added item is matched by its name's words)
+    row('About how much', 'rec_amt', '<input id="rec_amt" class="amt" inputmode="decimal" value="'+esc(f.amount)+'" placeholder="15.49">')+
+    row('How often', 'rec_rh', '<select id="rec_rh" class="amt">'+REC_RHYTHMS_.map(function(k){ return '<option value="'+k+'"'+(f.rhythm===k ? ' selected' : '')+'>'+esc(REC_RHYTHM_W_[k])+'</option>'; }).join('')+'</select>')+
+    row('Next due', 'rec_date', '<input id="rec_date" class="amt" type="date" value="'+esc(f.date)+'">')+
+    row('Paid from', 'rec_acct', '<input id="rec_acct" class="amt" list="rec_accts" maxlength="120" value="'+esc(f.acct)+'" placeholder="Which account pays it">'+
+      '<datalist id="rec_accts">'+Object.keys(names).sort().map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join('')+'</datalist>')+
+    row('Envelope (optional)', 'rec_env', '<select id="rec_env" class="amt"><option value="">None</option>'+envs.map(function(e){ return '<option value="'+esc(e.id)+'"'+(String(f.env)===String(e.id) ? ' selected' : '')+'>'+esc(e.name||e.id)+'</option>'; }).join('')+
+      (f.env && !envs.some(function(e){ return String(e.id)===String(f.env); }) ? '<option value="'+esc(f.env)+'" selected>'+esc(envName(f.env))+'</option>' : '')+'</select>')+
+    '<div class="calrecerr" id="rec_form_err" role="alert"></div>'+
+    '<div class="actions"><button class="btn" data-act="rec-form-save">Save</button><button class="btn ghost" data-act="rec-form-cancel">Cancel</button></div></div>';
+}
+function calRecFormRead_(f){
+  var v = function(id){ var el = document.getElementById(id); return el ? String(el.value==null ? '' : el.value) : undefined; };
+  [['rec_name','name'], ['rec_amt','amount'], ['rec_rh','rhythm'], ['rec_date','date'], ['rec_acct','acct'], ['rec_env','env']].forEach(function(p){ var x = v(p[0]); if(x!==undefined) f[p[1]] = x; });
+  return f;
+}
+function calRecFieldErr_(id, msg){ var el = document.getElementById(id+'_err'); if(el) el.textContent = msg || ''; }
+function calRecFormSave_(){
+  var c = state.calendar, r = calRec_(c), f = r && r.form; if(!f) return;
+  if(r.busy.form) return;   // one save in flight
+  calRecFormRead_(f);
+  ['rec_name','rec_amt','rec_rh','rec_date','rec_acct','rec_form'].forEach(function(id){ calRecFieldErr_(id, ''); });
+  var name = String(f.name||'').trim(), cents = calRecCents_(f.amount), bad = false;
+  if(!name){ calRecFieldErr_('rec_name', 'Give it a name.'); bad = true; }
+  if(!(cents > 0)){ calRecFieldErr_('rec_amt', 'Enter the amount, like 15.49.'); bad = true; }
+  if(REC_RHYTHMS_.indexOf(f.rhythm) < 0){ calRecFieldErr_('rec_rh', 'Pick how often it comes.'); bad = true; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(f.date||''))){ calRecFieldErr_('rec_date', 'Pick the day it is next due.'); bad = true; }
+  if(bad) return;
+  var same = !!f.a0 && f.date===f.d0 && f.rhythm===f.rh0;   // the schedule as it was (its learned weekend shift too)
+  var acct = String(f.acct||'').trim(), pf = (f.mode!=='add' && acct===String(f.acct0||'').trim()) ? f.pf0 : acct;
+  var args = { name:name, merchantKey:f.key, rhythm:f.rhythm, amountCents:cents, envelopeId:String(f.env||''), paysFrom:pf,
+    anchorDate: same ? f.a0.anchorDate : f.date, anchorDom: same ? f.a0.anchorDom : null, weekendShift: same ? f.a0.weekendShift : 'none' };
+  if(same && f.a0.everyDays) args.everyDays = f.a0.everyDays;   // REC-FIX1 (SF3): the schedule as it was keeps its gap
+  var local = null, msg = 'Saved ✓', key = 'form';
+  if(f.mode==='add'){ args.op = 'add'; args.account = acct; args.merchantKey = ''; msg = 'Added – '+name+' is on your calendar now.'; }
+  else if(f.mode==='confirm'){ args.op = 'confirm'; args.account = f.account; local = calRecHideMark_(r, 'o:'+f.id); msg = 'Saved – '+name+' is on your calendar now.'; key = 'o:'+f.id; }
+  else { args.op = 'edit'; args.itemId = f.id; args.account = f.key ? f.account : acct; key = 'i:'+f.id; }
+  if(r.busy[key]) return;
+  var who = c.who, sess = c.sess, mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
+  var rel = calRecHold_(key), freed = false, free = function(){ if(freed) return; freed = true; rel(); delete r.busy[key]; delete r.busy.form; actBusy('rec-form-save', false); };
+  r.busy[key] = true; r.busy.form = true; actBusy('rec-form-save', true, 'Saving…');
+  run('apiCalendarItemSave', args).then(function(a){
+    if(!a || a.ok===false) throw new Error((a && a.error) || 'no answer');
+    free();
+    if(!mine()) return;
+    if(local) local.on();
+    var open = r.form===f; if(open) r.form = null;
+    calChanged_(); calRecFetch_(); calRecShow_();
+    if(open){ var t = document.getElementById('calRecTitle') || document.getElementById('calTitle'); if(t) focusSafe_(t); }
+    toast(msg, (a.undo && typeof a.undo==='object') ? { label:'Undo', fn:function(){ calRecUndo_(key==='form' ? 'f:'+String(a.itemId||'') : key, a.undo, local); } } : null);
+  }).catch(function(e){
+    free();
+    if(!mine()) return;
+    var m = calRecErr_(e);
+    if(r.form!==f){ toast('⚠ '+m); return; }   // the form was closed meanwhile (Cancel): the message says it
+    // a refusal goes next to its field, in plain words; the form is not redrawn (what was typed stays)
+    calRecFieldErr_(/name/i.test(m) ? 'rec_name' : (/amount/i.test(m) ? 'rec_amt' : (/how often/i.test(m) ? 'rec_rh' : (/the day it is/i.test(m) ? 'rec_date' : 'rec_form'))), m);
+  });
+}
+function calRecFormCancel_(){ var r = calRec_(); if(!r || !r.form) return; r.form = null; calRecShow_(); var t = document.getElementById('calRecTitle') || document.getElementById('calTitle'); if(t) focusSafe_(t); }
+function calRecVisit_(){ var r = calRec_(); if(r) r.form = null; calRecShow_(); }   // a new visit starts without a half-typed form
+/* ---- a confirmed item in the day sheet: what it is, its last charges, and Edit / Not recurring / Remove ---- */
+function calRecItemHtml_(it, ymd){
+  var ref = it.ref || {}, sv = calRecItem_(ref.itemId), r = calRec_(), busy = !!(r && sv && r.busy['i:'+sv.itemId]), dis = busy ? ' disabled' : '';
+  var lines = [calRecSub_(it)];
+  var rh = calRecRhW_(ref.rhythm || (sv && sv.rhythm), sv && sv.everyDays);   // v3.121.0 (REC-MERGE): every N days in words
+  if(rh) lines.push(rh+(sv && sv.amountCents!=null ? ', '+calRecAmt_(sv.amountCents) : ''));
+  if(sv && sv.priceUp && sv.priceUp.toCents) lines.push('Price went up: '+calMoney_(sv.priceUp.fromCents)+' before, '+calMoney_(sv.priceUp.toCents)+' now.');
+  var paid = sv ? (sv.cycles||[]).filter(function(x){ return x && x.chargeCents!=null; }).slice(-6).reverse() : [];
+  var h = '<button class="spback" data-act="cal-sheet-back">‹ '+esc(calLongDay_(ymd))+'</button>'+
+    '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(it.name || 'Recurring charge')+'</h3><div class="sptot">'+esc(it.estimated ? calRecAmt_(it.cents) : calMoney_(Math.abs(Number(it.cents)||0)))+'</div></div>'+
+    lines.map(function(l){ return '<p class="calp">'+esc(l)+'</p>'; }).join('');
+  if(paid.length) h += '<p class="calp m">Last charges: '+esc(paid.map(function(x){ return calRecDay_(x.chargeDate || x.date)+' '+calMoney_(Math.abs(Number(x.chargeCents)||0)); }).join(' · '))+'</p>';
+  h += '<p class="calp m">A recurring charge you said yes to. It isn’t counted in any total – the real charge is, when it arrives.</p>';
+  if(sv) h += '<div class="actions calrecsheet">'+(busy ? '<span class="calrecbusy" role="status">Saving…</span>' : '')+
+    '<button class="btn ghost sm" data-act="rec-item-edit" data-arg="'+esc(sv.itemId)+'"'+dis+'>Edit</button>'+
+    (sv.merchantKey ? '<button class="btn ghost sm" data-act="rec-item-not" data-arg="'+esc(sv.itemId)+'"'+dis+'>Not recurring</button>' : '')+
+    '<button class="btn ghost sm" data-act="rec-item-remove" data-arg="'+esc(sv.itemId)+'"'+dis+'>Remove</button></div>';
+  return h;
+}
+function calRecSheetShow_(){ var c = state.calendar; if(c && c.sheet && (c.sheet.level==='rec' || c.sheet.level==='payday') && calSheetOn_()) calSheetRedraw_(); }   // + payday: REC-MERGE (E5)
+function calRecItemNot_(id){
+  var sv = calRecItem_(id), r = calRec_(); if(!sv || !r || !sv.merchantKey) return;
+  calRecSend_('i:'+sv.itemId, { op:'dismiss', itemId:sv.itemId, merchantKey:sv.merchantKey, account:String(sv.account||''), amountCents:sv.amountCents!=null ? Math.abs(Number(sv.amountCents)) : null, name:String(sv.name||'') },
+    'OK – '+String(sv.name||'it')+' is off your calendar and won’t be suggested again.', calRecGoneMark_(r, String(sv.itemId)));
+}
+function calRecItemRemove_(id){
+  var sv = calRecItem_(id), r = calRec_(); if(!sv || !r) return;
+  calRecSend_('i:'+sv.itemId, { op:'remove', itemId:sv.itemId }, 'Removed – '+String(sv.name||'it')+' is off your calendar.', calRecGoneMark_(r, String(sv.itemId)));
+}
+function calRecItemEdit_(id){
+  var sv = calRecItem_(id); if(!sv) return;
+  calSheetClose_(true);
+  calRecFormOpen_('edit', sv);
+}
+/* ---- Home's "This week" (E4): confirmed items only once the Calendar has been opened in this session (no Home read, as paydays) ---- */
+function calWeekRecurring_(){
+  var c = state.calendar;
+  if(!c || !c.today || c.who!==calWho_() || c.sess!==(state._sess||0)) return [];
+  var t0 = calDayNo_(calLocalToday_()), seen = {}, out = [], gone = (c.rec && c.rec.gone) || {};
+  Object.keys(c.cache).forEach(function(ym){
+    var d = c.cache[ym] && c.cache[ym].data, rc = d && d.recurring; if(!rc || !Array.isArray(rc.items)) return;
+    rc.items.forEach(function(it){
+      if(!it || it.kind!=='recurring' || it.status!=='expected' || seen[it.id] || gone[String((it.ref||{}).itemId||'')]) return;
+      var n = calDayNo_(it.date) - t0; if(!(n>=0 && n<=7)) return;
+      seen[it.id] = 1; out.push({ days:n, date:it.date, name:String(it.name||''), cents:Math.abs(Number(it.cents)||0) });
+    });
+  });
+  return out.sort(function(a, b){ return a.days-b.days || (a.name<b.name ? -1 : a.name>b.name ? 1 : 0); });
+}
+function calRecHomeRow_(p){
+  return '<div class="dkv cwk"><span class="k"><span class="cdot '+calKind_('rec').cls+'" title="recurring charge expected">●</span> '+esc(p.name)+'<span style="color:var(--ink-3)"> · '+
+    'recurring, expected '+(p.days===0 ? 'today' : (p.days===1 ? 'tomorrow' : esc(calLongDay_(p.date).split(',')[0])))+'</span></span>'+
+    '<span class="v">'+esc(calRecAmt_(p.cents))+'</span></div>';
+}
+/* ---- Obligations suggestions (E6, design 8.3), inside Bills & payments ---- */
+var REC_SUG_TITLE_ = { 'due-day':'Due day', 'funding-account':'Paid from', 'fixed-amount':'Amount', 'still-active':'Still active?', 'new-card':'Add this card?', 'new-loan':'Add this loan?', 'new-bill':'Add this bill?' };
+function calSugList_(){ var r = calRec_(); return calRecOn_(r) ? r.data.suggestions.filter(function(s){ return s && s.key && !r.hide['s:'+s.key]; }) : []; }
+function calSugHtml_(){
+  var list = calSugList_(), r = calRec_(); if(!list.length) return '';
+  return '<div class="card calsug"><h4 id="calSugTitle" tabindex="-1">Suggestions from your payments</h4>'+list.map(function(s){
+    var busy = !!r.busy['s:'+s.key], dis = (busy || r.busy.sug) ? ' disabled' : '', act = s.what==='still-active';   // REC-FIX2: one suggestion at a time
+    var yes = act ? 'Turn it off' : ((s.change || s.save) ? 'Yes' : 'Set it up');
+    return '<div class="balrow calsugrow" data-key="'+esc(s.key)+'"><span class="nm">'+esc(s.name || '')+' <span class="calsugk">'+esc(REC_SUG_TITLE_[s.what] || 'Suggestion')+'</span></span>'+
+      '<span class="upd">'+esc(s.says || '')+'</span><span class="calrecact">'+(busy ? '<span class="calrecbusy" role="status">Saving…</span>' : '')+
+      '<button class="btn sm" data-act="sug-yes" data-arg="'+esc(s.key)+'"'+dis+'>'+yes+'</button>'+
+      '<button class="btn ghost sm" data-act="sug-no" data-arg="'+esc(s.key)+'"'+dis+'>'+(act ? 'It’s still active – don’t ask again' : 'No, don’t ask again')+'</button></span></div>';
+  }).join('')+'</div>';
+}
+function calSugShow_(){
+  var el = document.getElementById('oblSug'); if(!el || !oblOnScreen_()) return;
+  var h = calSugHtml_(); if(el.innerHTML===h) return;
+  var keep = calFocusKey_(el), was = !!(document.activeElement && el.contains(document.activeElement));
+  el.innerHTML = h; calFocusBack_(el, keep);
+  if(was && !el.contains(document.activeElement)){ var t = document.getElementById('calSugTitle') || document.getElementById('calOblTitle'); if(t) focusSafe_(t); }
+}
+function calSugOf_(key){ return calSugList_().filter(function(s){ return String(s.key)===String(key); })[0] || null; }
+function calSugNo_(key){
+  var s = calSugOf_(key), r = calRec_(); if(!s || !r) return;
+  calRecSend_('s:'+s.key, { op:'suggest-no', key:s.key, name:String(s.name||'') }, 'OK – that won’t be suggested again.', calRecHideMark_(r, 's:'+s.key));
+}
+/* REC-FIX2 (review B1): the suggestions on screen were made from the obligations as they were when apiRecurring answered. Any
+   obligation save here (Bills & payments' own form, Turn off, a suggestion's Yes, its Undo) drops them at once; the save asks the
+   month again (calChanged_), and apiRecurring is asked again with it (a new generation) - fresh suggestions from the obligations
+   as they are now (the server re-reads the Obligations tab first). */
+function calSugDrop_(){
+  var r = state.calendar && state.calendar.rec;
+  if(r && r.data && Array.isArray(r.data.suggestions) && r.data.suggestions.length) r.data = Object.assign({}, r.data, { suggestions: [] });
+  calSugShow_();
+}
+var REC_SUG_CHANGED_ = 'This changed since the suggestion was made – look again.';   // REC-FIX3 (round 3 N4): true of a bill, a card and a loan
+/* REC-FIX2 (review B1): a suggestion changes ONE field of the obligation as it is NOW. The page reads the obligations fresh at the
+   moment of Yes (apiObligations - the server re-reads the Obligations tab first), and:
+     a fine-tune (s.change): the obligation must still be there and turned on, and the field must still hold the value the
+       suggestion was made from (s.change.from) - else it is refused in plain words. The save is that fresh row, with only this
+       field changed, through the EXISTING apiSaveObligation (sheet-owned, in History, undone from the message).
+     a new one saved as it stands (s.save, every figure shown in its words): refused when an obligation of that name is set up now.
+     a new one to set up in the form (s.form): the form opens filled in, unless one of that name or account is set up now.
+   Returns { args } or { no: <the plain words> }. */
+function calSugCheck_(s, rows){
+  rows = Array.isArray(rows) ? rows : [];
+  var lc = function(x){ return String(x==null ? '' : x).trim().toLowerCase(); };
+  if(s.change){
+    var ob = rows.filter(function(x){ return x && String(x.id)===String(s.obligationId); })[0], ch = s.change;
+    if(!ob || ob.active===false) return { no:REC_SUG_CHANGED_ };
+    var now = ch.field==='fixedCents' ? Number(ob.fixedCents)||0 : ob[ch.field];
+    var same = ch.field==='fundingAccount' ? lc(now)===lc(ch.from) : (ch.field==='active' ? (now!==false)===(ch.from!==false) : Number(now)===Number(ch.from));
+    if(!same) return { no:REC_SUG_CHANGED_ };
+    var a = { id:String(ob.id), name:String(ob.name||''), type:String(ob.type||'card'), account:String(ob.account||''), fundingAccount:String(ob.fundingAccount||''),
+      mode:String(ob.mode||'statement'), closingDay:Number(ob.closingDay)||0, dueDay:Number(ob.dueDay)||0,
+      fixedAmount: String(ob.mode)==='fixed' ? oblCentsStr_(Number(ob.fixedCents)||0) : '', leadDays:Number(ob.leadDays)||0, autopay:ob.autopay!==false, active:ob.active!==false };
+    if(ch.field==='fixedCents') a.fixedAmount = oblCentsStr_(Number(ch.to)||0); else a[ch.field] = ch.to;
+    return { args:a };
+  }
+  var nw = s.save || s.form || {}, n = oblNormName_(nw.name);
+  var clash = rows.filter(function(x){ return x && x.active!==false && ((n && oblNormName_(x.name)===n) || (s.form && lc(nw.account) && lc(x.account)===lc(nw.account))); })[0];
+  if(clash) return { no: oblNormName_(clash.name)===n ? 'Another obligation is already called '+String(clash.name||'')+'. Add this one from Bills & payments with another name.' : REC_SUG_CHANGED_ };
+  return { args: s.save || null };
+}
+/* the Apps Script save's own refusals (Obligations.gs apiSaveObligation): retrying never works, so the words are shown and the
+   suggestion goes (review N5) */
+var REC_SUG_REFUSED_ = /needs the closing day|needs an amount|Due day must be|Give the obligation a name|Pick the account|Unknown payment mode/i;
+function calSugYes_(key){
+  var s = calSugOf_(key), c = state.calendar, r = calRec_(c); if(!s || !r || r.busy.sug || r.busy['s:'+s.key]) return;
+  if(state.oblEdit){ toast('Finish or cancel the obligation you are editing first.'); return; }   // never over a form the person is typing in
+  if(state._oblSaving) return;   // an obligation save is on its way: its answer drops this list
+  var go_ = function(){ calSugSave_(s, c, r); };
+  if(s.what==='still-active') confirmUi('Turn off '+String(s.name||'this obligation')+'?\n\nIts warnings stop. You can undo it from the message, or in History.', 'Turn off').then(function(ok){ if(ok) go_(); });
+  else go_();
+}
+function oblRowSet_(id, ch){   // REC8 (F4): one saved fine-tune into state.oblConfig's row (the fresh list replaces it when it lands)
+  var row = ((state.oblConfig && state.oblConfig.rows) || []).filter(function(x){ return x && String(x.id)===String(id); })[0];
+  if(!row || !ch || !ch.field) return;
+  row[ch.field] = ch.to;
+  if(ch.field==='fixedCents' && row.fixedAmount!=null) row.fixedAmount = oblCentsStr_(Number(ch.to)||0);
+}
+function calSugSave_(s, c, r){
+  var key = 's:'+s.key; if(r.busy.sug || r.busy[key] || state.calendar!==c) return;
+  if(state.oblEdit || state._oblSaving) return;
+  var who = c.who, sess = c.sess, mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
+  var rel = calRecHold_('sug'), freed = false, free = function(){ if(freed) return; freed = true; rel(); delete r.busy.sug; delete r.busy[key]; };
+  var oid = null, unhold = function(){ if(oid!==null && state._oblSaving==='sug:'+oid) state._oblSaving = false; };   // REC-FIX4 (SF-C)
+  r.busy.sug = true; r.busy[key] = true; calSugShow_();
+  var refuse = function(m){ var e = new Error(m); e.sugRefused = true; throw e; };
+  var form = !s.change && !s.save;   // a new card / loan / varying bill: the form opens filled in
+  run('apiObligations').then(function(o){
+    if(!mine()) return null;
+    // REC-FIX3 (round 3 S3): the same check calSugYes_ makes, again now the fresh read is back - a form opened (or a form's save
+    // sent) while it was on its way holds the obligation as it was, and its Save would silently undo this one: nothing is saved
+    if(state.oblEdit || state._oblSaving) return 'open';
+    var k = calSugCheck_(s, o && o.rows);
+    if(k.no) refuse(k.no);
+    if(form) return 'form';
+    oid = String((k.args && k.args.id) || s.obligationId || ''); state._oblSaving = 'sug:'+oid;   // REC-FIX4 (round 4 SF-C): Edit / Remove of it wait
+    return run('apiSaveObligation', k.args);
+  }).then(function(res){
+    // REC8 (round 5 F4): the field just saved goes into the list in memory BEFORE the hold is released, so an Edit tapped before
+    // the fresh list arrives opens the row as saved (its Save would otherwise send the old value back)
+    if(res && typeof res==='object' && s.change && oid && mine()) oblRowSet_(oid, s.change);
+    free(); unhold();
+    if(!mine() || res===null) return;
+    if(res==='open'){ calSugShow_(); toast(state.oblEdit ? 'Nothing was saved: an obligation is open for editing. Finish or cancel it, then try again.' : 'Nothing was saved: an obligation is being saved. Try again in a moment.'); return; }   // REC-FIX3 (S3)
+    if(res==='form'){
+      if(state.oblEdit){ toast('Finish or cancel the obligation you are editing first.'); calSugShow_(); return; }
+      var f = s.form || {};
+      state.oblEdit = Object.assign({ mode:'statement', type:'card' }, f);
+      if(f.type==='bill') state.oblEdit.bill0 = true;   // REC-FIX2 (N6): "A bill" stays a choice
+      calSugShow_(); oblNeedAccounts_(); drawObligations();
+      var cl = document.getElementById('obl_close') || document.getElementById('obl_fixed'); if(cl) focusSafe_(cl);
+      return;
+    }
+    r.hide[key] = 1;
+    state.obligations = null;
+    // REC-FIX4 (round 4 SF-C): a form of this obligation open now (it can only have been opened another way) holds the row as it
+    // was: it is closed, and the message says so - its Save would undo this one
+    var shut = !!(oid && state.oblEdit && String(state.oblEdit.id||'')===oid); if(shut) state.oblEdit = null;
+    calSugDrop_();   // REC-FIX2 (B1): the other suggestions were made from the obligation as it was
+    calChanged_(); renderObligations(); calSugShow_();
+    refreshBoot().catch(function(){});
+    var op = res && res.opId;
+    toast('Saved ✓ '+String(s.name||'')+(shut ? ' – the form you had open showed the old details, so it was closed. Open it again to make a change.' : ''), op ? { label:'Undo', fn:function(){
+      var back = function(){ if(!mine()) return; delete r.hide[key]; calSugDrop_(); calChanged_(); renderObligations(); calRecFetch_(); calSugShow_(); };
+      var p = undoNow_(op, String(s.name||'')); if(p && p.then) p.then(back, back); else back();
+    } } : null);
+  }).catch(function(e){
+    free(); unhold();
+    if(!mine()) return;
+    var m = String((e && e.message) || e || '');
+    if(e && e.sugRefused){   // the obligation is not as the suggestion saw it: this list goes, and is asked for again
+      if(m!==REC_SUG_CHANGED_) r.hide[key] = 1;   // a name already taken: this one does not come back on its own
+      calSugDrop_(); calRecFetch_(); toast('⚠ '+m); return;
+    }
+    if(REC_SUG_REFUSED_.test(m)){ r.hide[key] = 1; calSugShow_(); toast('⚠ '+m); return; }   // review N5: never "Try again" for a save that cannot work
+    calSugShow_();
+    toast('⚠ '+calRecErr_(e));
+  });
+}
+/* ---- E5 (design 8.2, REC-MERGE): "This isn't a paycheck" - per pay source. On an EXPECTED payday's own view; it acts at once
+   (it moves no money and is undone from the message). The back end then leaves that source's expected paydays out of every month
+   (recurringMonthTail) - money from it that arrives still counts, as before. The month on screen is asked again (calChanged_) and
+   the sheet goes back to the day when it lands. "Not paychecks" above the month lists the answers (apiRecurring notPaycheck);
+   "Expect it again" undoes one ({op:'undo', undo:{forget:[itemId]}}). Only when the server has R2 (calRecOn_). ---- */
+function calRecNpList_(r){ return (calRecOn_(r) && Array.isArray(r.data.notPaycheck)) ? r.data.notPaycheck.filter(function(n){ return n && n.itemId && !r.hide['n:'+n.itemId]; }) : []; }
+function calRecPayHtml_(it){
+  var r = calRec_(), sid = String(((it && it.ref) || {}).sourceId || '');
+  if(!r || !calRecOn_(r) || !it || it.status!=='expected' || !/^src-[a-z0-9]{1,16}$/.test(sid)) return '';
+  if(r.np[sid]) return '<p class="calp m" role="status">You said this isn’t a paycheck. The Calendar won’t expect it any more.</p>';
+  var busy = !!r.busy['p:'+sid];
+  return '<div class="actions calrecsheet">'+(busy ? '<span class="calrecbusy" role="status">Saving…</span>' : '')+
+    '<button class="btn ghost sm" data-act="rec-not-pay" data-arg="'+esc(sid)+'"'+(busy ? ' disabled' : '')+'>This isn’t a paycheck</button></div>';
+}
+function calRecNotPay_(sid){
+  var r = calRec_(); sid = String(sid||''); if(!r || !calRecOn_(r) || r.np[sid]) return;
+  var it = calSheetItems_().filter(function(x){ return x && x.kind==='payday' && x.status==='expected' && String((x.ref||{}).sourceId||'')===sid; })[0];
+  if(!it) return;
+  var nm = String(it.name||'').slice(0, 80);
+  calRecSend_('p:'+sid, { op:'not-paycheck', sourceId:sid, name:nm }, 'OK – '+(nm || 'that')+' won’t be expected as a paycheck any more.',
+    { on:function(){ r.np[sid] = 1; }, off:function(){ delete r.np[sid]; } });
+}
+function calRecNpHtml_(np, r){
+  return '<div class="card calreclist"><h4 id="calNpTitle" tabindex="-1">Not paychecks</h4>'+
+    '<p class="calrecnote">You said these aren’t paychecks, so the Calendar doesn’t expect them. Money from them still counts when it arrives.</p>'+
+    np.map(function(n){
+      var k = 'n:'+n.itemId, busy = !!r.busy[k];
+      return '<div class="balrow calrecrow"><span class="nm">'+esc(n.name || 'A deposit')+'</span><span class="calrecact">'+(busy ? '<span class="calrecbusy" role="status">Saving…</span>' : '')+
+        '<button class="btn ghost sm" data-act="rec-np-undo" data-arg="'+esc(n.itemId)+'"'+(busy ? ' disabled' : '')+'>Expect it again</button></span></div>';
+    }).join('')+'</div>';
+}
+function calRecNpOpen_(){ var r = calRec_(); if(!r) return; r.npOpen = !r.npOpen; calRecShow_(); if(r.npOpen){ var t = document.getElementById('calNpTitle'); if(t) focusSafe_(t); } }
+function calRecNpUndo_(id){
+  var r = calRec_(), n = calRecNpList_(r).filter(function(x){ return String(x.itemId)===String(id); })[0]; if(!n) return;
+  calRecSend_('n:'+n.itemId, { op:'undo', undo:{ forget:[String(n.itemId)] } }, 'OK – '+String(n.name || 'it')+' is expected again.',
+    { on:function(){ r.hide['n:'+n.itemId] = 1; delete r.np[String(n.key||'')]; }, off:function(){ delete r.hide['n:'+n.itemId]; } });
 }
 /* ---- Bills & payments: the Obligations page's own functions, drawn inside Calendar (design 8.1) ---- */
 function oblHost_(){ try{ return document.getElementById('calObl'); }catch(e){ return null; } }
@@ -10635,7 +11244,8 @@ function drawObligations(host){
     'and which account it comes out of, and it will warn you before the money isn\'t there. '+
     'Set it once — the amount is read from your balance history each month, so there\'s nothing to keep updating.</div>';
 
-  h += '<div id="oblList">'+oblListHtml_(o)+'</div>';   // review round 3 (R3-2): the list region, redrawn on its own around an open form
+  h += '<div id="oblList">'+oblListHtml_(o)+'</div>';
+  h += '<div id="oblSug">'+calSugHtml_()+'</div>';   // v3.121.0 (REC-UI): suggestions from the payments (design 8.3)   // review round 3 (R3-2): the list region, redrawn on its own around an open form
 
   if(ed){
     var sel = function(name, opts, cur){
@@ -10650,7 +11260,7 @@ function drawObligations(host){
     };
     h += '<div class="grp"><h3>'+(ed.id?'Edit':'Add')+'</h3><div class="card" style="padding:12px">';
     h += row('Name', '<input id="obl_name" class="amt" style="flex:1" value="'+esc(ed.name||'')+'" placeholder="Discover">');
-    h += row('What is it', sel('type', [['card','Credit card'],['loan','Loan / mortgage']], ed.type||'card'));
+    h += row('What is it', sel('type', [['card','Credit card'],['loan','Loan / mortgage']].concat((ed.type==='bill' || ed.bill0) ? [['bill','A bill (rent, insurance, a utility)']] : []), ed.type||'card'));
     h += row('Paid from', sel('fund', [''].concat(acc.cashAccounts||[]), ed.fundingAccount||''));
     h += row('Amount is', sel('mode', [['statement','Statement balance (cards)'],
       ['full-current','Whatever is owed today'],['fixed','A fixed amount']], ed.mode||'statement'));
@@ -10732,9 +11342,11 @@ function oblFormRead_(){
 }
 function oblAdd(){ state.oblEdit = { mode:'statement', type:'card' }; oblNeedAccounts_(); drawObligations(); }
 function oblEdit(id){
+  if(oblSugHeld_(id)) return;   // v3.121.0 (REC-FIX4) (round 4 SF-C): a suggestion's Yes is saving it
   var r = (state.oblConfig.rows||[]).find(function(x){ return x.id===id; });
   state.oblEdit = r ? JSON.parse(JSON.stringify(r)) : { mode:'statement', type:'card' };
   oblNeedAccounts_();   // v3.72.4: the pickers are fetched only now
+  if(state.oblEdit.type==='bill') state.oblEdit.bill0 = true;   // v3.121.0 (REC-FIX2) (N6): "A bill" stays a choice on every redraw
   // review round 3: both back ends send the fixed amount as fixedCents; the form's Amount field edits fixedAmount (dollars)
   if(r && state.oblEdit.fixedAmount==null && state.oblEdit.fixedCents!=null && Number(state.oblEdit.fixedCents)) state.oblEdit.fixedAmount = oblCentsStr_(state.oblEdit.fixedCents);
   drawObligations();
@@ -10745,7 +11357,7 @@ function oblSave(){
   // could double-apply), so a slow save looks identical to a dead button. Say
   // "Saving…" and refuse the second press; the server-side name match now makes
   // a duplicate impossible either way, but the UI shouldn't invite it.
-  if(state._oblSaving) return;
+  if(state._oblSaving){ if(typeof state._oblSaving==='string') toast(state._oblSaving.indexOf('rm:')===0 ? 'An obligation is being turned off. Try again in a moment.' : 'A suggestion is being saved. Try again in a moment.'); return; }   // v3.121.0 (REC8) (round 5 F5)
   var ed = oblFormRead_();
   // review round 3 (R3-2): decided at the moment of Save. An Edit whose obligation is in the latest list sends its id. If
   // the list is on its way or last failed, Save waits for / asks for it first (one request); if the obligation is not in
@@ -10800,6 +11412,10 @@ function oblSaveSend_(ed, asNew){
     closingDay: Number(ed.closingDay)||0, dueDay: Number(ed.dueDay)||0,
     fixedAmount: ed.fixedAmount||'', leadDays: Number(ed.leadDays)||0
   };
+  // v3.121.0 (lane AUTOPAY): the form has no Autopay field. An obligation opened from the list sends the Autopay it was loaded
+  // with (as a suggestion's Yes does), so a FALSE set on the Obligations tab stays FALSE - even on an Apps Script that still
+  // writes TRUE when nothing is sent. A new one (Add) sends none: the server starts it TRUE.
+  if(ed.autopay!==undefined) args.autopay = ed.autopay!==false;
   state._oblSaving = true;
   actBusy('obl-save', true, 'Saving…');
   var who = calWho_(), sess = state._sess||0;   // v3.119.0 review: an answer landing after Log out says nothing to the next person
@@ -10807,6 +11423,7 @@ function oblSaveSend_(ed, asNew){
     state._oblSaving = false; actBusy('obl-save', false);
     if(calWho_()!==who || (state._sess||0)!==sess) return;
     state.oblEdit=null; state.obligations=null;
+    calSugDrop_();   // REC-FIX2 (B1)
     toast('Saved ✓');
     calChanged_();   // review round 2 (N2): the month above shows bills - ask again
     renderObligations();
@@ -10853,6 +11470,7 @@ function oblCheckNow(){
   });
 }
 function oblRemove(id){
+  if(oblSugHeld_(id)) return;   // v3.121.0 (REC-FIX4) (SF-C): nor is it turned off meanwhile
   // v3.69.0 (U8): turning an obligation off drops its settings (account, closing
   // day, lead time) — re-entering them is real work, so it confirms.
   var o = ((state.oblConfig && state.oblConfig.rows)||[]).find(function(x){ return x.id===id; });
@@ -10860,12 +11478,17 @@ function oblRemove(id){
   .then(function(ok){ if(ok) oblRemoveNow_(id); });
 }
 function oblRemoveNow_(id){
+  if(oblSugHeld_(id)) return;   // v3.121.0 (REC-FIX4) (SF-C) / REC7: a suggestion's Yes began saving while the confirm was open
   var who = calWho_(), sess = state._sess||0, mine = function(){ return calWho_()===who && (state._sess||0)===sess; };   // v3.119.0 review
+  if(String(state._oblSaving||'').indexOf('rm:')===0){ toast('An obligation is being turned off. Try again in a moment.'); return; }   // v3.121.0 (REC8) (round 5 F3 / N1)
+  var hold = 'rm:'+id, unhold = function(){ if(state._oblSaving===hold) state._oblSaving = false; };
+  if(!state._oblSaving) state._oblSaving = hold;   // a form's save already on its way holds them as it is (and is not overwritten)
   run('apiRemoveObligation', { id:id }).then(function(){
+    unhold();
     if(!mine()) return;
-    state.obligations=null; toast('Turned off ✓'); renderObligations(); calChanged_();   // review round 2 (N2)
+    state.obligations=null; calSugDrop_(); toast('Turned off ✓'); renderObligations(); calChanged_();   // review round 2 (N2)   // v3.121.0 (REC-FIX2) (B1): + calSugDrop_
     refreshBoot().catch(function(){});
-  }).catch(function(e){ if(mine()) toast('⚠ '+(e.message||e)); });
+  }).catch(function(e){ unhold(); if(mine()) toast('⚠ '+(e.message||e)); });   // v3.121.0 (REC8) (F3)
 }
 
 /* ---- v3.54: "Refresh app data from sheet" (Settings) ---------------------
@@ -12786,6 +13409,10 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.121.0', d:'Dec 21, 2026', items:[
+    'Calendar: charges that come back every week, month, quarter or year now wait under Looks recurring until you say yes. Then they show on their day as Recurring, marked paid, late or price went up. You can also add one by hand with + Add a recurring charge.',
+    'Bills & payments now suggests fixes to your obligations from what you actually paid, and offers bills it sees you paying that aren\u2019t set up yet. Nothing changes until you tap Yes, and Undo is on the message.',
+    'Calendar: tap an expected payday and choose This isn\u2019t a paycheck to stop expecting it. Expect it again brings it back.' ]},
   { v:'v3.120.4', d:'Dec 18, 2026', items:[
     'Fixed: un-approving a split, or splitting a charge in Tiller while it waits in your Inbox, no longer brings the split pieces back as extra Inbox cards.' ]},
   { v:'v3.120.3', d:'Dec 18, 2026', items:[
@@ -14937,7 +15564,7 @@ var OPACC_TABLE_WORDS = {
   push_subscriptions:'notification devices', push_log:'notification records', push_sent:'notification records',
   push_state:'notification records',
   tiller_connection:'the Tiller connection and its locked sign-in key', tiller_oauth_pending:'Tiller sign-ins in progress',
-  tiller_account_status:'bank connection status', tiller_events:'the Tiller connection history' };   // v3.111.0 (U1; 11/12 review 6): the same four as _shared/audit.js - none is plumbing
+  tiller_account_status:'bank connection status', tiller_events:'the Tiller connection history', calendar_items:'recurring charges' };   // v3.111.0 (U1; 11/12 review 6): the same four as _shared/audit.js - none is plumbing
 var OPACC_PLUMBING = ['operator_access','operator_access_heartbeat','schema_migrations','sync_runs',
   'outbox','push_subscriptions','push_log','push_sent','push_state'];
 function opAccessTableWord_(rel){
@@ -16237,6 +16864,8 @@ function renderHowTo(){
     B('Why a card payment is Out and not Spent: the spending already happened, on the days you used the card. Paying the card moves money from the bank to the card company — it leaves the bank (Out), but you bought nothing new that day. Counting it as Spent would count the same purchases twice. So within a month Spent and Out are different numbers, by design. A loan payment is both: it leaves the bank (Out) and counts as Spent.')+
     B('A return on a card takes Spent down on the day it reaches the card, so a day with only a return shows <b>Returned</b> and a minus amount. A deposit on a card counts as a return once you file it to an envelope; until then it is not counted.')+
     B('If you approve something into an envelope, the Calendar believes you - it is only for things you have not filed that it works out card payments and transfers by matching amounts.')+
+    B('<b>Recurring charges</b>: charges that come back every week, month, quarter or year wait under <b>Looks recurring</b> above the month until you tap Yes; then they show on their day as <b>Recurring</b>, marked paid, late or price went up. <b>+ Add a recurring charge</b> adds one by hand (use the name on your bank statement). Nothing is set up on its own.')+
+    B('<b>Bills & payments</b> also suggests fixes to your obligations from what you actually paid, and bills you pay that aren\u2019t set up yet. Each waits for your Yes, and the message has Undo. Tap an expected payday and choose <b>This isn\u2019t a paycheck</b> to stop expecting it.')+
     B('In <b>Month</b>, each day that has passed shows what you <b>spent</b> that day. <b>Out</b> shows on its own line only when it differs from Spent (a debit-only day would say the same figure twice), and money that came <b>In</b> on another — never added together. A small ring by the date means something from that day is still waiting in your Inbox.')+
     B('What is scheduled stays on the month with its whole name and amount: card and loan payments, expected paydays, statement closing days and goal dates. A busy day shows three and “+N more”. On a phone a day shows short labels instead (bill, pay, close, goal); the names are in the day and in List.')+
     B('Colours say what a thing is, the same everywhere on the Calendar: <b>Spent</b> rose (a <b>Returned</b> day rose and outlined), <b>Out</b> blue, <b>In</b> (money in) green, a <b>Bill</b> due amber (“short” when the account can’t cover it), <b>Late</b> solid red, <b>Paid</b> grey, an expected <b>Payday</b> outlined in green, a statement that <b>Closes</b> slate, a <b>Goal</b> violet. The legend above the month says it too. A day shows Spent, then Out, then In — never netted.')+
@@ -16986,6 +17615,21 @@ document.addEventListener('click', function(ev){
     case 'obl-check': oblCheckNow(); break;
     case 'obl-snooze': oblSnooze(arg); break;
     case 'obl-retry': renderObligations(); break;        // v3.119.0 (lane CAL-UI): Bills & payments' Try again
+    case 'rec-open': calRecOpen_(); break;               // v3.121.0 (REC-UI): Looks recurring - open / close the list
+    case 'rec-yes': calRecYes_(arg); break;
+    case 'rec-edit': (function(o){ if(o) calRecFormOpen_('confirm', o); })(calRecOffer_(arg)); break;
+    case 'rec-not': calRecNot_(arg); break;
+    case 'rec-add': calRecFormOpen_('add', null); break;
+    case 'rec-form-save': calRecFormSave_(); break;
+    case 'rec-form-cancel': calRecFormCancel_(); break;
+    case 'rec-item-edit': calRecItemEdit_(arg); break;
+    case 'rec-item-not': calRecItemNot_(arg); break;
+    case 'rec-item-remove': calRecItemRemove_(arg); break;
+    case 'rec-not-pay': calRecNotPay_(arg); break;       // v3.121.0 (REC-MERGE, E5): this isn't a paycheck
+    case 'rec-np-open': calRecNpOpen_(); break;
+    case 'rec-np-undo': calRecNpUndo_(arg); break;
+    case 'sug-yes': calSugYes_(arg); break;              // v3.121.0 (REC-UI): Bills & payments suggestions
+    case 'sug-no': calSugNo_(arg); break;
     case 'cal-prev': calGo_(-1); break;                   // v3.119.0: the Calendar
     case 'cal-next': calGo_(1); break;
     case 'cal-today': calGo_(0); break;
