@@ -2153,11 +2153,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.121.0';
+var FE_VERSION = 'v3.121.1';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.121.0+20261221.1055';
+var BUILD_ID = 'v3.121.1+20261221.1359';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -10657,7 +10657,8 @@ function calRecSub_(it){
   else if(it.status==='unclear') s = calRecUnclear_(r.seen);   // REC-FIX4: a charge there at another amount - never "late" or "skipped"
   else s = 'Expected';
   var sv = calRecItem_(r.itemId), up = sv && sv.priceUp;
-  return [s, (up && up.toCents) ? 'price went up to '+calMoney_(up.toCents) : '', (r.paysFrom || it.account) ? 'from '+(r.paysFrom || it.account) : ''].filter(Boolean).join(' · ');
+  return [s, (up && up.toCents) ? 'price went up to '+calMoney_(up.toCents) : '', (sv && sv.split===true) ? 'usually split' : '',   // RECSPLIT: usually split into lines
+    (r.paysFrom || it.account) ? 'from '+(r.paysFrom || it.account) : ''].filter(Boolean).join(' · ');
 }
 /* REC-FIX4 (review round 4 SF-A / SF-B): an `unclear` cycle - the rules could not call it paid, but money went to the merchant in
    its window (ref.seen: [{cents, date}], oldest first). Plain words, never "late" / "skipped"; the person's answer is the item's
@@ -10713,7 +10714,7 @@ function calRecRowHtml_(o, r){
   var line = [calRecAmt_(calRecShownCents_(o)), String(calRecRhW_(o.rhythm, o.everyDays) || o.rhythmWords || '').toLowerCase(),
     o.nextDate ? 'next about '+calRecDay_(o.nextDate) : '', o.account ? 'from '+o.account : ''].filter(Boolean).join(' · ');
   var more = [o.priceUp && o.priceUp.toCents ? 'price went up from '+calMoney_(o.priceUp.fromCents)+' to '+calMoney_(o.priceUp.toCents) : '',
-    o.state==='late' ? 'the last one hasn’t come yet' : '', o.confidence==='low' ? 'not sure yet' : '',
+    o.state==='late' ? 'the last one hasn’t come yet' : '', o.confidence==='low' ? 'not sure yet' : '', o.split===true ? 'usually split' : '',   // RECSPLIT: usually split into lines
     Number(o.copies) > 1 ? 'shows up '+(Number(o.copies)===2 ? 'twice' : Number(o.copies)+' times')+' each time – a duplicate, or separate charges? Yes covers them all' : ''].filter(Boolean).join(' · ');   // v3.121.0 (REC-MERGE): copies
   return '<div class="balrow calrecrow" data-id="'+esc(o.id)+'"><span class="nm">'+esc(o.name || 'A charge')+'</span>'+
     '<span class="upd">'+esc(line)+(more ? ' · '+esc(more) : '')+'</span>'+
@@ -13409,6 +13410,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.121.1', d:'Dec 21, 2026', items:[
+    'Calendar: a recurring charge you split into lines is now one recurring charge at its whole amount, marked \u201cusually split\u201d.' ]},
   { v:'v3.121.0', d:'Dec 21, 2026', items:[
     'Calendar: charges that come back every week, month, quarter or year now wait under Looks recurring until you say yes. Then they show on their day as Recurring, marked paid, late or price went up. You can also add one by hand with + Add a recurring charge.',
     'Bills & payments now suggests fixes to your obligations from what you actually paid, and offers bills it sees you paying that aren\u2019t set up yet. Nothing changes until you tap Yes, and Undo is on the message.',
