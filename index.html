@@ -1638,6 +1638,34 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .calahead .aheadrow{padding:6px 0;border-top:1px solid var(--line)}
 .calahead .aheadrow .nm{font-weight:700}
 .calahead li.late{color:var(--red);font-weight:600}
+/* v3.123.0 (lane ALIAS): Looking ahead's title opens and closes it (closed = the title only); the arrow is drawn by CSS, so the
+   title's words stay "Looking ahead". Colour only through tokens (light + dark). */
+.calahead h4 .aheadtog{background:none;border:0;margin:0;padding:4px 0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;text-align:left}
+.calahead h4 .aheadtog::after{content:'\25BE';font-size:12px;color:var(--ink-3)}
+.calahead.shut h4 .aheadtog::after{content:'\25B8'}
+.calahead h4 .aheadtog:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.calahead.shut{padding-top:6px;padding-bottom:6px}
+.calahead.shut h4{margin:0}
+@media (max-width:899px){ .calahead h4 .aheadtog{min-height:44px;width:100%} }
+/* v3.123.0 (lane ALIAS): a nickname is the main text; the bank's own name stays beside it, quieter */
+.nkog{color:var(--ink-3);font-weight:400;font-size:.86em}
+.nkline{margin:2px 0 6px}
+.nicksheet .nkbank{font-weight:600;color:var(--ink-2);word-break:break-word}
+.nicksheet .nklbl{display:block;font-weight:600;margin:14px 0 4px}
+.nicksheet input{width:100%;box-sizing:border-box}
+.nicksheet .nkerr{color:var(--red);font-weight:600;margin:6px 0 0}
+.nicksheet .nkacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.nicksheet .nkacts .btn{min-height:44px}
+.nkhint{color:var(--ink-3);font-size:12.5px;margin:8px 2px 0;line-height:1.45}
+.nkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:default}
+.nkrow .nm{display:flex;flex-direction:column;min-width:0}
+.nkrow .nkog{word-break:break-word}
+.nkbtns{display:flex;gap:6px;flex:none}
+/* alias2 (review F2): where a nickname is shown in a one-line, cut-off place, the line wraps instead - the bank's text stays whole
+   (a class the page adds, not :has(), so older iPhones get it too) */
+.trow .d.hasnk,.icard .desc.hasnk,.regrow .desc.hasnk,.balrow .nm.hasnk,.envrow .nm.hasnk{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.nicksheet .nkcov{margin:4px 0 0}
+.nicksheet .nkcov:empty{display:none}
 .calbills .btn{white-space:nowrap}
 .calobl{margin-top:24px}
 .calobl>h3:focus{outline:none}
@@ -1934,6 +1962,7 @@ var SUPA_READS = { apiRegister:1, apiReport:1, apiDashboard:1, apiDashSeries:1, 
   apiFeedLag:1,         // v3.118.19: the Reconcile page's feed check from the database (Stage 1; an exact port of FeedHealth.gs feedLagReport_). Parity 11/30: Scott + the outside person SAME; Brady + Corey differ only in a date shown (their Tiller sheets are not on New York time) - Scott chose to switch. Same 15-min bypass as apiReconcile. Reconcile to bank's guard still uses Apps Script's own report
   apiCalendar:1,        // v3.119.0 (lane CAL-UI): the Calendar, one month per call - database only (also MIRROR_ONLY, like apiWealth)
   apiCalendarAhead:1,   // R3 (lane AHEAD-FACTS): Looking ahead - per cash account, the facts the app knows (database only, also MIRROR_ONLY)
+  apiNicknames:1,       // v3.123.0 (lane ALIAS): this person's nicknames for bank names - database only (also MIRROR_ONLY)
   apiRecurring:1,       // v3.121.0 (lane REC): the Calendar's "Looks recurring" list and Obligations suggestions - database only (also MIRROR_ONLY)
   apiObligations:1,     // v3.118.14: the Obligations page's list from the database (Stage 1; parity OK for all 4 people 11/25). The server re-reads the tab on every open (its saves are Apps-Script-only), so NOT in MIRROR_REFRESH_ONE. The pickers and Check now stay on Apps Script
   apiHistory:1,         // v3.118.12: History + Sign-ins & activity from the database (Stage 1; parity 11/24: every row the copy had was the same). Each open first copies the newest Audit Log rows into it (the server does it, no dirty flag needed), so NOT in MIRROR_REFRESH_ONE. Undo is unchanged (apiUndo)
@@ -1979,6 +2008,7 @@ var MIRROR_ONLY = { apiRetryWriteBack:1, apiDiscardWriteBack:1, apiWriteBackStat
   apiCalendar:1,        // v3.119.0: the Calendar reads the database only - no Apps Script twin (design 9)
   apiCalendarAhead:1,   // R3 (lane AHEAD): database only - no Apps Script twin
   apiRecurring:1, apiCalendarItemSave:1,   // v3.121.0 (lane REC): recurring charges live only in the database (sbc.calendar_items)
+  apiNicknames:1, apiNicknameSave:1,   // v3.123.0 (lane ALIAS): nicknames live only in the database (sbc.nicknames) - no Apps Script twin
   apiSpentMonth:1,      // v3.120.0: Spent rule 2 lives in the database only - Apps Script's twin keeps the old rule, so it never answers
   apiRefreshSettings:1, // v3.93.4
   apiMirrorAccountHide:1, // v3.107.0
@@ -2167,11 +2197,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.122.0';
+var FE_VERSION = 'v3.123.0';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.122.0+20261222.1150';
+var BUILD_ID = 'v3.123.0+20261222.1601';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -2874,6 +2904,7 @@ var MUTATING = { apiApprove:1, apiApproveBatch:1, apiResplit:1, apiUnapprove:1, 
   apiSetBirthday:1, apiSetDensity:1, apiSetSpendingAccount:1, apiSetTimeZone:1, // v3.81.0
   apiSetBudgetSettings:1, // v3.93.0: budget source / pay schedule / plan "How often" (mirror-first, see SUPA_WRITES)
   apiRetryWriteBack:1, apiDiscardWriteBack:1 }; // v3.60: mirror-only (see MIRROR_ONLY)
+MUTATING.apiNicknameSave = 1;   // v3.123.0 (lane ALIAS): a nickname saved / removed / undone - one send at a time, never repeated by a retry
 MUTATING.apiCalendarItemSave = 1;   // v3.121.0 (lane REC): a recurring-charge answer - one send at a time, never repeated by a retry
 MUTATING.apiWealthSave = 1;   // v3.85.0: Wealth settings - mirror-only, SBC-owned tables (see MIRROR_ONLY)
 // v3.64: the routing tables must agree — a mirror-first write that isn't MUTATING
@@ -3612,6 +3643,7 @@ function prewarm(){
       .catch(function(e){ state.registerLoading=false; warn('apiRegister')(e); });
   }
   if(!state.accountsFull) run('apiAccountsFull').then(function(a){ state.accountsFull=a; markFetched('accountsFull'); }).catch(warn('apiAccountsFull'));
+  nickLoad_();   // v3.123.0 (lane ALIAS): this person's nicknames (database only; an older edge build is not asked)
 }
 /* v3.77.2 - ★★ A SCREEN MUST ASK FOR WHAT IT DISPLAYS.
    About's "Server" line is filled by state.boot.version, which only ever came
@@ -5052,7 +5084,7 @@ var DASH_WIDGETS = {
     var list;
     if(state.inbox && state.inbox.length){
       list='<div class="dscroll" style="margin-top:8px">'+state.inbox.slice(0,6).map(function(t){
-        return '<div class="dkv"><span class="k">'+esc(t.description||t.name||'Transaction')+'</span><span class="v">'+money(t.amount)+'</span></div>';}).join('')+'</div>';
+        return '<div class="dkv"><span class="k">'+(t.description ? nickHtml_(t.description) : esc(t.name||'Transaction'))+'</span><span class="v">'+money(t.amount)+'</span></div>';}).join('')+'</div>';
     } else { list='<div class="dsub" style="margin-top:8px">Nothing waiting — you’re all caught up.</div>'; }
     return '<div class="dlbl">Waiting in inbox · '+n+'</div>'+list;}},
 
@@ -5284,7 +5316,7 @@ var DASH_WIDGETS = {
     var cfg = !!(f && f.configured);
     var head='<div class="dhead"><div class="dlbl">This week</div></div>';
     var payRow = function(p){
-      return '<div class="dkv cwk"><span class="k"><span class="cdot '+calKind_('pay').cls+'" title="payday expected">●</span> '+esc(p.name)+'<span style="color:var(--ink-3)"> · '+
+      return '<div class="dkv cwk"><span class="k"><span class="cdot '+calKind_('pay').cls+'" title="payday expected">●</span> '+nickHtml_(p.name)+'<span style="color:var(--ink-3)"> · '+
         'payday expected '+(p.days===0 ? 'today' : (p.days===1 ? 'tomorrow' : esc(calLongDay_(p.date).split(',')[0])))+'</span></span>'+   // review round 4: an expectation, true whether or not it has come in
         '<span class="v">'+esc(calAbout_(p.cents))+'</span></div>';
     };
@@ -5448,12 +5480,12 @@ var DASH_WIDGETS = {
     if(!items) return '<div class="dlbl">Recent activity</div><div class="dwmiss">Loading…</div>';
     if(!items.length) return '<div class="dhead"><div class="dlbl">Recent activity</div></div><div class="dwmiss">No transactions yet.</div>';
     var fmt=function(t){ var envn=(t.legs&&t.legs.length>1)?'Split':((t.legs&&t.legs[0])?t.legs[0].envelopeName:'');
-      return {desc:t.description||envn||'Transaction', amt:t.amount, date:t.date, pos:t.amount>0}; };
+      return {desc:t.description||envn||'Transaction', dh:t.description ? nickHtml_(t.description) : esc(envn||'Transaction'), amt:t.amount, date:t.date, pos:t.amount>0}; };   // v3.123.0 (lane ALIAS): dh = the name as drawn (a nickname + the bank's text)
     if(sz==='s'){ var t0=fmt(items[0]);
-      return '<div class="dlbl">Latest</div><div class="dnum"'+(t0.pos?' style="color:var(--green)"':'')+'>'+money(t0.amt)+'</div><div class="dsub">'+esc(t0.desc)+' · '+esc(t0.date)+'</div>'; }
+      return '<div class="dlbl">Latest</div><div class="dnum"'+(t0.pos?' style="color:var(--green)"':'')+'>'+money(t0.amt)+'</div><div class="dsub">'+t0.dh+' · '+esc(t0.date)+'</div>'; }
     var n=(sz==='m')?4:10;
     var rowsH=items.slice(0,n).map(function(t){ var f=fmt(t);
-      return '<div class="dkv"><span class="k">'+esc(f.desc)+' <span style="color:var(--ink-3)">· '+esc(f.date)+'</span></span><span class="v"'+(f.pos?' style="color:var(--green)"':'')+'>'+money(f.amt)+'</span></div>'; }).join('');
+      return '<div class="dkv"><span class="k">'+f.dh+' <span style="color:var(--ink-3)">· '+esc(f.date)+'</span></span><span class="v"'+(f.pos?' style="color:var(--green)"':'')+'>'+money(f.amt)+'</span></div>'; }).join('');
     return '<div class="dhead"><div class="dlbl">Recent activity</div></div><div class="dscroll">'+rowsH+'</div>';}},
 
   // v3.114.0 (Scott 11/16/26): the (i) on the card opens "Age of money · buffer", a picture of what the number is
@@ -6372,9 +6404,10 @@ function renderEnvDetail(){
         ? esc(t.cpPrefix||'') + (t.cpId
             ? '<span class="click nm" data-act="env-open" data-arg="'+esc(t.cpId)+'">'+esc(t.cpName)+'</span>'
             : esc(t.cpName))
-        : esc(t.description);
+        : nickHtml_(t.description);   // v3.123.0 (lane ALIAS): a nickname + the bank's text
+      var descCls = (isJ && t.cpName) ? '' : nickCls_(t.description);   // alias2 (F2): the line wraps when a nickname is in it
       var noteMeta = (isJ && t.cpName && t.note) ? ' · '+esc(t.note) : '';
-      h += '<div class="regrow"><div class="l1"><span class="desc">'+descHtml+'</span>'+
+      h += '<div class="regrow"><div class="l1"><span class="desc'+descCls+'">'+descHtml+'</span>'+
         '<span class="amt'+(t.amount>0?' pos':'')+'">'+money(t.amount)+'</span></div>'+
         '<div class="meta">'+esc(t.date)+' · '+chip+noteMeta+'</div></div>';
     });
@@ -6703,7 +6736,7 @@ function inboxCardHtml(t, hint){
   var cid = inboxId_(t);   // v3.109.0 (Task 6): the card's own identity (see inboxId_)
   var sp = state.split[cid];
   var h = '<div class="txncard icard" data-cid="'+esc(cid)+'">'+
-    '<div class="top"><div class="desc" title="'+esc(t.description)+'">'+esc(t.description)+'</div>'+   // v3.110.0 (Task 3, L3): the full name
+    '<div class="top"><div class="desc'+nickCls_(t.description)+'" title="'+esc(nickPlain_(t.description))+'">'+nickHtml_(t.description)+'</div>'+   // v3.110.0 (Task 3, L3): the full name; v3.123.0 (lane ALIAS): a nickname + the bank's text
     '<div class="amt '+(t.amount<0?'neg':'pos')+'">'+money(t.amount)+'</div></div>'+
     '<div class="meta">'+esc(t.date)+' · '+esc(t.account)+'</div>'+
     preStartLineHtml_(t)+   // v3.109.0
@@ -6771,7 +6804,7 @@ function inboxSheetHtml_(t){
     return '<button class="opt'+(cls?' '+cls:'')+'" data-act="'+act+'" data-arg="'+esc(arg)+'"><i aria-hidden="true">'+icon+'</i>'+
       '<span class="ol">'+label+'</span>'+(right?'<span class="r">'+right+'</span>':'')+'</button>';
   };
-  var h = '<div class="sheethead"><h3>'+esc(t.description)+' · '+money(t.amount)+'</h3>'+
+  var h = '<div class="sheethead"><h3>'+nickHtml_(t.description)+' · '+money(t.amount)+'</h3>'+
     '<div class="m">'+esc(t.date)+' · '+esc(t.account)+(nm ? ' · '+esc(nm) : '')+ruleWhyInline_(t)+'</div></div>';   // v3.110.0 (Task 3, L8)
   if(!splitting){
     h += opt('open-picker', 'sel|'+cid, '✉', nm ? 'Another envelope…' : 'Choose an envelope…');
@@ -6782,6 +6815,7 @@ function inboxSheetHtml_(t){
   } else h += opt('split-off', cid, '✂', 'Stop splitting');
   h += opt('tag-edit-on', cid, '🏷', tags.length ? 'Change tags' : 'Add a tag', esc(tags.join(' · ')));
   h += opt('note-edit-on', cid, '📝', note ? 'Change the note' : 'Add a note');
+  if(nickReady_() && t.description) h += opt('nick-edit', 'ibx|'+cid, '✎', 'Nickname…', esc(nickOf_(t.description) || 'none'));   // v3.123.0 (lane ALIAS)
   if(!splitting)
     h += '<button class="opt" role="switch" aria-checked="'+(rule?'true':'false')+'" data-act="ibx-rule" data-arg="'+esc(cid)+'">'+
       '<i aria-hidden="true">✨</i><span class="ol">Always suggest '+(nm ? esc(nm)+' ' : 'this ')+'for '+
@@ -6894,7 +6928,7 @@ function focusBack_(id){
    list, Fund, and a confirm's main button (except a neutral confirm - OK, Build plan...). Returns false when refused,
    so the caller can choose a safe place instead. {person:true} is the person's own Tab inside a dialog (sheetKeys_):
    they moved there themselves. */
-var FOCUS_NEVER_ACTS_ = /^(approve|approve-split|txn-spent|prestart-resolve|unapprove|resplit-go|fund-go|picker-pick|env-move-go|goal-move-over|accept-tiller|recon-bank|books-reconcile|tiller-connect|tiller-confirm|tiller-check|tiller-disconnect|tiller-refresh|rec-yes|rec-not|rec-item-not|rec-item-remove|rec-form-save|sug-yes|sug-no|rec-not-pay|rec-np-undo)$/;   // v3.111.0: + the Tiller card's and Refresh my banks' buttons
+var FOCUS_NEVER_ACTS_ = /^(approve|approve-split|txn-spent|prestart-resolve|unapprove|resplit-go|fund-go|picker-pick|env-move-go|goal-move-over|accept-tiller|recon-bank|books-reconcile|tiller-connect|tiller-confirm|tiller-check|tiller-disconnect|tiller-refresh|rec-yes|rec-not|rec-item-not|rec-item-remove|rec-form-save|sug-yes|sug-no|rec-not-pay|rec-np-undo|nick-save|nick-remove|nick-remove-set)$/;   // v3.111.0: + the Tiller card's and Refresh my banks' buttons
 function focusSafe_(el, opt){
   if(!el || typeof el.focus!=='function') return false;
   if(!(opt && opt.person)){
@@ -6947,14 +6981,15 @@ function inboxRowHtml_(t){
      approving stays in the detail. Then date · account (· before your start date · 🏷) in small grey text. */
   var chip = (sp && sp.on) ? '<span class="tenv none">✂ Splitting</span>' : nm ? txnEnvChip_(nm) : '<span class="tenv none">Needs an envelope</span>';
   return '<div class="txncard icard ibxrow'+(on?' sel':'')+'" data-act="ibx-cur" data-arg="'+esc(cid)+'"'+(on?' aria-current="true"':'')+' tabindex="0" role="button" data-kbd="1">'+
-    '<div class="top"><div class="desc">'+esc(t.description)+'</div>'+
+    '<div class="top"><div class="desc'+nickCls_(t.description)+'">'+nickHtml_(t.description)+'</div>'+   // v3.123.0 (lane ALIAS)
     '<div class="amt '+(t.amount<0?'neg':'pos')+'">'+money(t.amount)+'</div></div>'+
     '<div class="meta">'+chip+'<span class="trest"> · '+bits.join(' · ')+'</span></div></div>';
 }
 function inboxDetailHtml_(t){
   var cid = inboxId_(t), sp = state.split[cid], nm = inboxEnvName_(t), rule = !!(state.ibxRule && state.ibxRule[cid]);
   var h = '<div class="txncard ibxdetcard" data-cid="'+esc(cid)+'">'+
-    '<h3 class="ibxdt" tabindex="-1">'+esc(t.description)+'</h3>'+   // v3.110.0 (Task 6): where the page puts focus
+    '<h3 class="ibxdt" tabindex="-1">'+nickHtml_(t.description)+'</h3>'+   // v3.110.0 (Task 6): where the page puts focus; v3.123.0 (lane ALIAS): a nickname + the bank's text
+    nickBtnHtml_('ibx', cid, t.description)+
     '<div class="amt amtbig '+(t.amount<0?'neg':'pos')+'">'+money(t.amount)+'</div>'+
     '<div class="meta">'+esc(t.date)+' · '+esc(t.account)+ruleWhyInline_(t)+'</div>'+   // v3.110.0 (Task 3, L8)
     preStartLineHtml_(t)+replCopyLineHtml_(t)+
@@ -7023,7 +7058,8 @@ document.addEventListener('keydown', function(ev){ ibxKey_(ev); });
    go round the sheet's own controls, never behind it; Escape closes it and puts focus back on what opened it (the
    ⋯ button, or the row) - the same as Close. */
 function sheetKeys_(ev){
-  var panel = document.querySelector('#ovl .ibxsheet'), isConfirm = false, isSpent = false, isCal = false;
+  var panel = document.querySelector('#ovl .ibxsheet'), isConfirm = false, isSpent = false, isCal = false, isNick = false;
+  if(!panel){ panel = document.querySelector('#ovl .nicksheet'); isNick = !!panel; }   // v3.123.0 (lane ALIAS): the Nickname box
   if(!panel){ panel = document.querySelector('#ovl .calsheet'); isCal = !!panel; }   // v3.119.0 (lane CAL-UI): the Calendar's day sheet
   if(!panel){ panel = document.querySelector('#ovl .spsheet') || document.querySelector('#ovl .bufsheet'); isSpent = !!panel; }   // v3.114.0 (lane SPENT): "Spent this month" and the Age of money pop-up hold the keyboard too
   if(!panel){ panel = document.querySelector('#ovl .panel.confirm'); isConfirm = !!panel; }   // v3.110.0 (Task 5, M-T3): confirms hold Tab too
@@ -7031,6 +7067,7 @@ function sheetKeys_(ev){
   if(ev.key==='Escape' && isConfirm) return false;   // the page-wide Escape answers "no" and gives focus back (closeConfirm)
   if(ev.key==='Escape'){
     ev.preventDefault();
+    if(isNick) nickClose_(); else   // v3.123.0 (lane ALIAS)
     if(isCal) calSheetClose_(); else   // v3.119.0
     if(isSpent){ if(panel.classList && panel.classList.contains('bufsheet')) bufClose_(); else spentClose_(); } else   // v3.114.0: + Age of money
     if(state.view==='txns') txnSheetClose_(); else ibxSheetClose_();
@@ -7217,7 +7254,7 @@ function spentDraw_(){
       '<div class="sphead"><h3 id="spTitle" tabindex="-1">'+esc(spentRowName_(g))+'</h3><div class="sptot">'+money(g.total)+'</div>'+
       '<div class="m">'+esc(title)+(g.txns ? ' · newest first' : '')+'</div></div>';   // round 2 (L7): the whole-month line only at level one
     if(g.txns) h += '<ul class="sptx">'+g.txns.map(function(t){
-      return '<li'+(t.refund ? ' class="sprf"' : '')+'><span class="d">'+esc(spentDay_(t.date))+'</span><span class="ds">'+esc(t.description||'—')+(t.account ? '<small>'+esc(t.account)+'</small>' : '')+
+      return '<li'+(t.refund ? ' class="sprf"' : '')+'><span class="d">'+esc(spentDay_(t.date))+'</span><span class="ds">'+nickHtml_(t.description, '—')+(t.account ? '<small>'+esc(t.account)+'</small>' : '')+
         (t.refund ? '<small>Return \u2013 takes off spent</small>' : '')+'</span>'+   // v3.120.0: a return is a negative line
         '<span class="v">'+money(t.amount)+'</span></li>'; }).join('')+'</ul>';
     else h += msg;
@@ -8925,7 +8962,7 @@ function txnRowHtml_(t){
   var on = txnWide_ && state.txnCur===rid;
   return '<div class="trow'+(on?' sel':'')+'" data-act="txn-open" data-arg="'+esc(rid)+'"'+(on?' aria-current="true"':'')+' tabindex="0" role="button" data-kbd="1">'+   // Task 6 (M-R3-1): focusable when drawn
     (state.tagSel ? '<span class="tsel" data-act="txn-sel-wrap">'+selBoxHtml(t)+'</span>' : '')+
-    '<div class="mid"><div class="d" title="'+esc(t.description)+'">'+esc(t.description)+(flag ? '<span class="flag">'+flag+'</span>' : '')+'</div>'+
+    '<div class="mid"><div class="d'+nickCls_(t.description)+'" title="'+esc(nickPlain_(t.description))+'">'+nickHtml_(t.description)+(flag ? '<span class="flag">'+flag+'</span>' : '')+'</div>'+
     '<div class="e">'+sub[0]+(sub.slice(1).filter(Boolean).length ? '<span class="trest"> · '+sub.slice(1).filter(Boolean).join(' · ')+'</span>' : '')+'</div></div>'+   // v3.114.1: chip(s), then the grey rest
     '<div class="amt'+(t.amount>0?' in':'')+'">'+money(t.amount)+'</div></div>';
 }
@@ -8981,7 +9018,7 @@ function txnSheetHtml_(t){
   var legs = t.legs || [], split = legs.length>1, tags = t.tags || [], st = txnStartText_(t);
   var hid = split ? hiddenEnvIds_() : {};   // v3.111.0
   var envs = legs.map(function(l){ return esc(l.envelopeName)+(hid[l.envelopeId]?' (hidden)':'')+(split?' '+money(l.amount):''); }).join(', ');
-  var h = '<div class="sheethead"><h3>'+esc(t.description)+' · '+money(t.amount)+'</h3>'+
+  var h = '<div class="sheethead"><h3>'+nickHtml_(t.description)+' · '+money(t.amount)+'</h3>'+
     '<div class="m">'+esc(t.date)+' · '+esc(t.account)+(envs ? ' · '+envs : '')+'</div>'+
     (st ? '<div class="prestart">'+st+'</div>' : '')+'</div>';
   if(legs.length===1 && !state.resplit[rid]) h += sheetOptHtml_('txn-move', rid, '✉', 'Move to another envelope…');   // L2 / L4: one envelope line, no split in progress
@@ -8989,6 +9026,7 @@ function txnSheetHtml_(t){
   if(split) h += '<div class="sheetlegtags"><div class="lbl">Tags</div>'+tagLinesHtml_(t, false)+'</div>';   // v3.120.3 (LEGTAG): line by line
   else h += sheetOptHtml_('tag-edit-on', rid, '🏷', 'Tags', tags.length ? esc(tags.join(' · ')) : 'none');
   h += sheetOptHtml_('note-edit-on', rid, '📝', 'Note', t.note ? esc(t.note) : 'none');
+  if(nickReady_() && t.description) h += sheetOptHtml_('nick-edit', 'txn|'+rid, '✎', 'Nickname…', esc(nickOf_(t.description) || 'none'));   // v3.123.0 (lane ALIAS)
   var q = txnSpentBtnHtml_(t);   // v3.109.0: the start-date answers, exactly as before
   if(q) h += '<div class="optq">'+q+'</div>';
   h += sheetOptHtml_('unapprove', rid, '↩', 'Un-approve (back to the Inbox)');
@@ -9000,7 +9038,8 @@ function txnDetailHtml_(t){
   var rid = regRowId_(t); t._rid = rid;
   var legs = t.legs || [], split = legs.length>1, st = txnStartText_(t), q = txnSpentBtnHtml_(t);
   var h = '<div class="txncard ibxdetcard txdet" data-rid="'+esc(rid)+'">'+
-    '<h3 class="ibxdt" tabindex="-1">'+esc(t.description)+'</h3>'+   // v3.110.0 (Task 6): where the page puts focus
+    '<h3 class="ibxdt" tabindex="-1">'+nickHtml_(t.description)+'</h3>'+   // v3.110.0 (Task 6): where the page puts focus; v3.123.0 (lane ALIAS): a nickname + the bank's text
+    nickBtnHtml_('txn', rid, t.description)+
     '<div class="amt amtbig'+(t.amount>0?' pos':' neg')+'">'+money(t.amount)+'</div>'+
     '<div class="meta">'+esc(t.date)+' · '+esc(t.account)+'</div>'+
     (st ? '<div class="prestart">'+st+(q ? '<div class="reglinks">'+q+'</div>' : '')+'</div>' : '')+
@@ -9761,7 +9800,7 @@ function aheadSumTxt_(g, n){
   if(u >= n) return n===1 ? '1 bill, amount not known yet' : n+' bills, amounts not known yet';
   return (u ? 'at least ' : '')+esc(aheadCents_(-k))+(u ? ' – '+u+' more with no amount yet' : '');
 }
-function aheadStripHtml_(){
+function aheadStripBody_(){   // v3.123.0 (lane ALIAS): was aheadStripHtml_ - the strip's content; aheadStripHtml_ puts its title around it
   var c = state.calendar, a = c && c.ahead, ym = c && c.month;
   if(!c || !ym || !aheadServerOk_()) return '';
   var last = calYmd_(ym, calDaysIn_(ym)), pt = calToday_();
@@ -9774,7 +9813,7 @@ function aheadStripHtml_(){
   if(d.billsFailed) return '<div class="calbills" role="status">Couldn’t check your bills, so nothing is shown here. <button class="btn ghost sm" data-act="cal-ahead-retry">Try again</button></div>';
   var accts = (d.accounts||[]).filter(function(x){ return x && x.account; });
   if(!accts.length) return '';
-  var h = '<section class="calahead" aria-labelledby="calAheadTitle"><h4 id="calAheadTitle">Looking ahead</h4>';
+  var h = '';   // v3.123.0 (lane ALIAS): the section and its title are aheadStripHtml_'s
   // R0: the day these facts start from, in words - New York's, said so when this page's own day is another day
   h += '<p class="m">'+(d.today===pt ? 'From today, '+esc(aheadWd_(d.today))+'.' : 'From '+esc(aheadWd_(d.today))+' – today in New York; these dates go by New York’s date.')+'</p>';
   accts.forEach(function(x){
@@ -9793,7 +9832,7 @@ function aheadStripHtml_(){
     // lane AHEAD-MERGE: the confirmed recurring charges not seen yet - their own list, no total ("about", as the Calendar says them)
     var rr = (x.recurring && Array.isArray(x.recurring.rows)) ? x.recurring.rows.filter(function(r){ return r && r.cents!=null; }) : [];
     if(rr.length) h += '<p class="sub">Recurring charges you said yes to, through '+esc(aheadMd_(np.through, d.today))+' (not added to anything here):</p><ul>'+
-      rr.map(function(r){ return '<li>'+esc(r.name)+' about '+esc(aheadCents_(-Number(r.cents)))+', '+esc(aheadMd_(r.date, d.today))+'</li>'; }).join('')+'</ul>';
+      rr.map(function(r){ return '<li>'+nickHtml_(r.name)+' about '+esc(aheadCents_(-Number(r.cents)))+', '+esc(aheadMd_(r.date, d.today))+'</li>'; }).join('')+'</ul>';
     // F3: two plain lists, one sentence under both
     var du = rc.due || {}, pl = rc.paidLater || {};
     var dr = Array.isArray(du.rows) ? du.rows : [], pr = Array.isArray(pl.rows) ? pl.rows : [];
@@ -9802,15 +9841,24 @@ function aheadStripHtml_(){
     if(dr.length || pr.length) h += '<p class="m">A card statement, or a bill you pay in full each month, shows here only while your bills report still lists it. The app doesn’t match bank transactions to bills, so it can’t tell which of these have left your bank.</p>';
     // F4
     if(nx && Array.isArray(nx.sources) && nx.sources.length) h += '<p class="sub">Next paycheck into '+esc(x.account)+': '+esc(aheadMd_(nx.date, d.today))+'</p><ul>'+
-      nx.sources.map(function(s){ return '<li>'+esc(s.name)+' about '+esc(calShort_(s.lowCents))+' (the lowest of the recent ones)</li>'; }).join('')+'</ul>';
+      nx.sources.map(function(s){ return '<li>'+nickHtml_(s.name)+' about '+esc(calShort_(s.lowCents))+' (the lowest of the recent ones)</li>'; }).join('')+'</ul>';
     else if(!unm) h += '<p class="m">No paycheck expected into '+esc(x.account)+' by '+esc(aheadMd_(d.horizon, d.today))+'.</p>';
     h += '</div>';
   });
   var un = Number(d.unplaced)||0, um = Number(d.unmatchedPays)||0;
   if(un) h += '<p class="m">'+(un===1 ? '1 bill is' : un+' bills are')+' not paid from an account shown here, so '+(un===1 ? 'it isn’t' : 'they aren’t')+' listed.</p>';
   if(um) h += '<p class="m">'+(um===1 ? '1 expected paycheck source' : um+' expected paycheck sources')+' could not be matched to an account shown here.</p>';   // review round 5 N1: SOURCES
-  h += '<p class="m">These are the numbers the app knows: your balances, your bills, your paychecks, and the recurring charges you said yes to that come straight out of these accounts. It can’t see when a payment leaves your bank, so it doesn’t work out a running balance.</p></section>';
+  h += '<p class="m">These are the numbers the app knows: your balances, your bills, your paychecks, and the recurring charges you said yes to that come straight out of these accounts. It can’t see when a payment leaves your bank, so it doesn’t work out a running balance.</p>';
   return h;
+}
+/* v3.123.0 (lane ALIAS, Scott 12/22/26: "it should be collapsible"): the strip under its title, a real button (aria-expanded)
+   that opens and closes it. Closed = the title only. Nothing to show = nothing at all, as before. */
+function aheadStripHtml_(){
+  var b = aheadStripBody_(); if(!b) return '';
+  var open = aheadOpen_();
+  return '<section class="calahead'+(open ? '' : ' shut')+'" aria-labelledby="calAheadTitle"><h4 id="calAheadTitle">'+
+    '<button type="button" class="aheadtog" data-act="cal-ahead-toggle" aria-expanded="'+(open ? 'true' : 'false')+'"'+(open ? ' aria-controls="calAheadBody"' : '')+'>Looking ahead</button></h4>'+
+    (open ? '<div id="calAheadBody">'+b+'</div>' : '')+'</section>';
 }
 function aheadDraw_(){
   var el = document.getElementById('calAhead'); if(!el) return;
@@ -9818,6 +9866,299 @@ function aheadDraw_(){
   if(el.innerHTML!==h) el.innerHTML = h;
   aheadAsk_();
 }
+/* ================= v3.123.0 (lane ALIAS, Scott 12/22/26): Looking ahead opens and closes; nicknames for bank names =================
+   1. LOOKING AHEAD COLLAPSES ("it should be collapsible"; collapsed = just the title). The strip's title is a button
+      (aria-expanded; Enter / Space / a tap, it is a real <button>); closed, the strip is ONLY its title - nothing under it, not
+      even a "couldn't look ahead" line (that shows once it is opened). Remembered on this device for the person signed in
+      (sbcAheadOpen, one of PERSON_KEYS_, carrying whose choice it is - the same rule as Month | List); the first time it is open.
+      A browser that keeps nothing (private mode) still opens / closes for this visit. Nothing is asked or drawn differently.
+   2. NICKNAMES ("it would be nice if we could rename some of those transactions - or give them an easier alias to read"; "if we
+      put it everywhere, I would want the original transaction name to stay with it as well"). A nickname is the person's own
+      words for a BANK NAME, kept in the database only (apiNicknames / apiNicknameSave, sbc.nicknames - phase26); NEVER written
+      to Tiller or any Description cell. Wherever a bank name is shown (Inbox, Transactions list and detail, the Calendar's day
+      and list rows, paydays and recurring charges, Looking ahead's recurring charges and paycheck sources, Reports and its CSV,
+      Home's Recent activity and This week, the Spent this month list) the nickname is the main text and the bank's text stays
+      next to it, quieter (nickHtml_). Names that are not the bank's (an obligation, a goal, an envelope) never take one.
+      "The same bank name" = nickKey_: R2's merchant key (supabase/functions/_shared/recurring.ts recMerchantKey, word for word,
+      via _shared/nicknames.ts nickKeyOf - tests/v31230_ALIAS_key_test.js runs both), so one nickname covers every charge of
+      that merchant; a plain check or a name with no words keeps its exact text. The server works the key out itself from the
+      bank's text the page sends (it never takes a key from the page, except for a nickname that is already the person's).
+      Display only: no number anywhere reads a nickname. One read after sign-in (prewarm), kept in state.nicks (this person's,
+      this sign-in's - Log out drops it); an edge build older than NICK_SERVER_, or a database without phase26 (setup:false),
+      shows no Nickname button and every name as the bank's. Set / change / remove from a transaction's detail (wide) or its
+      sheet (phone), in the Inbox and on Transactions; see / change / remove all of them under Settings. Undo on the message. */
+var AHEAD_OPEN_KEY_ = 'sbcAheadOpen', aheadOpenMem_ = null;
+function aheadOpen_(){
+  var u = calHash_(calWho_());
+  if(aheadOpenMem_ && aheadOpenMem_.u===u) return aheadOpenMem_.v;
+  try{ var v = JSON.parse(localStorage.getItem(AHEAD_OPEN_KEY_) || 'null'); if(v && v.u===u && typeof v.v==='boolean') return v.v; }catch(e){}
+  return true;   // the first time: open
+}
+function aheadOpenSave_(on){
+  var v = { u:calHash_(calWho_()), v:!!on };
+  aheadOpenMem_ = v;
+  try{ localStorage.setItem(AHEAD_OPEN_KEY_, JSON.stringify(v)); }catch(e){}
+}
+function aheadToggle_(){
+  aheadOpenSave_(!aheadOpen_());
+  aheadDraw_();
+  try{ var b = document.querySelector('#calAhead .aheadtog'); if(b) focusSafe_(b, { person:true }); }catch(e){}
+}
+
+var NICK_SERVER_ = 'v3.123.0';   // the first edge build with apiNicknames / apiNicknameSave (release: this release's number or lower)
+var NICK_MAX_ = 60;              // = _shared/nicknames.ts NICK_MAX
+/* the word lists of recurring.ts (MONTH_WORDS, NOISE, STATES, JOIN_WORDS, WHAT_WORDS), the same words in the same roles */
+var NICK_W_ = (function(){
+  var o = {}, add = function(k, s){ var m = Object.create(null); s.split(' ').forEach(function(w){ m[w] = 1; }); o[k] = m; };
+  add('month', 'jan feb mar apr may jun jul aug sep sept oct nov dec january february march april june july august september october november december');
+  add('noise', 'pos debit purchase card checkcard chk ach recurring recur autopay online web www com net org inc llc ltd co corp the sq tst pp paypal ppd web id ref trans txn visa mc mastercard pmt payment bill billing subscription usa us');
+  add('states', 'al ak az ar ca co ct de dc fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy');
+  add('join', 'of and to for at by on from');
+  add('what', 'water sewer trash refuse electric electricity gas power energy internet phone wireless cable insurance rent tax taxes loan mortgage tuition parking storage dues heat oil propane');
+  return o;
+})();
+var NICK_RE_ = (function(){
+  try{ return { split:new RegExp('[^\\p{L}\\p{N}]+', 'u'), num:new RegExp('\\p{N}', 'u') }; }
+  catch(e){ return { split:/[^A-Za-z0-9\u00c0-\u024f]+/, num:/[0-9]/ }; }   // a browser without Unicode classes: Latin letters only
+})();
+/* recurring.ts recWordsOf */
+function nickWords_(d){
+  var t = String(d==null ? '' : d);
+  try{ t = t.normalize('NFKD'); }catch(e){}
+  t = t.replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return t.split(NICK_RE_.split).filter(function(x){
+    return x && (x.length > 1 || /[^\x00-\x7f]/.test(x)) && !NICK_RE_.num.test(x) && !NICK_W_.month[x] && !NICK_W_.noise[x] && !NICK_W_.join[x]; });
+}
+/* recurring.ts recMerchantKey */
+function nickMerchant_(d){
+  var t = nickWords_(d);
+  while(t.length > 1 && NICK_W_.states[t[t.length-1]]) t.pop();
+  var k = t.slice(0, 3), rest = t.slice(3);
+  for(var i=0; i<rest.length; i++){ if(NICK_W_.what[rest[i]] && k.indexOf(rest[i])<0){ k.push(rest[i]); break; } }
+  return k.join(' ');
+}
+/* _shared/nicknames.ts nickKeyOf: a check / draft with a number keeps its exact text (alias2, review F1); an ACH text's INDN:<person>
+   words are part of the key (alias2, F3); cut at 200, never ending in a space (alias2, F5) */
+function nickKey_(d){
+  var raw = String(d==null ? '' : d), k = nickMerchant_(raw);
+  if(!k || k==='check' || (/\b(check|draft)\b/i.test(raw) && /\d/.test(raw))){
+    var t = raw.toLowerCase().replace(/\s+/g, ' ').trim();
+    return t ? ('='+t).slice(0, 200).replace(/\s+$/, '') : '';
+  }
+  var m = /\bINDN:([^,]*)/i.exec(raw);
+  if(m){ var w = nickWords_(m[1]); if(w.length) k = k+' '+w.join(' '); }
+  return k.slice(0, 200).replace(/\s+$/, '');
+}
+var nickMemo_ = Object.create(null), nickMemoN_ = 0;
+function nickKeyMemo_(d){
+  var s = String(d==null ? '' : d), k = nickMemo_[s];
+  if(k!==undefined) return k;
+  if(++nickMemoN_ > 5000){ nickMemo_ = Object.create(null); nickMemoN_ = 1; }
+  return (nickMemo_[s] = nickKey_(s));
+}
+function nickServerOk_(){ var v = state.mirrorVersion; return !!v && !verNewer_(NICK_SERVER_, v); }
+/* this person's, this sign-in's (a new sign-in or another person starts empty) */
+function nickSt_(){
+  var n = state.nicks, who = calWho_(), sess = state._sess||0;
+  if(!n || n.who!==who || n.sess!==sess) n = state.nicks = { who:who, sess:sess, setup:null, map:Object.create(null), list:[], flight:null, failed:false };
+  return n;
+}
+function nickMine_(){ var n = state.nicks; return (n && n.who===calWho_() && n.sess===(state._sess||0)) ? n : null; }
+function nickReady_(){ var n = nickMine_(); return !!(n && n.setup===true && nickServerOk_()); }
+function nickAny_(){ var n = nickMine_(); return !!(n && n.list.length); }
+function nickOf_(desc){
+  var n = nickMine_(); if(!n || !n.list.length) return '';
+  var k = nickKeyMemo_(desc), e = k ? n.map[k] : null;
+  return e ? e.nickname : '';
+}
+/* the one way a bank name is drawn: the nickname, then the bank's own text, quieter. No nickname: the bank's text, as before. */
+function nickHtml_(desc, empty){
+  var d = String(desc==null ? '' : desc), n = d ? nickOf_(d) : '';
+  if(!n) return esc(d || empty || '');
+  return '<span class="nk">'+esc(n)+'</span> <span class="nkog">'+esc(d)+'</span>';
+}
+/* alias2 (review F2): a container that cuts its text to one line lets it wrap when a nickname is in it - the bank's text is never cut */
+function nickCls_(desc){ return (desc && nickOf_(desc)) ? ' hasnk' : ''; }
+function nickPlain_(desc){ var d = String(desc==null ? '' : desc), n = d ? nickOf_(d) : ''; return n ? n+' ('+d+')' : d; }
+function nickTake_(n, items){
+  n.map = Object.create(null); n.list = [];
+  (items||[]).forEach(function(x){
+    if(!x || !x.key || !x.nickname) return;
+    var e = { key:String(x.key), nickname:String(x.nickname), sample:String(x.sample||'') };
+    n.map[e.key] = e; n.list.push(e);
+  });
+  nickSort_(n);
+}
+function nickSort_(n){
+  n.list.sort(function(a, b){ var x = a.nickname.toLowerCase(), y = b.nickname.toLowerCase(); return x<y ? -1 : x>y ? 1 : (a.key<b.key ? -1 : a.key>b.key ? 1 : 0); });
+}
+/* one read, after sign-in (prewarm) and when Settings opens before it landed; never again after a failure unless forced */
+function nickLoad_(force){
+  if(!nickServerOk_() || !(auth && auth.email)) return;
+  var n = nickSt_();
+  if(n.flight || (n.setup!==null && !force) || (n.failed && !force)) return;
+  var who = n.who, sess = n.sess, f = {};
+  var mine = function(){ return state.nicks===n && calWho_()===who && (state._sess||0)===sess; };
+  n.flight = f;
+  run('apiNicknames', {}).then(function(r){
+    if(!r || r.ok===false || !Array.isArray(r.items)) throw new Error((r && r.error) || 'no answer');
+    if(!mine()) return;                                        // signed out / someone else since: nobody sees this
+    nickTake_(n, r.items); n.setup = r.setup===true; n.failed = false;
+  }).catch(function(err){
+    if(mine()) n.failed = true;
+    try{ console.info('Nicknames: '+(err && err.message || err)); }catch(z){}
+  }).then(function(){ if(n.flight===f) n.flight = null; if(mine() && !userBusy()) nickRedraw_(); });
+}
+/* draw again whatever is on screen that shows bank names */
+function nickRedraw_(){
+  try{
+    var v = state.view;
+    if(v==='txns'){ if(state.register && state.register.items) drawTxns(); }
+    else if(v==='inbox'){ if(state.inbox) drawInbox(); }
+    else if(v==='dash') renderDash();
+    else if(v==='settings') renderSettings();
+    else if(v==='reports'){ if(state.reportData && !state.reportLoading && !state.reportErr) renderReports(); }
+    else if(v==='calendar'){ if(document.getElementById('calBody')) calHoldScroll_(calDrawBody_); aheadDraw_(); }
+    if(spentOn_()) spentDraw_();
+  }catch(e){ try{ console.info('Nicknames redraw: '+(e && e.message || e)); }catch(z){} }
+}
+/* "Nickname…" in a transaction's wide detail (Inbox / Transactions). from: 'txn' | 'ibx', id: the row's own id */
+function nickBtnHtml_(from, id, desc){
+  if(!nickReady_() || !String(desc||'')) return '';
+  return '<div class="nkline"><button class="rlink" data-act="nick-edit" data-arg="'+esc(from+'|'+id)+'">'+(nickOf_(desc) ? 'Change nickname…' : 'Nickname…')+'</button></div>';
+}
+/* the box: one text field, Save, Remove nickname (when there is one), Cancel. arg 'txn|<rid>' | 'ibx|<cid>' | 'set|<n>' */
+function nickEditOpen_(arg){
+  var p = String(arg||'').split('|'), from = p[0], id = p.slice(1).join('|'), n = nickSt_(), desc = '', key = '';
+  if(!nickReady_()) return;
+  if(from==='txn'){ var t = regFind_(id); if(!t) return; desc = String(t.description||''); }
+  else if(from==='ibx'){ var c = inboxFind_(id); if(!c) return; desc = String(c.description||''); }
+  else if(from==='set'){ var e = n.list[Number(id)]; if(!e) return; key = e.key; desc = e.sample; }
+  else return;
+  if(!key) key = nickKeyMemo_(desc);
+  if(!key) return;
+  var cur = n.map[key];
+  state.nickEd = { from:from, id:id, desc:desc, key:key, byKey:from==='set', val:cur ? cur.nickname : '', err:'', covers:0 };
+  nickEdDraw_(true);
+  nickCoversAsk_(state.nickEd);
+}
+/* alias2 (review F3): "Also covers N other bank names" - counted by the server in this person's own transactions; nothing when 0 */
+function nickCoversTxt_(n){ n = Number(n)||0; return n>0 ? 'Also covers '+n+' other bank name'+(n===1 ? '' : 's')+'.' : ''; }
+function nickCoversAsk_(s){
+  var n = nickMine_(); if(!s || !n) return;
+  var who = n.who, sess = n.sess;
+  run('apiNicknames', { description:s.desc }).then(function(r){
+    if(state.nickEd!==s || calWho_()!==who || (state._sess||0)!==sess || !r || r.ok===false) return;
+    s.covers = Number(r.covers)||0;
+    var el = document.getElementById('nickCovers'); if(el) el.textContent = nickCoversTxt_(s.covers);
+  }).catch(function(){});
+}
+function nickEdHtml_(){
+  var s = state.nickEd, n = nickMine_(); if(!s) return '';
+  var cur = n && n.map[s.key], busy = !!state.nickBusy, dis = busy ? ' disabled' : '';
+  return '<div class="ovl" data-act="nick-close"><div class="panel spsheet nicksheet" role="dialog" aria-modal="true" aria-labelledby="nickTitle">'+
+    '<div class="grab" aria-hidden="true"></div>'+
+    '<div class="sphead"><h3 id="nickTitle" tabindex="-1">'+(cur ? 'Change the nickname' : 'Give it a nickname')+'</h3>'+
+    '<div class="m">Your bank calls it <span class="nkbank">'+esc(s.desc||'')+'</span></div>'+
+    '<p class="nkhint nkcov" id="nickCovers" aria-live="polite">'+esc(nickCoversTxt_(s.covers))+'</p></div>'+
+    '<label class="nklbl" for="nickIn">Nickname</label>'+
+    '<input id="nickIn" class="amt" maxlength="'+NICK_MAX_+'" autocomplete="off" value="'+esc(s.val)+'" aria-describedby="nickHint'+(s.err ? ' nickErr' : '')+'"'+dis+'>'+
+    (s.err ? '<p class="nkerr" id="nickErr" role="alert">'+esc(s.err)+'</p>' : '')+
+    '<p class="nkhint" id="nickHint">Shown in SBC Money in place of the bank’s name, with the bank’s name next to it – here and on every other charge from the same place. Tiller and your bank keep their own name.</p>'+
+    '<div class="nkacts">'+(busy ? '<span class="calrecbusy" role="status">Saving…</span>' : '')+
+      '<button class="btn" data-act="nick-save"'+dis+'>Save</button>'+
+      (cur ? '<button class="btn ghost" data-act="nick-remove"'+dis+'>Remove nickname</button>' : '')+
+      '<button class="btn ghost" data-act="nick-close" data-arg="x">Cancel</button></div></div></div>';
+}
+function nickEdDraw_(focusIn){
+  var o = $('#ovl'); if(!o || !state.nickEd) return;
+  var el0 = document.getElementById('nickIn'); if(el0 && state.nickEd) state.nickEd.val = String(el0.value==null ? '' : el0.value);
+  o.innerHTML = nickEdHtml_();
+  var el = document.getElementById('nickIn');
+  if(el){
+    el.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); ev.stopPropagation(); nickSave_(); } });
+    if(focusIn) focusSafe_(el);
+  }
+}
+function nickClose_(){
+  var s = state.nickEd; state.nickEd = null;
+  var o = $('#ovl'); if(o && o.querySelector && o.querySelector('.nicksheet')) o.innerHTML = '';
+  if(!s) return;
+  try{
+    var b = null;
+    if(s.from==='set') b = document.querySelector('[data-act="nick-edit"][data-arg="set|'+s.id+'"]') || document.querySelector('.nicklist');
+    else b = document.querySelector('.ibxdet [data-act="nick-edit"]') ||
+      (s.from==='txn' ? document.querySelector('.trow[data-arg="'+s.id+'"]') : document.querySelector('.icard .more[data-arg="'+s.id+'"]'));
+    if(b) focusSafe_(b);
+  }catch(e){}
+}
+function nickSave_(){
+  var s = state.nickEd; if(!s || state.nickBusy) return;
+  var el = document.getElementById('nickIn'); if(el) s.val = String(el.value==null ? '' : el.value);
+  var v = s.val.replace(/\s+/g, ' ').trim(), n = nickMine_(), cur = n && n.map[s.key];
+  if(!v){ s.err = cur ? 'Type a nickname – or use Remove nickname.' : 'Type a nickname – or Cancel.'; nickEdDraw_(true); return; }
+  if(v.length > NICK_MAX_){ s.err = 'A nickname can be up to '+NICK_MAX_+' letters.'; nickEdDraw_(true); return; }
+  if(cur && cur.nickname===v){ nickClose_(); return; }   // nothing changed
+  nickSend_(s.byKey ? { op:'set', key:s.key, nickname:v } : { op:'set', description:s.desc, nickname:v },
+    'Saved – it shows as “'+v+'” now, with the bank’s name next to it.', s);
+}
+function nickRemove_(){
+  var s = state.nickEd; if(!s || state.nickBusy) return;
+  nickSend_(s.byKey ? { op:'remove', key:s.key } : { op:'remove', description:s.desc }, 'Nickname removed – the bank’s name shows on its own again.', s);
+}
+function nickRemoveSet_(i){
+  var n = nickMine_(), e = n && n.list[Number(i)]; if(!e || state.nickBusy) return;
+  nickSend_({ op:'remove', key:e.key }, 'Nickname removed – the bank’s name shows on its own again.', null);
+}
+function nickUndo_(undo){ nickSend_({ op:'undo', undo:undo }, 'Undone ✓', null); }
+/* one save at a time (state.nickBusy; apiNicknameSave is MUTATING). The answer lands only for the person who sent it. */
+function nickSend_(args, okMsg, ed){
+  if(state.nickBusy) return;
+  var n = nickSt_(), who = n.who, sess = n.sess;
+  var mine = function(){ return state.nicks===n && calWho_()===who && (state._sess||0)===sess; };
+  state.nickBusy = true;
+  if(ed && state.nickEd===ed){ ed.err = ''; nickEdDraw_(false); }
+  run('apiNicknameSave', args).then(function(a){
+    // v3.123.0 (review ALIAS round 2 N1): a refused Undo because the nickname changed elsewhere - read the list again so the page stops showing the old one
+    if(a && a.ok===false && a.changed && mine()) nickLoad_(true);
+    if(!a || a.ok===false) throw new Error((a && a.error) || 'That didn’t save just now. Try again.');
+    state.nickBusy = false;
+    if(!mine()) return;
+    nickApply_(n, a);
+    if(ed && state.nickEd===ed) nickClose_();
+    nickRedraw_();
+    toast(okMsg, (a.undo && typeof a.undo==='object') ? { label:'Undo', fn:function(){ nickUndo_(a.undo); } } : null);
+  }).catch(function(err){
+    state.nickBusy = false;
+    if(!mine()) return;
+    var msg = String(err && err.message || err || 'That didn’t save just now. Try again.');
+    if(ed && state.nickEd===ed){ ed.err = msg; nickEdDraw_(true); } else toast('⚠ '+msg);
+  });
+}
+/* the answer: { key, nickname, sample } (set / undo that put one back), { key, removed } (remove), { key, nickname:null } (undo that took one away) */
+function nickApply_(n, a){
+  var k = String(a.key||''); if(!k) return;
+  if(a.nickname){
+    var e = n.map[k];
+    if(e){ e.nickname = String(a.nickname); if(a.sample) e.sample = String(a.sample); }
+    else { e = { key:k, nickname:String(a.nickname), sample:String(a.sample||'') }; n.map[k] = e; n.list.push(e); }
+    nickSort_(n);
+  } else if(a.removed===true || a.removed===false || a.nickname===null){
+    if(n.map[k]){ delete n.map[k]; n.list = n.list.filter(function(x){ return x.key!==k; }); }
+  }
+}
+/* Settings: every nickname, its bank text, Change / Remove. Nothing when there is none. */
+function nickSettingsHtml_(){
+  var n = nickMine_(); if(!n || !n.list.length || !nickReady_()) return '';
+  return settingsSectionLabel('NICKNAMES')+'<div class="card morelist nicklist" tabindex="-1">'+n.list.map(function(e, i){
+    return '<div class="envrow nkrow"><span class="nm hasnk"><span class="nk">'+esc(e.nickname)+'</span><span class="nkog">'+esc(e.sample || '')+'</span></span>'+
+      '<span class="nkbtns"><button class="btn ghost sm" data-act="nick-edit" data-arg="set|'+i+'" aria-label="Change the nickname '+esc(e.nickname)+'">Change</button>'+
+      '<button class="btn ghost sm" data-act="nick-remove-set" data-arg="'+i+'" aria-label="Remove the nickname '+esc(e.nickname)+'"'+(state.nickBusy ? ' disabled' : '')+'>Remove</button></span></div>';
+  }).join('')+'</div><p class="nkhint">Nicknames show in SBC Money only, next to the bank’s own name. Tiller and your bank keep theirs. Give one from a transaction’s ⋯ or its detail.</p>';
+}
+/* the Calendar's rows: only a bank's name takes a nickname (never an obligation's, a closing day's or a goal's) */
+var CAL_BANK_K_ = { out:1, 'in':1, transfer:1, refund:1, payday:1, recurring:1 };
+function calNmHtml_(it){ return (it && CAL_BANK_K_[it.kind]) ? nickHtml_(it.name) : esc((it && it.name) || ''); }
 
 /* ================= v3.119.0 (R1, lane CAL-UI, Scott 12/8/26): Calendar =================
    SBC-Calendar-Design-2026-12-08.md 3.6, 8.1, 8.2, 9, 9.4. One page that puts what already happened (money in and out,
@@ -10435,7 +10776,7 @@ function calKindTag_(k, quiet){ return quiet ? '<span class="tvh">'+esc(k.label)
 function calRowHtml_(it, ymd){
   var sub = calSub_(it), k = calKind_(it);
   return '<button class="trow calli '+k.cls+(calFact_(it) ? ' fact' : ' exp')+calTone_(it)+'" data-act="cal-day" data-arg="'+esc(ymd)+'" data-id="'+esc(it.id||'')+'">'+
-    '<span class="ol">'+calKindTag_(k, k.key==='out')+'<span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+'</span>'+calAmtHtml_(it)+'</button>';
+    '<span class="ol">'+calKindTag_(k, k.key==='out')+'<span class="nm">'+calNmHtml_(it)+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+'</span>'+calAmtHtml_(it)+'</button>';
 }
 /* a day's Spent and In, in their colours (List day lines); Spent first, never netted */
 function calDayTot_(dy, ymd){   // the List's day line: the same rows as the cell (calMoneyRows_ -> calKind_(key))
@@ -10571,7 +10912,7 @@ function calSecRowHtml_(it, sec){
     var pc = Number(p.cents)||0;
     return '<span>'+esc(p.envelopeName || 'No envelope yet')+' · '+esc(calMixed_(it) ? (pc>0 ? '+' : '')+calMoney_(pc) : calMoney_(pc))+'</span>'; }).join('')+'</span>' : '';
   return '<button class="opt calopt '+k.cls+' calin-'+sec.key+'" data-act="cal-item" data-arg="'+esc(it.id||'')+'">'+
-    '<span class="ol">'+calKindTag_(k, true)+'<span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+
+    '<span class="ol">'+calKindTag_(k, true)+'<span class="nm">'+calNmHtml_(it)+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+
     (also ? '<span class="calalso">'+esc(also)+'</span>' : '')+parts+'</span>'+
     '<span class="v">'+esc(calMoney_(c))+'</span><i aria-hidden="true">›</i></button>';
 }
@@ -10584,7 +10925,7 @@ function calSheetRowHtml_(it, i){
     return '<span>'+esc(p.envelopeName || 'No envelope yet')+' · '+esc(calMixed_(it) ? (pc>0 ? '+' : '')+calMoney_(pc) : calMoney_(pc))+'</span>'; }).join('')+'</span>' : '';
   var k = calKind_(it);
   return '<button class="opt calopt '+k.cls+(calFact_(it) ? '' : ' exp')+calTone_(it)+'" data-act="cal-item" data-arg="'+esc(it.id||'')+'">'+   // N3: the item's own id, never its position
-    '<span class="ol">'+calKindTag_(k, !calSched_(it))+'<span class="nm">'+esc(it.name||'')+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+parts+'</span>'+
+    '<span class="ol">'+calKindTag_(k, !calSched_(it))+'<span class="nm">'+calNmHtml_(it)+'</span>'+(sub ? '<span class="m">'+esc(sub)+'</span>' : '')+parts+'</span>'+
     calAmtHtml_(it)+'<i aria-hidden="true">›</i></button>';
 }
 /* a payday: what it usually is, and how often it comes. A guess, said as one. */
@@ -10597,7 +10938,7 @@ function calPaydayHtml_(it, d, ymd){
   if(rh) lines.push(rh+((src.rhythm==='monthly' && src.usualDay) ? ', around the '+(src.usualDay>=31 ? 'last day' : calOrd_(src.usualDay)) : ''));
   if(src && src.lastDate) lines.push('Last one: '+calLongDay_(src.lastDate)+(src.account ? ', into '+src.account : ''));
   return '<button class="spback" data-act="cal-sheet-back">‹ '+esc(calLongDay_(ymd))+'</button>'+
-    '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(it.name || 'Payday')+'</h3><div class="sptot">'+esc(calAbout_(typ))+'</div></div>'+
+    '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+nickHtml_(it.name, 'Payday')+'</h3><div class="sptot">'+esc(calAbout_(typ))+'</div></div>'+
     lines.map(function(l){ return '<p class="calp">'+esc(l)+'</p>'; }).join('')+
     '<p class="calp m">A guess from your past paychecks, so it can be off. It isn’t counted in any total until it arrives.</p>'+
     calRecPayHtml_(it);   // v3.121.0 (REC-MERGE) (E5): "This isn't a paycheck" - only when the server has R2
@@ -10860,7 +11201,7 @@ function calRecRowHtml_(o, r){
   var more = [o.priceUp && o.priceUp.toCents ? 'price went up from '+calMoney_(o.priceUp.fromCents)+' to '+calMoney_(o.priceUp.toCents) : '',
     o.state==='late' ? 'the last one hasn’t come yet' : '', o.confidence==='low' ? 'not sure yet' : '', o.split===true ? 'usually split' : '',   // RECSPLIT: usually split into lines
     Number(o.copies) > 1 ? 'shows up '+(Number(o.copies)===2 ? 'twice' : Number(o.copies)+' times')+' each time – a duplicate, or separate charges? Yes covers them all' : ''].filter(Boolean).join(' · ');   // v3.121.0 (REC-MERGE): copies
-  return '<div class="balrow calrecrow" data-id="'+esc(o.id)+'"><span class="nm">'+esc(o.name || 'A charge')+'</span>'+
+  return '<div class="balrow calrecrow" data-id="'+esc(o.id)+'"><span class="nm'+nickCls_(o.name)+'">'+nickHtml_(o.name, 'A charge')+'</span>'+
     '<span class="upd">'+esc(line)+(more ? ' · '+esc(more) : '')+'</span>'+
     '<span class="calrecact">'+(busy ? '<span class="calrecbusy" role="status">Saving…</span>' : '')+
       '<button class="btn sm" data-act="rec-yes" data-arg="'+esc(o.id)+'"'+dis+'>Yes</button>'+
@@ -11020,7 +11361,7 @@ function calRecItemHtml_(it, ymd){
   if(sv && sv.priceUp && sv.priceUp.toCents) lines.push('Price went up: '+calMoney_(sv.priceUp.fromCents)+' before, '+calMoney_(sv.priceUp.toCents)+' now.');
   var paid = sv ? (sv.cycles||[]).filter(function(x){ return x && x.chargeCents!=null; }).slice(-6).reverse() : [];
   var h = '<button class="spback" data-act="cal-sheet-back">‹ '+esc(calLongDay_(ymd))+'</button>'+
-    '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+esc(it.name || 'Recurring charge')+'</h3><div class="sptot">'+esc(it.estimated ? calRecAmt_(it.cents) : calMoney_(Math.abs(Number(it.cents)||0)))+'</div></div>'+
+    '<div class="sphead"><h3 id="calShTitle" tabindex="-1">'+nickHtml_(it.name, 'Recurring charge')+'</h3><div class="sptot">'+esc(it.estimated ? calRecAmt_(it.cents) : calMoney_(Math.abs(Number(it.cents)||0)))+'</div></div>'+
     lines.map(function(l){ return '<p class="calp">'+esc(l)+'</p>'; }).join('');
   if(paid.length) h += '<p class="calp m">Last charges: '+esc(paid.map(function(x){ return calRecDay_(x.chargeDate || x.date)+' '+calMoney_(Math.abs(Number(x.chargeCents)||0)); }).join(' · '))+'</p>';
   h += '<p class="calp m">A recurring charge you said yes to. It isn’t counted in any total – the real charge is, when it arrives.</p>';
@@ -11061,7 +11402,7 @@ function calWeekRecurring_(){
   return out.sort(function(a, b){ return a.days-b.days || (a.name<b.name ? -1 : a.name>b.name ? 1 : 0); });
 }
 function calRecHomeRow_(p){
-  return '<div class="dkv cwk"><span class="k"><span class="cdot '+calKind_('rec').cls+'" title="recurring charge expected">●</span> '+esc(p.name)+'<span style="color:var(--ink-3)"> · '+
+  return '<div class="dkv cwk"><span class="k"><span class="cdot '+calKind_('rec').cls+'" title="recurring charge expected">●</span> '+nickHtml_(p.name)+'<span style="color:var(--ink-3)"> · '+
     'recurring, expected '+(p.days===0 ? 'today' : (p.days===1 ? 'tomorrow' : esc(calLongDay_(p.date).split(',')[0])))+'</span></span>'+
     '<span class="v">'+esc(calRecAmt_(p.cents))+'</span></div>';
 }
@@ -12833,7 +13174,7 @@ function rptBodySummary(d){
     ((d.topEnvelopes||[]).map(function(e0, i){ return rptHBar(e0.name, e0.spent, max, '', i<8 ? 'e'+(i+1) : 'eo'); }).join('')||'<div class="fnote2">No spending in this period.</div>')+
   '</div><div class="rptmini"><h4>Largest transactions</h4>'+
     ((d.largest||[]).map(function(t){
-      return '<div class="rpttx"><span class="dt">'+esc(t.date)+'</span><span class="ds">'+esc(t.desc)+
+      return '<div class="rpttx"><span class="dt">'+esc(t.date)+'</span><span class="ds">'+nickHtml_(t.desc)+
         ((t.tags&&t.tags.length)?'<small>'+t.tags.map(function(x){return '🏷 '+esc(x);}).join(' · ')+'</small>':'')+
         '</span><span class="env">'+esc((t.envelopes||[]).join(', '))+'</span><span class="am">'+money(t.amount)+'</span></div>';
     }).join('')||'<div class="fnote2">Nothing yet.</div>')+
@@ -12898,7 +13239,7 @@ function rptBodyTagDetail(det){
   h+='<div class="rpttwocol"><div class="rptmini"><h4>Across envelopes</h4><div class="rptchartbox short"><canvas id="rptCv"></canvas></div></div>'+
   '<div class="rptmini"><h4>Every transaction'+((det.txns||[]).length>=400?' (first 400)':'')+'</h4><div class="rpttxlist">'+
     (det.txns||[]).map(function(t){
-      return '<div class="rpttx"><span class="dt">'+esc(t.date)+'</span><span class="ds">'+esc(t.desc)+'<small>'+esc((t.envelopes||[]).join(', '))+' · '+esc(t.account)+'</small></span><span class="am">'+money(t.amount)+'</span></div>';
+      return '<div class="rpttx"><span class="dt">'+esc(t.date)+'</span><span class="ds">'+nickHtml_(t.desc)+'<small>'+esc((t.envelopes||[]).join(', '))+' · '+esc(t.account)+'</small></span><span class="am">'+money(t.amount)+'</span></div>';
     }).join('')+
   '</div></div></div>';
   h+='<div class="fnote2" style="margin-top:10px">🏷 <b>'+esc(det.tag)+'</b> — one event, '+(det.byEnvelope||[]).length+' envelopes, one answer: <b>'+money(det.total)+'</b>.</div>';
@@ -12910,7 +13251,7 @@ function rptBodyTxns(d){
   if(!rows.length) return h+'<div class="empty">Nothing matches these filters in this period.</div>';
   h+='<div class="rpttxlist">'+rows.map(function(t){
     return '<div class="rpttx"><span class="dt">'+esc(t.date)+'</span>'+
-      '<span class="ds">'+esc(t.desc)+'<small>'+esc((t.envelopes||[]).join(', '))+' · '+esc(t.account)+'</small></span>'+
+      '<span class="ds">'+nickHtml_(t.desc)+'<small>'+esc((t.envelopes||[]).join(', '))+' · '+esc(t.account)+'</small></span>'+
       '<span class="tg">'+((t.tags||[]).map(function(x){return '<span class="tagchip">🏷 '+esc(x)+'</span>';}).join(''))+'</span>'+
       '<span class="am'+(t.amount>0?' pos':'')+'">'+money(t.amount)+'</span></div>';
   }).join('')+'</div>';
@@ -13031,16 +13372,16 @@ function renderReports(){
 /* ---- CSV export (current report, current filters) ---- */
 function rptExport(){
   var r=state.report, d=state.reportData; if(!d){ toast('Nothing to export yet.'); return; }
-  var rng=rptRange(), rows=[];
+  var rng=rptRange(), rows=[], nkc=nickAny_(), nkh=nkc?['Nickname']:[], nkv=function(t){ var v=nkc?nickOf_(t.desc):''; return nkc?[/^[=+\-@]/.test(v)?"'"+v:v]:[]; };   // v3.123.0 (lane ALIAS): a Nickname column beside Description, once there is a nickname; alias2 (F6): one starting = + - @ is written with a leading ' (never a formula)
   if(r.id==='areas'){ rows.push(['Category','Group','Spent']); (d.rows||[]).forEach(function(x){ rows.push([x.name,x.group,x.spent]); }); }
   else if(r.id==='worth'){ rows.push(['Period','Net worth']); (d.buckets||[]).forEach(function(x){ rows.push([x.label,x.nw]); }); }
   else if(r.id==='inout'){ rows.push(['Period','Income','Spending','Net']); (d.buckets||[]).forEach(function(x){ rows.push([x.label,x.income,x.spend,Math.round((x.income-x.spend)*100)/100]); }); }
-  else if(r.id==='tags'&&r.tagDetail&&d.detail){ rows.push(['Date','Description','Envelopes','Account','Amount']);
-    (d.detail.txns||[]).forEach(function(t){ rows.push([t.date,t.desc,(t.envelopes||[]).join('; '),t.account,t.amount]); }); }
+  else if(r.id==='tags'&&r.tagDetail&&d.detail){ rows.push(['Date','Description'].concat(nkh,['Envelopes','Account','Amount']));
+    (d.detail.txns||[]).forEach(function(t){ rows.push([t.date,t.desc].concat(nkv(t),[(t.envelopes||[]).join('; '),t.account,t.amount])); }); }
   else if(r.id==='tags'){ rows.push(['Tag','First','Last','Transactions','Period total','All-time total']);
     (d.rows||[]).forEach(function(x){ rows.push([x.tag,x.first,x.last,x.count,x.periodTotal,x.total]); }); }
-  else if(r.id==='txns'){ rows.push(['Date','Description','Envelopes','Account','Tags','Amount']);
-    (d.rows||[]).forEach(function(t){ rows.push([t.date,t.desc,(t.envelopes||[]).join('; '),t.account,(t.tags||[]).join('; '),t.amount]); }); }
+  else if(r.id==='txns'){ rows.push(['Date','Description'].concat(nkh,['Envelopes','Account','Tags','Amount']));
+    (d.rows||[]).forEach(function(t){ rows.push([t.date,t.desc].concat(nkv(t),[(t.envelopes||[]).join('; '),t.account,(t.tags||[]).join('; '),t.amount])); }); }
   else if(r.id==='summary'){ rows.push(['Metric','Value']);
     rows.push(['Income',d.stats.totalIncome]); rows.push(['Spending',d.stats.totalSpend]); rows.push(['Net',d.stats.net]); rows.push(['Transactions',d.stats.txns]);
     rows.push([]); rows.push(['Top envelope','Spent']); (d.topEnvelopes||[]).forEach(function(e0){ rows.push([e0.name,e0.spent]); }); }
@@ -13536,6 +13877,7 @@ function renderSettings(){
   h += settingsSectionLabel('RECORDS')+settingsList([
     ['history','History & undo'],
     ['activity','Sign-ins & activity']]);
+  nickLoad_(); h += nickSettingsHtml_();   // v3.123.0 (lane ALIAS): every nickname, with Change / Remove (nothing when there is none)
   h += densityControl();                                   // emits its own DISPLAY label
   h += '<div class="card morelist" style="margin-top:14px">'+seasonControl()+'</div>';
   h += settingsSectionLabel('APP')+settingsList([
@@ -13554,6 +13896,9 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.123.0', d:'Dec 22, 2026', items:[
+    'Nicknames: give a bank name an easier name to read. Open a transaction and tap Nickname\u2026 The nickname shows everywhere, with the bank\u2019s own text right beside it. See or change them all under Settings \u2192 Nicknames. Nicknames stay in SBC Money; Tiller and your bank keep their names.',
+    'Calendar: tap Looking ahead to fold it away. It stays the way you left it on this device.' ]},
   { v:'v3.122.0', d:'Dec 21, 2026', items:[
     'Calendar: Looking ahead, above the month. For each bank account it shows what the app knows: the balance and the day it\u2019s from, bills not paid yet before your next paycheck, bills paid or due in the last few days that may not have left your bank yet, the recurring charges you said yes to (listed, not added in), and your next paycheck. No guessed running balance.',
     'New, optional: a Monday notification listing the bills due this week (Settings \u2192 Notifications, off until you turn it on).' ]},
@@ -15716,7 +16061,7 @@ var OPACC_TABLE_WORDS = {
   push_subscriptions:'notification devices', push_log:'notification records', push_sent:'notification records',
   push_state:'notification records',
   tiller_connection:'the Tiller connection and its locked sign-in key', tiller_oauth_pending:'Tiller sign-ins in progress',
-  tiller_account_status:'bank connection status', tiller_events:'the Tiller connection history', calendar_items:'recurring charges' };   // v3.111.0 (U1; 11/12 review 6): the same four as _shared/audit.js - none is plumbing
+  tiller_account_status:'bank connection status', tiller_events:'the Tiller connection history', calendar_items:'recurring charges', nicknames:'nicknames' };   // v3.111.0 (U1; 11/12 review 6): the same four as _shared/audit.js - none is plumbing
 var OPACC_PLUMBING = ['operator_access','operator_access_heartbeat','schema_migrations','sync_runs',
   'outbox','push_subscriptions','push_log','push_sent','push_state'];
 function opAccessTableWord_(rel){
@@ -15917,7 +16262,7 @@ function adminRemove(em){
    what is in memory before it asks for fresh data. On a shared computer the next person to sign
    in could see the last person's net worth. This is the rest of the list. */
 var PERSON_KEYS_ = ['sbcSnapshot','sbcDashLayout','sbcBday','sbcReport2','sbcReconciled','sbcEnvOpen','sbcBdayNudge','sbcTags',
-  'sbcBooksCheck_v31090','sbcBooksDismiss_v31090', 'sbcCalView', 'sbcOblSnooze'];   // post-v3.113.1 (lane UI-H, H1): the books check's cached answer and its "dismissed" mark are this person's
+  'sbcBooksCheck_v31090','sbcBooksDismiss_v31090', 'sbcCalView', 'sbcOblSnooze', 'sbcAheadOpen'];   // v3.123.0 (lane ALIAS): + Looking ahead open / closed   // post-v3.113.1 (lane UI-H, H1): the books check's cached answer and its "dismissed" mark are this person's
 function forgetPerson_(){
   PERSON_KEYS_.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
   state.wealth = null; state.history = null; state.rules = null; state.obligations = null;
@@ -15932,6 +16277,7 @@ function forgetPerson_(){
   // holds this person's months, paydays, day sheet and Month | List choice (sbcCalView is in PERSON_KEYS_): all go.
   state.oblConfig = null; state.oblEdit = null; state.oblAccountsLoading = false; state._oblSaving = false; state._oblChecking = null;
   calForget_();
+  state.nicks = null; state.nickEd = null; nickMemo_ = Object.create(null); nickMemoN_ = 0; aheadOpenMem_ = null;   // v3.123.0 (lane ALIAS): this person's nicknames
   state.books = null; booksAsked_ = false;   // post-v3.113.1 (lane UI-H, H1): the books check in memory is this person's too; the next person's runs afresh
 }
 /* review round 4 (F2): Log out lets go of EVERY "busy / saving / loading / asking / in flight" mark and timer of this person.
@@ -17017,7 +17363,7 @@ function renderHowTo(){
     B('A return on a card takes Spent down on the day it reaches the card, so a day with only a return shows <b>Returned</b> and a minus amount. A deposit on a card counts as a return once you file it to an envelope; until then it is not counted.')+
     B('If you approve something into an envelope, the Calendar believes you - it is only for things you have not filed that it works out card payments and transfers by matching amounts.')+
     B('<b>Recurring charges</b>: charges that come back every week, month, quarter or year wait under <b>Looks recurring</b> above the month until you tap Yes; then they show on their day as <b>Recurring</b>, marked paid, late or price went up. <b>+ Add a recurring charge</b> adds one by hand (use the name on your bank statement). Nothing is set up on its own.')+
-    B('<b>Looking ahead</b>, above the month: for each bank account, its balance and the day it\u2019s from, bills not paid yet before your next paycheck, bills due in the last few days, the recurring charges you said yes to (listed, not added in) and your next paycheck. It shows only what the app knows - it can\u2019t see when a payment leaves your bank, so it never guesses a running balance.')+
+    B('<b>Looking ahead</b>, above the month: for each bank account, its balance and the day it\u2019s from, bills not paid yet before your next paycheck, bills due in the last few days, the recurring charges you said yes to (listed, not added in) and your next paycheck. It shows only what the app knows - it can\u2019t see when a payment leaves your bank, so it never guesses a running balance. Tap its title to fold it away; it stays that way on this device.')+
     B('<b>Bills & payments</b> also suggests fixes to your obligations from what you actually paid, and bills you pay that aren\u2019t set up yet. Each waits for your Yes, and the message has Undo. Tap an expected payday and choose <b>This isn\u2019t a paycheck</b> to stop expecting it.')+
     B('In <b>Month</b>, each day that has passed shows what you <b>spent</b> that day. <b>Out</b> shows on its own line only when it differs from Spent (a debit-only day would say the same figure twice), and money that came <b>In</b> on another — never added together. A small ring by the date means something from that day is still waiting in your Inbox.')+
     B('What is scheduled stays on the month with its whole name and amount: card and loan payments, expected paydays, statement closing days and goal dates. A busy day shows three and “+N more”. On a phone a day shows short labels instead (bill, pay, close, goal); the names are in the day and in List.')+
@@ -17070,6 +17416,7 @@ function renderHowTo(){
     B('<b>Transactions</b> — everything approved; search by description, filter by account or envelope, tap a row for its choices (move it, split it, tags, a note, or un-approve it), or <b>🏷 Tag many</b> to tag a whole trip at once. The search box finds words in notes too.')+
     B('<b>Reports</b> — pick <b>Weekly / Monthly / Quarterly / Yearly</b> and step through periods with ◀ ▶; every report is scoped to your <b>spending accounts</b> and filters by group, envelope, or tag. Start on <b>Period summary</b>.')+
     B('<b>Tags</b> — label transactions with events that cut across envelopes (“2027 Myrtle Beach Vacation”). Tags also write to the Tags column of your Tiller sheet, so nothing lives only in SBC. Tag totals get their own report under <b>Reports → Tags</b>.')+
+    B('<b>Nicknames</b> — give a bank name an easier name: open a transaction and tap <b>Nickname…</b>. It shows everywhere, with the bank\u2019s own text beside it, and covers that merchant\u2019s other charges too (the box says how many). Each check keeps its own. <b>Settings → Nicknames</b> lists them all to change or remove. Nicknames stay in SBC Money; Tiller keeps the bank\u2019s names.')+
     B('<b>Tags on a split</b> — each line of a split has its own tags: open the transaction and tap <b>+ tag</b> beside the line. A tag on one line counts just that line\u2019s amount in Reports. <b>🏷 Tag many</b> adds its tag to every line.')+
     B('<b>Notes</b> — one line of your own words on any transaction: tap the note to change it, or <b>Remove</b> to clear it. Notes also write to the Note column of your Tiller sheet; a note typed at approve time never overwrites one you already wrote in Tiller.')+
     B('<b>Balances</b> — your real account balances from the bank feeds, assets minus liabilities. <b>↻ Save & re-read Tiller sheet</b> sends any balance you typed to Tiller, then re-reads the balances in your Tiller sheet (it does not ask the banks \u2014 that is <b>↻ Refresh my banks</b>); the ✎ on a manual account sets its balance; <b>Reorder</b> arranges groups and accounts.')+
@@ -17794,6 +18141,12 @@ document.addEventListener('click', function(ev){
     case 'cal-retry': calRetry_(); break;
     case 'cal-reask': calReask_(); break;   // back-end round 2: "Couldn't check your bills" Try again
     case 'cal-ahead-retry': aheadRetry_(); break;   // R3 (lane AHEAD): Looking ahead's Try again
+    case 'cal-ahead-toggle': aheadToggle_(); break;   // v3.123.0 (lane ALIAS): Looking ahead opens / closes
+    case 'nick-edit': nickEditOpen_(arg); break;      // v3.123.0 (lane ALIAS): the Nickname box
+    case 'nick-save': nickSave_(); break;
+    case 'nick-remove': nickRemove_(); break;
+    case 'nick-remove-set': nickRemoveSet_(arg); break;
+    case 'nick-close': if(arg==='x' || ev.target===el) nickClose_(); break;
     case 'wb-retry': wbRetry(arg); break;         // v3.60
     case 'wb-discard': wbDiscard(arg); break;     // v3.60
     case 'recon-dormant-toggle': state.showDormant = !state.showDormant; drawReconcile(); break;
