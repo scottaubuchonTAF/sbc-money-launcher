@@ -2197,11 +2197,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.123.0';
+var FE_VERSION = 'v3.123.1';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.123.0+20261222.1601';
+var BUILD_ID = 'v3.123.1+20261222.1633';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -9832,7 +9832,7 @@ function aheadStripBody_(){   // v3.123.0 (lane ALIAS): was aheadStripHtml_ - th
     // lane AHEAD-MERGE: the confirmed recurring charges not seen yet - their own list, no total ("about", as the Calendar says them)
     var rr = (x.recurring && Array.isArray(x.recurring.rows)) ? x.recurring.rows.filter(function(r){ return r && r.cents!=null; }) : [];
     if(rr.length) h += '<p class="sub">Recurring charges you said yes to, through '+esc(aheadMd_(np.through, d.today))+' (not added to anything here):</p><ul>'+
-      rr.map(function(r){ return '<li>'+nickHtml_(r.name)+' about '+esc(aheadCents_(-Number(r.cents)))+', '+esc(aheadMd_(r.date, d.today))+'</li>'; }).join('')+'</ul>';
+      rr.map(function(r){ return '<li>'+nickOnlyHtml_(r.name)+' about '+esc(aheadCents_(-Number(r.cents)))+', '+esc(aheadMd_(r.date, d.today))+'</li>'; }).join('')+'</ul>';
     // F3: two plain lists, one sentence under both
     var du = rc.due || {}, pl = rc.paidLater || {};
     var dr = Array.isArray(du.rows) ? du.rows : [], pr = Array.isArray(pl.rows) ? pl.rows : [];
@@ -9841,7 +9841,7 @@ function aheadStripBody_(){   // v3.123.0 (lane ALIAS): was aheadStripHtml_ - th
     if(dr.length || pr.length) h += '<p class="m">A card statement, or a bill you pay in full each month, shows here only while your bills report still lists it. The app doesn’t match bank transactions to bills, so it can’t tell which of these have left your bank.</p>';
     // F4
     if(nx && Array.isArray(nx.sources) && nx.sources.length) h += '<p class="sub">Next paycheck into '+esc(x.account)+': '+esc(aheadMd_(nx.date, d.today))+'</p><ul>'+
-      nx.sources.map(function(s){ return '<li>'+nickHtml_(s.name)+' about '+esc(calShort_(s.lowCents))+' (the lowest of the recent ones)</li>'; }).join('')+'</ul>';
+      nx.sources.map(function(s){ return '<li>'+nickOnlyHtml_(s.name)+' about '+esc(calShort_(s.lowCents))+' (the lowest of the recent ones)</li>'; }).join('')+'</ul>';
     else if(!unm) h += '<p class="m">No paycheck expected into '+esc(x.account)+' by '+esc(aheadMd_(d.horizon, d.today))+'.</p>';
     h += '</div>';
   });
@@ -9978,6 +9978,8 @@ function nickHtml_(desc, empty){
   return '<span class="nk">'+esc(n)+'</span> <span class="nkog">'+esc(d)+'</span>';
 }
 /* alias2 (review F2): a container that cuts its text to one line lets it wrap when a nickname is in it - the bank's text is never cut */
+/* v3.123.1 (Scott 12/22/26: "in Looking Ahead I don't need the original name in there"): Looking ahead alone shows just the nickname */
+function nickOnlyHtml_(desc){ var d = String(desc==null ? '' : desc), n = d ? nickOf_(d) : ''; return esc(n || d); }
 function nickCls_(desc){ return (desc && nickOf_(desc)) ? ' hasnk' : ''; }
 function nickPlain_(desc){ var d = String(desc==null ? '' : desc), n = d ? nickOf_(d) : ''; return n ? n+' ('+d+')' : d; }
 function nickTake_(n, items){
@@ -13896,6 +13898,8 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.123.1', d:'Dec 22, 2026', items:[
+    'Looking ahead shows just your nickname for a charge or paycheck, without the bank\u2019s text.' ]},
   { v:'v3.123.0', d:'Dec 22, 2026', items:[
     'Nicknames: give a bank name an easier name to read. Open a transaction and tap Nickname\u2026 The nickname shows everywhere, with the bank\u2019s own text right beside it. See or change them all under Settings \u2192 Nicknames. Nicknames stay in SBC Money; Tiller and your bank keep their names.',
     'Calendar: tap Looking ahead to fold it away. It stays the way you left it on this device.' ]},
