@@ -1626,6 +1626,18 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .calexp{font-size:12.5px;color:var(--ink-2);margin-top:8px}
 .calmsg{padding:18px 4px;color:var(--ink-3);font-size:14px;text-align:center}
 .calbills{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:13px;color:var(--ink-2)}
+/* R3 (lane AHEAD-FACTS): Looking ahead - plain facts in a strip above the month. Colour only through tokens (light + dark): a
+   late bill uses --red, as a late Calendar row does, beside the word "Late"; everything else is the ink scale. */
+.calahead{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;margin:8px 0 10px;font-size:13.5px;color:var(--ink)}
+.calahead h4{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.calahead .m{color:var(--ink-3);font-size:12.5px;margin:2px 0}
+.calahead p{margin:4px 0}
+.calahead .sub{font-weight:600;margin-top:8px}
+.calahead ul{margin:2px 0 4px;padding-left:18px}
+.calahead li{margin:1px 0}
+.calahead .aheadrow{padding:6px 0;border-top:1px solid var(--line)}
+.calahead .aheadrow .nm{font-weight:700}
+.calahead li.late{color:var(--red);font-weight:600}
 .calbills .btn{white-space:nowrap}
 .calobl{margin-top:24px}
 .calobl>h3:focus{outline:none}
@@ -1921,6 +1933,7 @@ var SUPA_READS = { apiRegister:1, apiReport:1, apiDashboard:1, apiDashSeries:1, 
   apiObligationsFlags:1, // v3.118.23: Obligations → Check now from the database (Stage 1; an exact port of Obligations.gs obligationsReport_ with the frozen-feed gate; parity OK for all 4 people 11/30). The server re-reads the Obligations tab first. Same 15-min bypass as Reconcile after Update balance / Refresh from Tiller; Apps Script is the fallback
   apiFeedLag:1,         // v3.118.19: the Reconcile page's feed check from the database (Stage 1; an exact port of FeedHealth.gs feedLagReport_). Parity 11/30: Scott + the outside person SAME; Brady + Corey differ only in a date shown (their Tiller sheets are not on New York time) - Scott chose to switch. Same 15-min bypass as apiReconcile. Reconcile to bank's guard still uses Apps Script's own report
   apiCalendar:1,        // v3.119.0 (lane CAL-UI): the Calendar, one month per call - database only (also MIRROR_ONLY, like apiWealth)
+  apiCalendarAhead:1,   // R3 (lane AHEAD-FACTS): Looking ahead - per cash account, the facts the app knows (database only, also MIRROR_ONLY)
   apiRecurring:1,       // v3.121.0 (lane REC): the Calendar's "Looks recurring" list and Obligations suggestions - database only (also MIRROR_ONLY)
   apiObligations:1,     // v3.118.14: the Obligations page's list from the database (Stage 1; parity OK for all 4 people 11/25). The server re-reads the tab on every open (its saves are Apps-Script-only), so NOT in MIRROR_REFRESH_ONE. The pickers and Check now stay on Apps Script
   apiHistory:1,         // v3.118.12: History + Sign-ins & activity from the database (Stage 1; parity 11/24: every row the copy had was the same). Each open first copies the newest Audit Log rows into it (the server does it, no dirty flag needed), so NOT in MIRROR_REFRESH_ONE. Undo is unchanged (apiUndo)
@@ -1964,6 +1977,7 @@ var MIRROR_ONLY = { apiRetryWriteBack:1, apiDiscardWriteBack:1, apiWriteBackStat
   apiPushClear:1,       // v3.94.0
   apiWealth:1, apiWealthSave:1, // v3.85.0: Wealth's tables exist only in the mirror (no Apps Script fallback)
   apiCalendar:1,        // v3.119.0: the Calendar reads the database only - no Apps Script twin (design 9)
+  apiCalendarAhead:1,   // R3 (lane AHEAD): database only - no Apps Script twin
   apiRecurring:1, apiCalendarItemSave:1,   // v3.121.0 (lane REC): recurring charges live only in the database (sbc.calendar_items)
   apiSpentMonth:1,      // v3.120.0: Spent rule 2 lives in the database only - Apps Script's twin keeps the old rule, so it never answers
   apiRefreshSettings:1, // v3.93.4
@@ -2153,11 +2167,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.121.1';
+var FE_VERSION = 'v3.122.0';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.121.1+20261221.1359';
+var BUILD_ID = 'v3.122.0+20261222.1150';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -9676,6 +9690,135 @@ function oblRows_(){
   return f.flagged.filter(function(o){ return !oblSnoozed_(o.id); });
 }
 
+/* ================= R3 (lane AHEAD, 12/11/26; lane AHEAD-FACTS: facts, not a forecast): Looking ahead on the Calendar =================
+   Scott, 12/11/26: the app can't see when a payment leaves the bank, so it does NOT work out a running balance. The server
+   (apiCalendarAhead, database only; every rule in supabase/functions/_shared/ahead.ts F1-F4) answers four plain facts per cash
+   account that pays a bill or receives a paycheck, and this strip above the month shows them side by side - never one taken
+   from another:
+   F1 the balance and the day it is from - the Balances page's own row and day ("$450.00 as of Dec 10"; "dated ahead" for a day
+      after New York's today; the frozen-feed words); F2 the bills not paid yet through the next paycheck into that account (late
+      ones first, labelled), and what is known of their amounts (lane AHEAD-FACTS-FIX1, review B2: "$X" only when every amount is
+      known; "at least $X – N more with no amount yet"; "N bills, amounts not known yet" - never "$0.00" over bills not known);
+   F3 two plain lists (review S3): "Due in the last 5 days" (each "was due <date>", ", shown as paid" when the report says
+      so) and "Shown as paid, due later" (each "<name> $X (due <date>)"), under two sentences - a card statement shows only while
+      the bills report still lists it (review round 5, B1: none is made up), and the app doesn't match bank transactions to bills;
+      F4 the next paycheck into that account: each source on that day "about $X (the lowest of the recent ones)", never added
+      together; "No paycheck expected" only while every expected paycheck SOURCE matched an account (review S5; round 5 N1: the
+      bottom line counts sources).
+   R2 + R3 merge (lane AHEAD-MERGE, v3.122.0): under F2, "Recurring charges you said yes to, through <day> (not in the amount
+      above)" - the confirmed recurring charges not seen yet that come straight out of that account, each "about $X" (the Calendar's
+      word for them); never added to any figure (R2: a recurring charge counts in no total). A source the person said is not a
+      paycheck is not in F4 (the server leaves it out).
+   A hidden account's bill is listed only as "a hidden account's bill" and its amount. No day view, no colour for money.
+   ONE today: the strip says the day the facts start from - New York's (R0) - and says so when this page's own day differs.
+   Asked ONCE per visit, only after the month on screen has drawn; one request in flight; kept in state.calendar (this person's
+   alone - Log out drops it, and an answer that lands after Log out is dropped). Stale with the calendar's own generation, drawn
+   meanwhile. After a failure it is asked again by Try again, or once the calendar's generation moves on. Only asked when the edge
+   build that answered sign-in is AHEAD_SERVER_ or newer (compared as numbers, verNewer_): an older or unknown server shows and
+   sends NOTHING. No input here, so no redraw lands on typing; nothing here takes focus. */
+var AHEAD_SERVER_ = 'v3.122.0';   // the first edge build with apiCalendarAhead (release: this release's number or lower)
+function aheadServerOk_(){ var v = state.mirrorVersion; return !!v && !verNewer_(AHEAD_SERVER_, v); }
+function aheadState_(){ var c = state.calendar; if(!c) return null; if(!c.ahead) c.ahead = { data:null, gen:-1, failed:false, failedGen:-1, flight:null, at:0 }; return c.ahead; }
+function aheadFresh_(a){ var c = state.calendar; return !!(c && a && a.data && a.gen===c.gen); }
+function aheadAsk_(force){
+  var c = state.calendar, a = aheadState_(); if(!c || !a || !aheadServerOk_()) return;
+  if(aheadFresh_(a) || a.flight) return;                       // one in flight
+  if(a.failed && !force && a.failedGen===c.gen) return;        // a failure is asked again by Try again, or once the calendar has moved on
+  var e = c.cache[c.month]; if(!(e && e.data)) return;         // only once the month on screen has drawn (never before its first paint)
+  var who = c.who, sess = c.sess, gen = c.gen, f = { gen:gen };
+  var mine = function(){ return state.calendar===c && calWho_()===who && (state._sess||0)===sess; };
+  a.flight = f; a.failed = false;
+  run('apiCalendarAhead', {}).then(function(r){
+    if(!r || r.ok===false || !Array.isArray(r.accounts)) throw new Error((r && r.error) || 'no answer');
+    if(!mine()) return;                                        // signed out / someone else since: nobody sees this
+    if(!a.data || f.gen >= a.gen){ a.data = r; a.gen = f.gen; a.at = Date.now(); }
+    a.failed = false;
+  }).catch(function(err){
+    if(mine()){ a.failed = true; a.failedGen = f.gen; }
+    try{ console.info('Looking ahead: '+(err && err.message || err)); }catch(z){}
+  }).then(function(){ if(a.flight===f) a.flight = null; if(mine() && state.view==='calendar') aheadDraw_(); });
+}
+function aheadRetry_(){ var a = aheadState_(); if(!a || a.flight) return; a.failed = false; aheadAsk_(true); aheadDraw_(); }
+/* 'Dec 10' - with ', 2025' for a day BEFORE the answer's today in another year (an old balance); a later day never needs it */
+function aheadMd_(ymd, today){ var p = calParse_(ymd); if(!p) return String(ymd||''); return CAL_MON_[p.m-1].slice(0,3)+' '+Number(String(ymd).slice(8,10))+(today && String(ymd) < String(today) && String(ymd).slice(0,4)!==String(today).slice(0,4) ? ', '+String(ymd).slice(0,4) : ''); }
+function aheadWd_(ymd){ return calParse_(ymd) ? CAL_WD_[calDow_(ymd)]+', '+aheadMd_(ymd) : String(ymd||''); }
+function aheadCents_(c){ return money((Number(c)||0)/100); }
+/* one bill row: name, amount (a bill's amount is shown as the money to pay, without a minus), date; "a hidden account's bill" and its
+   amount only. how: '' (F2), 'due' (F3 due in the last days: "– was due Dec 9", ", shown as paid" when the report says so), 'later'
+   (F3 shown as paid, due later: "(due Dec 20)") */
+function aheadRowHtml_(r, d, how){
+  var amt = r.cents==null ? 'amount not known yet' : esc(aheadCents_(-Number(r.cents)));
+  if(r.hidden) return '<li>'+esc(r.name)+' '+amt+'</li>';
+  var md = esc(aheadMd_(r.date, d.today));
+  var when = how==='due' ? ' – was due '+md+(r.why==='paid' ? ', shown as paid' : '') : how==='later' ? ' (due '+md+')'
+    : (r.late ? ', was due '+md : ', '+md);
+  return '<li'+(r.late ? ' class="late"' : '')+'>'+(r.late ? 'Late: ' : '')+esc(r.name)+' '+amt+when+'</li>';
+}
+/* review B2: what a list's heading may say of its money - the known amounts only, and how many have none. n: rows listed */
+function aheadSumTxt_(g, n){
+  if(!n) return 'nothing';
+  var k = Number(g && g.knownCents)||0, u = Math.min(n, Number(g && g.unknownCount)||0);
+  if(u >= n) return n===1 ? '1 bill, amount not known yet' : n+' bills, amounts not known yet';
+  return (u ? 'at least ' : '')+esc(aheadCents_(-k))+(u ? ' – '+u+' more with no amount yet' : '');
+}
+function aheadStripHtml_(){
+  var c = state.calendar, a = c && c.ahead, ym = c && c.month;
+  if(!c || !ym || !aheadServerOk_()) return '';
+  var last = calYmd_(ym, calDaysIn_(ym)), pt = calToday_();
+  if(!a || !a.data){
+    if(last < pt) return '';                                    // a month that is over: nothing ahead in it
+    return (a && a.failed) ? '<div class="calbills" role="status">Couldn’t look ahead just now. <button class="btn ghost sm" data-act="cal-ahead-retry">Try again</button></div>' : '';
+  }
+  var d = a.data;
+  if(last < d.today && last < pt) return '';                    // over for New York AND for this page
+  if(d.billsFailed) return '<div class="calbills" role="status">Couldn’t check your bills, so nothing is shown here. <button class="btn ghost sm" data-act="cal-ahead-retry">Try again</button></div>';
+  var accts = (d.accounts||[]).filter(function(x){ return x && x.account; });
+  if(!accts.length) return '';
+  var h = '<section class="calahead" aria-labelledby="calAheadTitle"><h4 id="calAheadTitle">Looking ahead</h4>';
+  // R0: the day these facts start from, in words - New York's, said so when this page's own day is another day
+  h += '<p class="m">'+(d.today===pt ? 'From today, '+esc(aheadWd_(d.today))+'.' : 'From '+esc(aheadWd_(d.today))+' – today in New York; these dates go by New York’s date.')+'</p>';
+  accts.forEach(function(x){
+    var b = x.balance, np = x.notPaid || {}, rc = x.recent || {}, nx = x.nextPay;
+    h += '<div class="aheadrow"><div class="nm">'+esc(x.account)+'</div>';
+    // F1
+    h += '<p>'+(b ? 'Balance: '+esc(aheadCents_(b.cents))+' as of '+esc(aheadMd_(b.asOf, d.today))+(b.ahead ? ' (dated ahead)' : '')
+      : 'No balance from the bank in the last 180 days.')+'</p>';
+    if(b && b.frozenDays!=null) h += '<p class="m">This balance hasn’t changed in '+esc(String(b.frozenDays))+' days.</p>';
+    // F2
+    var unm = Number(d.unmatchedPays)||0;   // review S5: an expected paycheck went to an account not shown - say nothing of "no paycheck"
+    var thru = esc(aheadMd_(np.through, d.today))+(np.untilPay ? ' (the next paycheck)' : unm ? '' : ' (no paycheck expected into this account)');
+    var rows = Array.isArray(np.rows) ? np.rows : [];
+    h += '<p class="sub">Not paid yet, through '+thru+': '+aheadSumTxt_(np, rows.length)+'</p>';
+    if(rows.length) h += '<ul>'+rows.map(function(r){ return aheadRowHtml_(r, d, ''); }).join('')+'</ul>';
+    // lane AHEAD-MERGE: the confirmed recurring charges not seen yet - their own list, no total ("about", as the Calendar says them)
+    var rr = (x.recurring && Array.isArray(x.recurring.rows)) ? x.recurring.rows.filter(function(r){ return r && r.cents!=null; }) : [];
+    if(rr.length) h += '<p class="sub">Recurring charges you said yes to, through '+esc(aheadMd_(np.through, d.today))+' (not added to anything here):</p><ul>'+
+      rr.map(function(r){ return '<li>'+esc(r.name)+' about '+esc(aheadCents_(-Number(r.cents)))+', '+esc(aheadMd_(r.date, d.today))+'</li>'; }).join('')+'</ul>';
+    // F3: two plain lists, one sentence under both
+    var du = rc.due || {}, pl = rc.paidLater || {};
+    var dr = Array.isArray(du.rows) ? du.rows : [], pr = Array.isArray(pl.rows) ? pl.rows : [];
+    if(dr.length) h += '<p class="sub">Due in the last '+esc(String(d.recentDays))+' days: '+aheadSumTxt_(du, dr.length)+'</p><ul>'+dr.map(function(r){ return aheadRowHtml_(r, d, 'due'); }).join('')+'</ul>';
+    if(pr.length) h += '<p class="sub">Shown as paid, due later: '+aheadSumTxt_(pl, pr.length)+'</p><ul>'+pr.map(function(r){ return aheadRowHtml_(r, d, 'later'); }).join('')+'</ul>';
+    if(dr.length || pr.length) h += '<p class="m">A card statement, or a bill you pay in full each month, shows here only while your bills report still lists it. The app doesn’t match bank transactions to bills, so it can’t tell which of these have left your bank.</p>';
+    // F4
+    if(nx && Array.isArray(nx.sources) && nx.sources.length) h += '<p class="sub">Next paycheck into '+esc(x.account)+': '+esc(aheadMd_(nx.date, d.today))+'</p><ul>'+
+      nx.sources.map(function(s){ return '<li>'+esc(s.name)+' about '+esc(calShort_(s.lowCents))+' (the lowest of the recent ones)</li>'; }).join('')+'</ul>';
+    else if(!unm) h += '<p class="m">No paycheck expected into '+esc(x.account)+' by '+esc(aheadMd_(d.horizon, d.today))+'.</p>';
+    h += '</div>';
+  });
+  var un = Number(d.unplaced)||0, um = Number(d.unmatchedPays)||0;
+  if(un) h += '<p class="m">'+(un===1 ? '1 bill is' : un+' bills are')+' not paid from an account shown here, so '+(un===1 ? 'it isn’t' : 'they aren’t')+' listed.</p>';
+  if(um) h += '<p class="m">'+(um===1 ? '1 expected paycheck source' : um+' expected paycheck sources')+' could not be matched to an account shown here.</p>';   // review round 5 N1: SOURCES
+  h += '<p class="m">These are the numbers the app knows: your balances, your bills, your paychecks, and the recurring charges you said yes to that come straight out of these accounts. It can’t see when a payment leaves your bank, so it doesn’t work out a running balance.</p></section>';
+  return h;
+}
+function aheadDraw_(){
+  var el = document.getElementById('calAhead'); if(!el) return;
+  var h = aheadStripHtml_();
+  if(el.innerHTML!==h) el.innerHTML = h;
+  aheadAsk_();
+}
+
 /* ================= v3.119.0 (R1, lane CAL-UI, Scott 12/8/26): Calendar =================
    SBC-Calendar-Design-2026-12-08.md 3.6, 8.1, 8.2, 9, 9.4. One page that puts what already happened (money in and out,
    by day) and what is about to happen (card and loan payments, closing days, expected paydays, goal dates) on the same
@@ -10050,7 +10193,7 @@ function renderCalendar(){
     '<div class="calctl"><button class="btn ghost sm" data-act="cal-today">Today</button>'+
       '<div class="calmode" role="group" aria-label="Show as">'+sw('month','Month')+sw('list','List')+'</div></div></div>'+
     '<div id="calRec" class="calrec"></div>'+   // v3.121.0 (REC-UI): Looks recurring / add one by hand
-    '<div id="calBody" class="calbody"></div><div id="calFoot" class="calfoot"></div>'+
+    '<div id="calAhead" class="calaheadbox"></div><div id="calBody" class="calbody"></div><div id="calFoot" class="calfoot"></div>'+
     '<section class="grp calobl" id="calOblSec" aria-labelledby="calOblTitle"><h3 id="calOblTitle" tabindex="-1">Bills &amp; payments</h3>'+
       '<div id="calObl"></div></section>';
   c.jump = jump==='obl' ? { id:jid||'', m:false, o:false } : null;   // F3 / N5: set for this arrival only, cleared on every other
@@ -10089,6 +10232,7 @@ function calDrawBody_(){
   if(d && d.obligations && d.obligations.failed) h += '<div class="calbills" role="status">Couldn’t check your bills just now. <button class="btn ghost sm" data-act="cal-reask">Try again</button></div>';
   b.innerHTML = h;
   var f = document.getElementById('calFoot'); if(f) f.innerHTML = d ? calFootHtml_(d) : '';
+  aheadDraw_();   // R3 (lane AHEAD-FACTS): the Looking ahead strip (asked once the month has drawn)
   calFocusBack_(b, keep);
   if(d && c.mode==='list' && c.anchored!==c.month && !c.jump){   // List opens at today (once per month shown, never on a later redraw)
     c.anchored = c.month;
@@ -13410,6 +13554,9 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.122.0', d:'Dec 21, 2026', items:[
+    'Calendar: Looking ahead, above the month. For each bank account it shows what the app knows: the balance and the day it\u2019s from, bills not paid yet before your next paycheck, bills paid or due in the last few days that may not have left your bank yet, the recurring charges you said yes to (listed, not added in), and your next paycheck. No guessed running balance.',
+    'New, optional: a Monday notification listing the bills due this week (Settings \u2192 Notifications, off until you turn it on).' ]},
   { v:'v3.121.1', d:'Dec 21, 2026', items:[
     'Calendar: a recurring charge you split into lines is now one recurring charge at its whole amount, marked \u201cusually split\u201d.' ]},
   { v:'v3.121.0', d:'Dec 21, 2026', items:[
@@ -13737,9 +13884,11 @@ var PUSH_KIND_LABELS = {
   inbox: ['Transactions to approve', 'When new transactions land in the Inbox.'],
   freeze: ['A bank balance stops updating', 'When Tiller keeps posting transactions but an account’s balance is stuck.'],
   obligations: ['A bill coming due is short', 'When an obligation is due soon and the account it comes from can’t cover it.'],
-  sync: ['Sync or save problems', 'When the hourly sync keeps failing, or a change didn’t reach your Tiller sheet.']
+  sync: ['Sync or save problems', 'When the hourly sync keeps failing, or a change didn’t reach your Tiller sheet.'],
+  bills: ['Bills this week', 'Monday morning: the bills due in the next 7 days, with amounts (not ones already overdue - the Calendar shows those). Off unless you turn it on.']   // R3 (lane AHEAD)
 };
-var PUSH_KINDS_ALL = ['inbox','freeze','obligations','sync'];
+var PUSH_KINDS_ALL = ['inbox','freeze','obligations','sync','bills'];   // R3 (lane AHEAD): + bills (opt-in)
+var PUSH_KINDS_DEFAULT_ = ['inbox','freeze','obligations','sync'];   // R3 (lane AHEAD): what a device gets with no choice made - never 'bills'
 var PUSH_OPEN_VIEWS = { dash:1, inbox:1, obligations:1, calendar:1 };   // v3.119.0: obligations stays (phones hold old notifications) - go() opens Calendar at Bills & payments
 var PUSH_ON_KEY = 'sbcPushOn', PUSH_KINDS_KEY = 'sbcPushKinds', PUSH_HEAL_KEY = 'sbcPushHealAt';
 
@@ -13764,7 +13913,7 @@ function pushKey_(b64){
 }
 function pushStoredKinds_(){
   try{ var k = JSON.parse(localStorage.getItem(PUSH_KINDS_KEY)||'null'); if(Array.isArray(k)) return k.filter(function(x){ return PUSH_KINDS_ALL.indexOf(x)!==-1; }); }catch(e){}
-  return PUSH_KINDS_ALL.slice();
+  return PUSH_KINDS_DEFAULT_.slice();   // R3 (lane AHEAD): 'bills' only when chosen
 }
 function pushReg_(){ return navigator.serviceWorker.ready; }
 function pushCurrentSub_(){
@@ -16868,6 +17017,7 @@ function renderHowTo(){
     B('A return on a card takes Spent down on the day it reaches the card, so a day with only a return shows <b>Returned</b> and a minus amount. A deposit on a card counts as a return once you file it to an envelope; until then it is not counted.')+
     B('If you approve something into an envelope, the Calendar believes you - it is only for things you have not filed that it works out card payments and transfers by matching amounts.')+
     B('<b>Recurring charges</b>: charges that come back every week, month, quarter or year wait under <b>Looks recurring</b> above the month until you tap Yes; then they show on their day as <b>Recurring</b>, marked paid, late or price went up. <b>+ Add a recurring charge</b> adds one by hand (use the name on your bank statement). Nothing is set up on its own.')+
+    B('<b>Looking ahead</b>, above the month: for each bank account, its balance and the day it\u2019s from, bills not paid yet before your next paycheck, bills due in the last few days, the recurring charges you said yes to (listed, not added in) and your next paycheck. It shows only what the app knows - it can\u2019t see when a payment leaves your bank, so it never guesses a running balance.')+
     B('<b>Bills & payments</b> also suggests fixes to your obligations from what you actually paid, and bills you pay that aren\u2019t set up yet. Each waits for your Yes, and the message has Undo. Tap an expected payday and choose <b>This isn\u2019t a paycheck</b> to stop expecting it.')+
     B('In <b>Month</b>, each day that has passed shows what you <b>spent</b> that day. <b>Out</b> shows on its own line only when it differs from Spent (a debit-only day would say the same figure twice), and money that came <b>In</b> on another — never added together. A small ring by the date means something from that day is still waiting in your Inbox.')+
     B('What is scheduled stays on the month with its whole name and amount: card and loan payments, expected paydays, statement closing days and goal dates. A busy day shows three and “+N more”. On a phone a day shows short labels instead (bill, pay, close, goal); the names are in the day and in List.')+
@@ -17643,6 +17793,7 @@ document.addEventListener('click', function(ev){
     case 'cal-sheet-close': if(arg==='x' || ev.target===el) calSheetClose_(); break;
     case 'cal-retry': calRetry_(); break;
     case 'cal-reask': calReask_(); break;   // back-end round 2: "Couldn't check your bills" Try again
+    case 'cal-ahead-retry': aheadRetry_(); break;   // R3 (lane AHEAD): Looking ahead's Try again
     case 'wb-retry': wbRetry(arg); break;         // v3.60
     case 'wb-discard': wbDiscard(arg); break;     // v3.60
     case 'recon-dormant-toggle': state.showDormant = !state.showDormant; drawReconcile(); break;
