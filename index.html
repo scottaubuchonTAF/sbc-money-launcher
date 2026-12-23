@@ -1425,6 +1425,7 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .sheetlegtags{border-top:1px solid var(--line);padding:12px 2px 8px}
 .sheetlegtags>.lbl{font-size:11px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
 .sheetlegtags .tagadd{min-height:44px}
+.splittags{margin:-2px 0 12px;padding-left:2px}   /* lane INBOX2: a split line's own tags, under the line (Inbox) */
 /* v3.110.0 (Task 3): browser-test fixes */
 @media(min-width:900px){ .shell.ibxwide{max-width:1600px} }   /* M4: a wide Inbox / Transactions uses the window */
 .ibxdetcard .go{height:auto;min-height:44px;padding:10px 20px;text-align:left}
@@ -2195,11 +2196,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.123.2';
+var FE_VERSION = 'v3.124.0';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.123.2+20261222.1956';
+var BUILD_ID = 'v3.124.0+20261223.1153';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -6685,7 +6686,8 @@ function drawInbox(){
 }
 /* Eligible for Approve all: has an envelope and isn't mid-split. v3.6.11:
    income is included — deposits approve into an income envelope (Regular Pay
-   etc., the default suggestion). You then move income → the Income Cash Pool
+   etc.; suggested when this source of pay has gone there before - lane INBOX2,
+   _shared/inboxsuggest.ts). You then move income → the Income Cash Pool
    and fund envelopes from the pool on the Fund page. */
 /* v3.97.2: rows in the Inbox TAB with no Txn ID can't be shown or approved, and
    no longer count on the badge — but they are bad data, so say so, with the
@@ -6810,7 +6812,7 @@ function inboxSheetHtml_(t){
         'you chose it '+Number(t.learnedSeen||0)+' of your last '+Number(t.learnedOf||0)+' times', 'learned');
     h += opt('split-on', cid, '✂', 'Split across envelopes…');
   } else h += opt('split-off', cid, '✂', 'Stop splitting');
-  h += opt('tag-edit-on', cid, '🏷', tags.length ? 'Change tags' : 'Add a tag', esc(tags.join(' · ')));
+  h += opt('tag-edit-on', cid, '🏷', (tags.length ? 'Change tags' : 'Add a tag')+(splitting ? ' on every line' : ''), esc(tags.join(' · ')));   // lane INBOX2: a split's lines have their own, on the card
   h += opt('note-edit-on', cid, '📝', note ? 'Change the note' : 'Add a note');
   if(nickReady_() && t.description) h += opt('nick-edit', 'ibx|'+cid, '✎', 'Nickname…', esc(nickOf_(t.description) || 'none'));   // v3.123.0 (lane ALIAS)
   if(!splitting)
@@ -6878,7 +6880,7 @@ function busyRefused_(act, arg){
   var p = String(arg||'').split('|'), c = [String(arg||'')].concat(p), i;
   if(state.view==='inbox' && state.inbox){
     if(act==='repl-remove-one') (state.inbox||[]).forEach(function(t){ if(t.txnId===arg) c.push(inboxId_(t)); });
-    for(i=0;i<c.length;i++) if(c[i] && inboxFind_(c[i]) && ibxCardBusy_(c[i])) return true;
+    for(i=0;i<c.length;i++){ var cr = tagRowOf_(c[i]); if(cr && inboxFind_(cr) && ibxCardBusy_(cr)) return true; }   // lane INBOX2: tagRowOf_ - a split line's tags are its card's
   } else if(state.view==='txns'){
     for(i=0;i<c.length;i++) if(txnRowBusy_(c[i]) || txnRowBusy_(tagRowOf_(c[i]))) return true;   // v3.120.3 (LEGTAG round 2, F3): + a split's line
   }
@@ -7003,7 +7005,7 @@ function inboxDetailHtml_(t){
       '<button class="pill" data-act="open-picker" data-arg="sel|'+esc(cid)+'">'+(nm ? 'Another envelope…' : 'Choose envelope…')+'</button>'+
       '<button class="pill" data-act="split-on" data-arg="'+esc(cid)+'">✂ Split…</button></div>';
   }
-  h += '</div><div class="blk"><div class="lbl">Tags and note</div>'+inboxTagsHtml(t)+noteLineHtml(cid, inboxNoteOf(cid))+'</div>';
+  h += '</div><div class="blk"><div class="lbl">'+(sp && sp.on ? 'Tags on every line, and a note' : 'Tags and note')+'</div>'+inboxTagsHtml(t)+noteLineHtml(cid, inboxNoteOf(cid))+'</div>';
   if(!(sp && sp.on))
     h += '<div class="blk"><div class="lbl">Next time</div>'+   // v3.110.0 (Task 3, M4/L7): a switch, on one line with its words
       '<button class="ibxswrow" role="switch" aria-checked="'+(rule?'true':'false')+'" data-act="ibx-rule" data-arg="'+esc(cid)+'">'+
@@ -7045,7 +7047,8 @@ function ibxKey_(ev){
   }
   var a = IBX_KEYS_[String(ev.key||'').toLowerCase()];
   if(a && String(ev.key).length===1){
-    var b = document.querySelector('.ibxdet [data-act="'+a+'"]');
+    var kSp = a==='tag-edit-on' && state.split[state.ibxCur];   // lane INBOX2: while splitting, T is the card's own tags, not a line's "+ tag"
+    var b = document.querySelector('.ibxdet [data-act="'+a+'"]'+(kSp && kSp.on ? '[data-arg="'+state.ibxCur+'"]' : ''));
     if(b){ ev.preventDefault(); b.click(); return true; }
   }
   return false;
@@ -7647,6 +7650,46 @@ function replDismiss_(i){
    on an unapproved row would have nowhere to live — the register row that
    holds the Tags cell does not exist until the approve creates it. */
 function inboxTagsOf(txnId){ return state.inboxTags[txnId] || []; }
+/* Lane INBOX2 (Scott 12/22/26) - A SPLIT'S LINES HAVE THEIR OWN TAGS WHILE IT IS BEING APPROVED. The card's tags still go on every
+   line; each line of the split box has its own chips and "+ tag" (the same picker, one editor open at a time), kept on the line
+   itself (state.split[cid].lines[n].tags) and sent with it: apiApprove's splits[n].tags. The server puts the card's tags, then the
+   line's, on that line (10 at most). A line's editor id is the card's id + ':L' + n, as on Transactions (tagLineId_). */
+function inboxLineOf_(id){
+  var m = /^(.+):L(\d+)$/.exec(String(id||'')), sp = m && state.split[m[1]];
+  return (sp && sp.on && sp.lines[Number(m[2])]) || null;
+}
+function inboxTagsAt_(id){ var l = inboxLineOf_(id); return l ? (l.tags||[]) : inboxTagsOf(id); }
+/* What the open editor must not offer again: a line's own tags and the card's (they go on it anyway). */
+function inboxTagsOn_(id){
+  if(!inboxLineOf_(id)) return inboxTagsOf(id);
+  var card = inboxTagsOf(tagRowOf_(id));
+  return card.concat(inboxTagsAt_(id).filter(function(x){ return !card.some(function(y){ return y.toLowerCase()===x.toLowerCase(); }); }));
+}
+function inboxTagsPut_(id, list){
+  var l = inboxLineOf_(id);
+  if(l){ if(list.length) l.tags = list; else delete l.tags; }
+  else if(list.length) state.inboxTags[id] = list; else delete state.inboxTags[id];
+}
+/* One more tag on a card or a line. false = 10 already (matches normTags_) - on the card also when a split line would pass 10 with it:
+   nothing is ever dropped without a word. */
+function inboxTagPut_(id, tag){
+  if(/:L\d+$/.test(id) && !inboxLineOf_(id)) return true;   // the line is gone: nothing to put it on
+  var on = inboxTagsOn_(id);
+  if(on.length >= 10) return false;
+  var lc = tag.toLowerCase(), csp = state.split[id];
+  if(csp && csp.on && csp.lines.some(function(l, n){ var o = inboxTagsOn_(tagLineId_(id, n));
+    return o.length >= 10 && !o.some(function(x){ return x.toLowerCase()===lc; }); })) return false;
+  if(!on.some(function(x){ return x.toLowerCase()===tag.toLowerCase(); })) inboxTagsPut_(id, inboxTagsAt_(id).concat([tag]));
+  return true;
+}
+/* A split's line editor closes when its lines change places or go. */
+function inboxLineEditsOff_(cid){ Object.keys(state.tagEdit||{}).forEach(function(k){ if(k!==cid && tagRowOf_(k)===cid) delete state.tagEdit[k]; }); }
+function inboxLineTagsHtml_(cid, l, n){
+  var id = tagLineId_(cid, n), open = !!state.tagEdit[id];
+  var lt = { _rid:id, tags:(l.tags||[]), _aria:'Add a tag to '+(l.envelopeId ? 'the '+envName(l.envelopeId)+' line' : 'line '+(n+1)) };
+  return '<div class="splittags"><div class="tagchips">'+tagChipsHtml(lt, open ? 'edit' : 'add')+'</div>'+
+    (open ? tagEditorHtml(Object.assign({}, lt, { tags:inboxTagsOn_(id) })) : '')+'</div>';
+}
 /* Shim so tagChipsHtml/tagEditorHtml (written against register items) render an
    Inbox row unchanged — one chip renderer, one editor, both pages. */
 function inboxTagShim_(t){ var cid = inboxId_(t); return { txnId:t.txnId, key:t.key||'', _rid:cid, tags:inboxTagsOf(cid) }; }   // v3.109.0 (Task 6): _rid = the card
@@ -7659,27 +7702,23 @@ function inboxTagsHtml(t){
 }
 /* Add the typed tag to THIS card. No network call — the approve carries it. */
 function inboxTagAdd(txnId){
-  if(ibxCardBusy_(txnId)){ toast(BUSY_WAIT_); return; }   // Task 8
+  if(ibxCardBusy_(tagRowOf_(txnId))){ toast(BUSY_WAIT_); return; }   // Task 8
   var inp = document.querySelector('.tagedit input[data-txn]');
   var val = inp ? String(inp.value||'').trim() : '';
   if(!val) return;
-  var cur = inboxTagsOf(txnId).slice(0);
-  if(cur.length >= 10){ toast('10 tags is the limit'); return; }   // matches normTags_
-  if(!cur.some(function(x){ return x.toLowerCase()===val.toLowerCase(); })) cur.push(val);
-  state.inboxTags[txnId] = cur;
+  if(!inboxTagPut_(txnId, val)){ toast('10 tags is the limit'); return; }   // lane INBOX2: the card, or one line of its split
   tagNoteRecent_(val);   // v3.108.0
   drawInbox();
   setTimeout(function(){ var i2=document.querySelector('.tagedit input[data-txn]'); if(i2){ i2.value=''; focusSafe_(i2); } }, 0);
 }
 function inboxTagRm(txnId, tag){
-  var cur = inboxTagsOf(txnId).filter(function(x){ return x!==tag; });
-  if(cur.length) state.inboxTags[txnId] = cur; else delete state.inboxTags[txnId];
+  inboxTagsPut_(txnId, inboxTagsAt_(txnId).filter(function(x){ return x!==tag; }));   // lane INBOX2: the card, or one line of its split
   drawInbox();
 }
 /* An approved (or vanished) row must not leave its tags behind to be re-applied
    to whatever row inherits that id later. */
 function clearInboxTags_(ids){
-  (ids||[]).forEach(function(id){ delete state.inboxTags[id]; delete state.tagEdit[id];
+  (ids||[]).forEach(function(id){ delete state.inboxTags[id]; delete state.tagEdit[id]; inboxLineEditsOff_(id);
     delete state.inboxNotes[id]; delete state.noteEdit[id]; });   // v3.98.0: the note goes with it
 }
 
@@ -7806,7 +7845,7 @@ function splitEditorHtml(key, total, lines, kind){
       '<input type="number" step="0.01" inputmode="decimal" value="'+(l.amount!==''?l.amount:'')+
         '" data-act="split-amt" data-arg="'+kind+'|'+esc(key)+'|'+i+'" placeholder="0.00">'+
       '<button class="rm" data-act="split-rm" data-arg="'+kind+'|'+esc(key)+'|'+i+'">✕</button>'+
-      '</div>';
+      '</div>'+(kind==='inbox' ? inboxLineTagsHtml_(key, l, i) : '');   // lane INBOX2: this line's own tags
   });
   var lf = splitLeft_(total, lines);   // Task 6 (L5)
   h += '<div class="splitfoot">'+
@@ -7896,7 +7935,9 @@ function approveSplit(cid){   // v3.109.0 (Task 6): by card
   approvePending_(cid);   // Task 7 (R2-L2)
   var args = { txnId:t.txnId, key:t.key, tags:inboxTagsOf(cid), note:inboxNoteOf(cid),   // v3.73.0, v3.98.0
     spend:preStartSpend_(cid),   // v3.109.0
-    splits: sp.lines.map(function(l){ return {envelopeId:l.envelopeId, amount:splitAmt(t.amount, l.amount)}; }) };
+    splits: sp.lines.map(function(l){ var o = {envelopeId:l.envelopeId, amount:splitAmt(t.amount, l.amount)};
+      if((l.tags||[]).length) o.tags = l.tags.slice(0);   // lane INBOX2: this line's own tags; the card's go on every line
+      return o; }) };
   var sent = ibxSentOf_(args);   // Task 10 (R-M1)
   run('apiApprove', args)
     .then(afterApprove(cid, t.key, null, t.txnId)).catch(function(e){ approveErr(e, cid, sent); });
@@ -7920,11 +7961,21 @@ function ibxCaptureOpen_(cid){
     if(state.tagEdit && state.tagEdit[cid]){
       var ti = document.querySelector('.tagedit input[data-txn="'+cid+'"]');
       var tv = ti ? String(ti.value||'').trim() : '';
-      if(tv){ var cur = inboxTagsOf(cid).slice(0);
-        if(cur.length < 10 && !cur.some(function(x){ return x.toLowerCase()===tv.toLowerCase(); })){ cur.push(tv); state.inboxTags[cid] = cur; tagNoteRecent_(tv); } }
+      if(tv){ if(inboxTagPut_(cid, tv)) tagNoteRecent_(tv); else toast('10 tags is the limit'); }   // lane INBOX2: said, not dropped
       delete state.tagEdit[cid];
     }
+    inboxLineTyped_(cid);   // lane INBOX2: ...and a tag typed for one line of the split
   }catch(e){}
+}
+/* Lane INBOX2: a tag still in a split line's box goes on that line, and the box closes - at Approve split, and before anything that draws
+   the card again (another "+ tag", a note, a line added or removed, an envelope picked, another card). cid '' = whichever card. */
+function inboxLineTyped_(cid, stay){   // stay: the box stays open (a chip's x)
+  Object.keys(state.tagEdit||{}).forEach(function(id){
+    if(tagRowOf_(id)===id || (cid && tagRowOf_(id)!==cid)) return;
+    var li = document.querySelector('.tagedit input[data-txn="'+id+'"]'), lv = li ? String(li.value||'').trim() : '';
+    if(lv){ if(inboxTagPut_(id, lv)) tagNoteRecent_(lv); else toast('10 tags is the limit'); }
+    if(!stay) delete state.tagEdit[id];
+  });
 }
 function afterApprove(cid, key, ruleInfo, rawId){
   var txnId = cid;   // v3.109.0 (Task 6): every per-card memory below is keyed by the card
@@ -8747,7 +8798,7 @@ function tagLinesHtml_(t, withEd){
   }).join('')+'</div>';
 }
 function tagsOnRow_(txnId){
-  if(state.view==='inbox') return inboxTagsOf(txnId);
+  if(state.view==='inbox') return inboxTagsOn_(txnId);   // lane INBOX2: the card, or one line of its split
   var ln = tagLineOf_(txnId); if(ln) return ln.leg.tags;   // v3.120.3 (LEGTAG): one line of a split
   var t = regFind_(txnId);   // v3.109.0
   return (t && t.tags) || [];
@@ -8770,10 +8821,7 @@ function tagPick_(txnId, tag){
   tag = String(tag||'').trim(); if(!tag) return;
   var same = function(x){ return String(x).toLowerCase()===tag.toLowerCase(); };
   if(state.view==='inbox'){
-    var cur = inboxTagsOf(txnId).slice(0);
-    if(cur.length >= 10){ toast('10 tags is the limit'); return; }
-    if(!cur.some(same)) cur.push(tag);
-    state.inboxTags[txnId] = cur;
+    if(!inboxTagPut_(txnId, tag)){ toast('10 tags is the limit'); return; }   // lane INBOX2: the card, or one line of its split
     tagNoteRecent_(tag);
     drawInbox();
     return;
@@ -13890,6 +13938,9 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.124.0', d:'Dec 23, 2026', items:[
+    'Inbox: when you split a transaction, each line can have its own tags before you approve. Tap + tag under a line. Tags on the card itself still go on every line.',
+    'Inbox: suggestions for money coming in are more careful. A transfer between your accounts is suggested as a transfer, a paycheck goes to the income envelope it usually goes to, and a refund goes to the envelope the purchase came from. When SBC isn\u2019t sure, it offers no one-tap answer and you pick the envelope.' ]},
   { v:'v3.123.2', d:'Dec 22, 2026', items:[
     'Calendar: a bill no longer gets a \u201cshort\u201d label. It shows as due with its amount; the warnings under Needs attention are unchanged.',
     'Calendar: a paycheck that lands on the 28th, 29th or 30th is now expected on the day it lands, and counts toward the lowest recent paycheck.' ]},
@@ -17318,10 +17369,11 @@ function renderHowTo(){
   S('🧾','During the week — approve your spending',
     P('As you spend, transactions flow into the <b>Inbox</b> on their own (it syncs from your bank every hour; <b>↻ Check for new</b> pulls from Tiller this second instead of waiting for the hour, and on the phone, pulling the page down does the same). A few times a week, clear it:')+
     B('Most items arrive with a <b>suggestion pill</b> — one tap to approve if it is right.')+
+     B('<b>Money coming in</b> gets a one-tap suggestion only when SBC is sure: a transfer between your own accounts, a paycheck from a source you have approved the same way a few times, or a refund from a store where the purchase went to one envelope. Otherwise the card has no one-tap answer and you pick the envelope. Your own rules always come first.')+
     B('Before you tap, open the card\u2019s <b>⋯</b> and turn on <b>Always suggest this</b> (it names the envelope): that store is suggested automatically from then on. It shows the words the rule will look for (“Hannaford Supermarket”, not “Hannaford Supermarket 8123”); the message after has <b>Edit rule</b>. When a rule filled the card in, <b>⋯</b> says <b>Suggested by rule …</b> — tap <b>edit</b> to fix a wrong one right there.')+
     B('<b>✓ Approve all</b> takes everything that already has a suggestion.')+
     B('<b>When a card is replaced</b> — the bank changes (Discover became Capital One), or a lost card gets a new number — Tiller can link it as a brand-new account and send its last few months again. SBC notices: a note at the top of the Inbox names the new and old account, and offers <b>Remove the copies</b>: it deletes them from your Tiller sheet and the Inbox, after checking each one against the old account, so nothing is counted twice and they can’t be imported again (History can put any one back). A copy that was already approved is listed for you to undo first. It also reminds you to hide the old account in Tiller. If both accounts really are yours, tap <b>They’re both real</b>.')+
-    B('One purchase, two jobs? <b>Split</b> spreads it across envelopes (the Walmart run that was half groceries, half a game).')+
+    B('One purchase, two jobs? <b>Split</b> spreads it across envelopes (the Walmart run that was half groceries, half a game). Each line of the split has its own <b>+ tag</b>; a tag on the card itself goes on every line.')+
     B('<b>Tag as you approve</b>: every <b>Inbox</b> card\u2019s <b>⋯</b> has <b>Add a tag</b>, and the tags you add there ride along with the approval — one entry in History, one Undo.')+
     B('The tag editor opens with <b>your tags as buttons</b> — the ones you used last come first. One tap adds one; typing narrows the list or adds a new tag.')+
     B('A transaction you give an envelope by hand <b>stays where it is</b> in the Inbox until you approve it, so its envelope button, tag and note are right there.')+
@@ -17794,6 +17846,7 @@ document.addEventListener('click', function(ev){
   var act = el.dataset.act, arg = el.dataset.arg || '';
   var p = arg.split('|');
   if(busyRefused_(act, arg)){ toast(BUSY_WAIT_); return; }   // Task 8 (F-H1): that transaction has a send on its way
+  if(state.view==='inbox' && /^(tag-edit-on|note-edit-on|split-add|split-rm|picker-pick|ibx-cur|ibx-rule|tag-rm)$/.test(act)) inboxLineTyped_('', act==='tag-rm');   // lane INBOX2
   // v3.110.0: a choice in a card's ⋯ sheet closes the sheet first (the switch stays: it shows its new state)
   if(act!=='ibx-rule' && act!=='ibx-sheet-close' && el.closest && el.closest('.ibxsheet')){ if(state.view==='txns') txnSheetClose_(true); else ibxSheetClose_(true); }   // v3.110.0: + the Transactions sheet
   switch(act){
@@ -17958,11 +18011,12 @@ document.addEventListener('click', function(ev){
           ((inboxFind_(arg)||{}).suggestedId)||'', amount:''},   // v3.109.0 (Task 6): by card
         {envelopeId:'', amount:''} ] };
       drawInbox(); focusBack_(arg); break;   // v3.110.0 (Task 3, L2): into the split box
-    case 'split-off': delete state.split[arg]; drawInbox(); focusBack_(arg); break;
+    case 'split-off': delete state.split[arg]; inboxLineEditsOff_(arg); drawInbox(); focusBack_(arg); break;
     case 'split-add': splitLinesOf(p[0],p[1]).push({envelopeId:'',amount:''}); redrawFor(p[0]); break;
     case 'split-rm':
       var ls = splitLinesOf(p[0],p[1]); ls.splice(Number(p[2]),1);
       if(!ls.length) ls.push({envelopeId:'',amount:''});
+      if(p[0]==='inbox') inboxLineEditsOff_(p[1]);
       redrawFor(p[0]); break;
     case 'open-picker': openPicker({kind:p[0], key:p[1], idx:Number(p[2]||0)}); break;
     case 'picker-pick': pickerPicked(arg); break;
