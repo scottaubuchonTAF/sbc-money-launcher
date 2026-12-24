@@ -1679,6 +1679,26 @@ table.w-t tr.total td{border-top:2px solid var(--line);color:var(--ink);font-wei
 .dkv.cwk{gap:12px;align-items:baseline}
 .dkv.cwk .k{flex:1 1 auto;min-width:0}
 .dkv.cwk .v{flex:none;white-space:nowrap}   /* Home "This week": the amount in its own column */
+/* Round-ups (lane ROUNDUP PAGE): the line on the Inbox card, the switch rows, the Settings pages. Tokens only (light + dark). */
+.roundln{margin:8px 0 2px;font-size:12.5px;font-weight:500;line-height:1.35;color:var(--ink-3);overflow-wrap:anywhere}
+.roundln.on{padding:7px 10px;border-radius:10px;font-weight:600;background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--amber-ink)}
+.roundln:empty{display:none}
+.icard .roundln{margin:7px 0 0}
+.icard .roundln.on{padding:5px 8px}
+.roundrow{display:flex;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid var(--line)}
+.roundrow:first-child{border-top:none}
+.roundrow.col{display:block;padding:12px 16px}
+.roundrow .nm{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.roundrow .sub,.roundrow .ol .sub{display:block;color:var(--ink-3);font-size:12px;font-weight:500;margin-top:1px}
+.roundrow .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.roundrow .pill{min-height:44px;max-width:100%}
+.roundrow .btn{min-height:44px;flex:none}
+.roundrow .go2{color:var(--ink-3);margin-left:auto}
+.roundpills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.roundgrp{margin-bottom:12px}
+.roundgrp .hd .nm{font-weight:700}
+.roundgrp .hd .sub{display:inline;margin-left:6px}
+.roundsw[aria-disabled="true"]{opacity:.6}
 .calsheet .calopt .m{white-space:normal}
 .calsheet .calopt .calalso{display:block;font-size:12px;font-weight:600;color:var(--ink-2);white-space:normal;overflow-wrap:anywhere}   /* v3.120.1: where else the row counts */
 .calsheet .calgm{font-size:12px;color:var(--ink-2);padding:2px 2px 6px 12px;white-space:normal}
@@ -1880,7 +1900,7 @@ var MIRROR_REFRESH_FNS = { apiBoot:1, apiDashboard:1 };
    answering. ★ They must NOT clear the dirty flag: refreshing `plans` says
    nothing about envelopes / inbox / register / journal, and clearing here
    would tell Home it is fresh when it is not. */
-var MIRROR_REFRESH_ONE = { apiPlans:1, apiGoals:1, apiWealth:1, apiArchivedEnvelopes:1, apiEnvelopeTxns:1, apiInspectTxn:1, apiRules:1, apiHealthSettings:1 };   // v3.118.27: +apiHealthSettings (envelopes)   // v3.95.1: +apiRules   // v3.94.2: +the 9/15 audit's unaudited reads (apiAccountsFull needs none - see the api's REFRESH_ONE_BY_FN)   // v3.85.0: +apiWealth (its spending reads register)   // v3.75.0: +apiGoals (targets)   // WHICH tables is the server's business — one list, not two
+var MIRROR_REFRESH_ONE = { apiPlans:1, apiGoals:1, apiWealth:1, apiArchivedEnvelopes:1, apiEnvelopeTxns:1, apiInspectTxn:1, apiRules:1, apiHealthSettings:1, apiRoundups:1 };   // Round-ups: +apiRoundups (roundups)   // v3.118.27: +apiHealthSettings (envelopes)   // v3.95.1: +apiRules   // v3.94.2: +the 9/15 audit's unaudited reads (apiAccountsFull needs none - see the api's REFRESH_ONE_BY_FN)   // v3.85.0: +apiWealth (its spending reads register)   // v3.75.0: +apiGoals (targets)   // WHICH tables is the server's business — one list, not two
 var MIRROR_DIRTY_KEY = 'sbcMirrorDirty', MIRROR_DIRTY_TTL = 2*60*60*1000;
 function markMirrorDirty_(){ try{ localStorage.setItem(MIRROR_DIRTY_KEY, String(Date.now())); }catch(e){} }
 function clearMirrorDirty_(){ try{ localStorage.removeItem(MIRROR_DIRTY_KEY); }catch(e){} }
@@ -1971,6 +1991,7 @@ var SUPA_READS = { apiRegister:1, apiReport:1, apiDashboard:1, apiDashSeries:1, 
   apiTillerStart:1, apiTillerConfirm:1, apiTillerStatus:1, apiTillerRefresh:1, apiTillerDisconnect:1, // v3.111.0: Connect Tiller (also MIRROR_ONLY: no Apps Script fallback, no strike; never MUTATING)
   apiSpentMonth:1,      // v3.114.0 (lane SPENT): Home's Spent this month, tapped (read-only; Apps Script answers when the mirror cannot)
   apiHealthSettings:1,  // v3.118.27: Settings → Accounts in Budget health from the database (Stage 1; parity OK for all 4 people 12/1). ordered:false (an envelope without its sheet row yet) → Apps Script, as Rules. Envelope saves are Apps-Script-only → MIRROR_REFRESH_ONE (envelopes); its own save already re-reads Settings (SETTINGS_WRITE_FNS)
+  apiRoundups:1,        // Round-ups: this month's totals (Settings -> Round-ups; an envelope's page while they are on). Apps Script answers when the mirror cannot
   apiRefreshMirror:1 }; // v3.69.0: a mirror-only READ (Settings → Maintenance → Refresh). It was in MIRROR_ONLY but in neither table, so the v3.64 startup assertion logged a routing error on EVERY load. Routing is unchanged — MIRROR_ONLY is checked first in apiCall_.
 /* v3.32 Phase 2 write cutover (approvals first): these mutations are applied
    to the mirror instantly; the edge function forwards the SAME call to this
@@ -1995,6 +2016,7 @@ var SUPA_WRITES = { apiApprove:1, apiApproveBatch:1, apiRecategorizeTxn:1,
                      // must still show the tag that was just saved
   apiRetryWriteBack:1, apiDiscardWriteBack:1, // v3.60: act on the mirror's outbox
   apiSetTxnSpent:1,  // v3.109.0: a pre-start transaction spent / recorded only - the register is mirror-served
+  apiSetRoundupSettings:1, // Round-ups: every setting, one call
   apiSetBudgetSettings:1 }; // v3.93.0: Home reads Settings from the mirror, so the budget settings land there first
 /* v3.60: calls that exist ONLY on the mirror (the outbox is the mirror's ledger;
    Apps Script has never heard of it). A definitive mirror error must NOT fall
@@ -2196,11 +2218,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.124.0';
+var FE_VERSION = 'v3.125.0';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.124.0+20261223.1153';
+var BUILD_ID = 'v3.125.0+20261223.2006';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -2901,6 +2923,7 @@ var MUTATING = { apiApprove:1, apiApproveBatch:1, apiResplit:1, apiUnapprove:1, 
   apiSetTxnTags:1, apiAddTagBatch:1, apiSaveObligation:1, apiRemoveObligation:1,
   apiSetTxnNote:1, // v3.98.0
   apiSetBirthday:1, apiSetDensity:1, apiSetSpendingAccount:1, apiSetTimeZone:1, // v3.81.0
+  apiSetRoundupSettings:1, apiRoundupUndoSweep:1, // Round-ups
   apiSetBudgetSettings:1, // v3.93.0: budget source / pay schedule / plan "How often" (mirror-first, see SUPA_WRITES)
   apiRetryWriteBack:1, apiDiscardWriteBack:1 }; // v3.60: mirror-only (see MIRROR_ONLY)
 MUTATING.apiNicknameSave = 1;   // v3.123.0 (lane ALIAS): a nickname saved / removed / undone - one send at a time, never repeated by a retry
@@ -3279,7 +3302,7 @@ $all('nav.tabs button').forEach(function(b){
    the same reason Transactions was: the phone had nowhere else to put it. It
    now sits in the Money group of the sidebar AND on More. */
 var SETTINGS_VIEWS = ['settings','maint','sync','history','about','healthset','admin',
-  'removetxn','reconcile','howto','activity','personal','rules','notify','budgetset'];   // v3.79.0: +rules   // v3.80.0: +notify   // v3.93.0: +budgetset
+  'removetxn','reconcile','howto','activity','personal','rules','notify','budgetset','roundups','roundenvs'];   // Round-ups: +roundups, roundenvs   // v3.79.0: +rules   // v3.80.0: +notify   // v3.93.0: +budgetset
 var MORE_VIEWS = ['txns','fund','goals','calendar','accounts','reports'];   // v3.119.0: Calendar took Obligations' place (go('obligations') opens it)   // v3.91.0: Wealth moved INTO Reports (Scott 10/1)   // v3.85.0: +wealth   // v3.75.0: +goals   // v3.72.2: swapped with the tab bar
 var goReplaying_ = false;
 function goPushHistory_(view){
@@ -3709,6 +3732,7 @@ function bootMerge_(b){
   var prev = state.boot;
   if(!b || !prev) return b;
   if(Date.now() - lastMirrorWriteAt_ < MIRROR_LEAD_MS && prev.groups) b.groups = prev.groups;
+  if(prev.roundups && (!b.roundups || state.roundNow || state.roundNext || Date.now() - (state.roundSavedAt||0) < MIRROR_LEAD_MS)) b.roundups = prev.roundups;   // Round-ups
   if(b.attention == null && prev.attention != null) b.attention = prev.attention;
   // v3.78.2: the mirror boot now carries attention too, but with nulls where the
   // pulse hasn't written lately - a null half never erases a known one.
@@ -3782,7 +3806,7 @@ function refreshBoot(){
     // mirror's numbers until the user navigated away and back. The inbox tile
     // reads state.boot.inboxCount at RENDER time; refreshing state without a
     // render is invisible.
-    if(state.view==='dash') renderDash();
+    if(state.view==='dash') renderDash(); else roundPaint_();
     // v3.57.2/.3: the bootstrap carries the account's birthday (the mirror-served
     // apiBoot doesn't know it) — adopt it so every device agrees. Kept BELOW the
     // badge/dash lines: two test invariants anchor on their distance from the
@@ -4872,7 +4896,7 @@ function render(){
     try{ rptChart.destroy(); }catch(e){} rptChart=null;
   }
   var shell = $('#shell');
-  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
+  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' || state.view==='roundups' || state.view==='roundenvs' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
   if(state.view==='dash') renderDash();
   else if(state.view==='inbox') renderInbox();
   else if(state.view==='fund') renderFund();
@@ -4892,6 +4916,8 @@ function render(){
   else if(state.view==='reconcile') renderReconcile();
   else if(state.view==='healthset') renderHealthSettings();
   else if(state.view==='budgetset') renderBudgetSettings();   // v3.93.0
+  else if(state.view==='roundups') renderRoundups();     // Round-ups
+  else if(state.view==='roundenvs') renderRoundEnvs();
   else if(state.view==='personal') renderPersonal();     // v3.57.3
   else if(state.view==='rules') renderRules();           // v3.79.0
   else if(state.view==='notify') renderNotify();         // v3.80.0
@@ -5980,6 +6006,7 @@ function renderDashNow_(){
   h += dashErrorBanner_();       // v3.109.0 — a failed first load says so, with Try again
   h += writeBackBanner_();       // v3.60 — first: "the app said ✓ but your sheet never got it"
   h += freezeBanner_();          // v3.55 — above everything; it explains the health card
+  h += roundBanner_();           // Round-ups: paused because their envelope is gone
   h += bdayNudge_();             // v3.102.7 — "Add your birthday?" once, for people who left it blank in the wizard
   h += booksNotices_();          // v3.109.0 — first sign-in "Put your real money on the books" + the 1A.4 tidy-up
   if(stats.length) h+='<div class="hstats">'+stats.map(function(id){ return (homePair_ && id==='health') ? healthStatTile_() : tile_(id); }).join('')+'</div>';
@@ -6370,6 +6397,7 @@ function renderEnvDetail(){
       (e.id===poolId ? '' : '<button class="btn ghost sm" data-act="env-archive" data-arg="'+esc(e.id)+'">Archive</button>')+
       '</div>';
   }
+  h += roundEnvRowHtml_(e);   // Round-ups: the switch, on a spending envelope while they are on
   h += '</div>';
   h += '<div class="grp" style="margin-top:18px"><h3>Activity</h3>'+
     '<div class="filterbar" style="margin:0 0 10px">'+
@@ -6405,6 +6433,8 @@ function renderEnvDetail(){
         : nickHtml_(t.description);   // v3.123.0 (lane ALIAS): a nickname + the bank's text
       var descCls = (isJ && t.cpName) ? '' : nickCls_(t.description);   // alias2 (F2): the line wraps when a nickname is in it
       var noteMeta = (isJ && t.cpName && t.note) ? ' · '+esc(t.note) : '';
+      var ru = isJ ? roundSrc_(t) : '';   // Round-ups: by the row's source alone - what happened stays said after they are switched off
+      if(ru){ chip = '<span class="legchip">round-ups</span>'; if(ru!=='up') descHtml = roundRowDesc_(t, ru); }
       h += '<div class="regrow"><div class="l1"><span class="desc'+descCls+'">'+descHtml+'</span>'+
         '<span class="amt'+(t.amount>0?' pos':'')+'">'+money(t.amount)+'</span></div>'+
         '<div class="meta">'+esc(t.date)+' · '+chip+noteMeta+'</div></div>';
@@ -6412,6 +6442,7 @@ function renderEnvDetail(){
   }
   h += '</div></div>';
   $('#shell').innerHTML = h;
+  if(roundOn_() && roundListed_(e)) roundTotLoad_();   // Round-ups: never asked while they are off
   if(!d.txns && !d.txnsError){
     if(state.envTxnCache[d.id]){
       d.txns = state.envTxnCache[d.id];
@@ -6740,6 +6771,7 @@ function inboxCardHtml(t, hint){
     '<div class="meta">'+esc(t.date)+' · '+esc(t.account)+'</div>'+
     preStartLineHtml_(t)+   // v3.109.0
     replCopyLineHtml_(t)+   // v3.105.0
+    roundLineHtml_(t)+      // Round-ups
     inboxChipsHtml_(t);     // v3.110.0: tags, note, "Always suggest" - and their boxes when open
   var more = '<button class="more"'+(ibxCardBusy_(cid)?' disabled':'')+' data-act="ibx-more" data-arg="'+esc(cid)+'" aria-haspopup="dialog" '+
     'aria-label="More choices for '+esc(t.description)+'">⋯</button>';
@@ -6938,7 +6970,7 @@ function focusSafe_(el, opt){
   try{ if(opt && opt.preventScroll) el.focus({ preventScroll:true }); else el.focus(); }catch(e){ return false; }
   return true;
 }
-function pickerFocusBack_(c){ if(c && /^(sel|inboxline|regmove|resplitline)$/.test(c.kind)) focusBack_(c.key); }
+function pickerFocusBack_(c){ if(c && c.kind==='roundto') roundFocus_('round-dest'); if(c && /^(sel|inboxline|regmove|resplitline)$/.test(c.kind)) focusBack_(c.key); }
 /* v3.110.0 (Task 3, M4): the list-and-detail layout takes the window's width (up to 1,600 px), not the 860 px column the
    phone-card Inbox uses. go() resets the class on every page change. */
 function ibxShell_(on){
@@ -6991,7 +7023,7 @@ function inboxDetailHtml_(t){
     nickBtnHtml_('ibx', cid, t.description)+
     '<div class="amt amtbig '+(t.amount<0?'neg':'pos')+'">'+money(t.amount)+'</div>'+
     '<div class="meta">'+esc(t.date)+' · '+esc(t.account)+ruleWhyInline_(t)+'</div>'+   // v3.110.0 (Task 3, L8)
-    preStartLineHtml_(t)+replCopyLineHtml_(t)+
+    preStartLineHtml_(t)+replCopyLineHtml_(t)+roundLineHtml_(t)+
     '<div class="blk"><div class="lbl">Envelope</div>';
   if(sp && sp.on){
     h += '<div class="splithost" data-split-host="1">'+splitEditorHtml(cid, t.amount, sp.lines, 'inbox')+'<div class="actions">'+   // Task 5 (H1)
@@ -13911,6 +13943,7 @@ function renderSettings(){
   var h = '<h2 class="viewtitle">Settings</h2>';
   h += settingsSectionLabel('SET UP')+settingsList([
     ['budgetset','Budget & paychecks'],     // v3.93.0 — where the month's budget comes from
+    ['roundups','Round-ups'],
     ['healthset','Accounts in Budget health'],   // v3.109.0 (Task 6): was "Health settings"
     ['rules','Suggestion rules'],            // v3.79.0 — see + edit "Always suggest this"
     ['notify','Notifications'],              // v3.80.0
@@ -13938,6 +13971,9 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.125.0', d:'Dec 23, 2026', items:[
+    'New: Round-ups. Each purchase you approve can round up to the next dollar, and the change moves into one envelope you choose. It is off until you switch it on under Settings \u2192 Round-ups.',
+    'Round-ups: the change comes out of the envelope the purchase was filed to, about once an hour, and can take it below zero. Switch off any envelope that should not take part. The Inbox shows what a purchase will add before you approve it. Nothing leaves your bank.' ]},
   { v:'v3.124.0', d:'Dec 23, 2026', items:[
     'Inbox: when you split a transaction, each line can have its own tags before you approve. Tap + tag under a line. Tags on the card itself still go on every line.',
     'Inbox: suggestions for money coming in are more careful. A transfer between your accounts is suggested as a transfer, a paycheck goes to the income envelope it usually goes to, and a refund goes to the envelope the purchase came from. When SBC isn\u2019t sure, it offers no one-tap answer and you pick the envelope.' ]},
@@ -16322,6 +16358,7 @@ function forgetPerson_(){
   state.prestartDef = null; state.prestartAsking = null;   // v3.109.0 (Task 9)
   state.rulesFromSheetUntil = 0;
   spentForget_();   // v3.114.0 (lane SPENT): where this person's money went is theirs
+  state.roundTot = null; state.roundBase = null; state.roundNow = null; state.roundNext = null; state.roundSay = ''; state.roundSavedAt = 0; state.roundDrawn = null; state.roundMaking = false;   // Round-ups
   // v3.119.0 (lane CAL-UI, design 9.2 row 3 / 9.4): Obligations' list and half-filled form were never cleared - after Log
   // out the next person on this browser saw the last person's obligation rows until the server answered. The Calendar
   // holds this person's months, paydays, day sheet and Month | List choice (sbcCalView is in PERSON_KEYS_): all go.
@@ -17224,6 +17261,310 @@ function hsSave(){
   }).catch(function(e){ toast('⚠ '+(e.message||e)); });
 }
 
+/* ============================ Round-ups (lane ROUNDUP PAGE, boards 1-4) ============================
+   Design: SBC-Round-Ups-Design-2026-12-23.md; contract: Claude outputs/conductor/lane-ROUNDUP-SPEC.md (A13, A14, A17, A19).
+   The page never moves round-up money: the hourly run on the server does. Here: the settings, the line on the Inbox
+   card (worked out from the boot block, nothing asked of the server), a switch on each envelope, the Activity rows.
+   state.boot.roundups = { on, envelopeId, multiplier, wholeDollar (0|100 cents), off:[ids], never:[ids] }.
+   Off = nothing anywhere but the Settings row; apiRoundups is asked only by the Round-ups page, or by an envelope's
+   page while round-ups are on. */
+/* The rule. The same three lines live in Roundups.gs and _shared/roundups.ts; tests/roundup_vectors.json runs against all. */
+function roundupCents(amountCents, multiplier, wholeDollarCents){
+  var rem = Math.abs(amountCents) % 100;
+  return (rem===0 ? wholeDollarCents : 100-rem) * multiplier;
+}
+function roundSet_(){ var r = state.boot && state.boot.roundups; return (r && typeof r==='object') ? r : null; }
+function roundOn_(){ var r = roundSet_(); return !!(r && r.on===true); }
+function roundIn_(list, id){ return (list||[]).indexOf(id)!==-1; }
+/* An envelope that can round up at all: Expense, not where the money goes, not left out of Budget health. */
+function roundListed_(e){
+  var r = roundSet_();
+  return !!(r && e && e.type==='Expense' && e.id!==r.envelopeId && !roundIn_(r.never, e.id));
+}
+function roundGives_(id){ var e = findEnv(id); return roundListed_(e) && !roundIn_(roundSet_().off, id); }
+function roundGroups_(){
+  return ((state.boot && state.boot.groups)||[]).map(function(g){
+    return { name:g.name, envelopes:(g.envelopes||[]).filter(roundListed_) };
+  }).filter(function(g){ return g.envelopes.length; });
+}
+function roundDestOk_(id){ var e = id ? findEnv(id) : null; return !!(e && e.type==='Expense' && !roundIn_((roundSet_()||{}).never, id)); }
+function roundDestName_(){
+  var id = (roundSet_()||{}).envelopeId; if(!id) return '';
+  var e = findEnv(id); if(e) return e.name;
+  var n = envName(id); return n && n!==id ? n : 'Round-ups';
+}
+/* The Inbox card's one line. null = nothing to say. */
+function roundLineOf_(t){
+  var r = roundSet_();
+  if(!roundOn_() || !r.envelopeId || !t) return null;
+  var total = cents(t.amount);
+  if(total >= 0) return null;
+  if(t.preStart && !preStartOn_(t)) return null;   // recorded only: not spending
+  var cid = inboxId_(t), sp = state.split[cid], up = roundupCents(total, r.multiplier, r.wholeDollar);
+  var amt = function(){ return money(up/100); };
+  if(sp && sp.on){
+    if(!splitReady(t.amount, sp.lines)) return null;   // still being typed: say nothing yet
+    var best = null, most = 0;
+    sp.lines.forEach(function(l){
+      var c = Math.abs(cents(splitAmt(t.amount, l.amount)));
+      if(roundGives_(l.envelopeId) && c > most){ best = l.envelopeId; most = c; }   // a tie: the first line
+    });
+    if(!best) return { on:false, text:'No line of this split rounds up' };
+    return up ? { on:true, text:'Rounds up '+amt()+', taken from '+findEnv(best).name } : { on:false, text:'A whole dollar amount: nothing to round up' };
+  }
+  var e = findEnv(inboxEnvOf_(t));
+  if(!e || e.type!=='Expense') return null;
+  if(!roundGives_(e.id)) return { on:false, text:e.name+' does not round up' };
+  return up ? { on:true, text:'Rounds up '+amt()+' to '+roundDestName_() } : { on:false, text:'A whole dollar amount: nothing to round up' };
+}
+function roundLineHtml_(t){
+  state.roundDrawn = roundSet_();
+  if(!roundOn_() || !t || !(t.amount < 0)) return '';
+  var l = roundLineOf_(t);
+  return '<div class="roundln'+(l && l.on ? ' on' : '')+'">'+(l ? esc(l.text) : '')+'</div>';
+}
+/* Typing in a split does not redraw the card (the cursor stays put), so the line is changed in place. */
+function roundLineLive_(el, cid){
+  if(!roundOn_()) return;
+  var host = el.closest('.txncard'), ln = host && host.querySelector('.roundln'), l = ln ? roundLineOf_(inboxFind_(cid)) : null;
+  if(ln){ ln.textContent = l ? l.text : ''; ln.classList.toggle('on', !!(l && l.on)); }
+}
+/* Activity: what a round-up row is, from its source: '' | 'up' | 'return' | 'undo'. */
+function roundSrc_(t){
+  var m = /^roundup(-return|-undo)?(:|$)/.exec(String((t && t.source)||''));
+  return !m ? '' : m[1] ? m[1].slice(1) : 'up';
+}
+function roundRowDesc_(t, kind){
+  var h = kind==='undo' ? 'Round-ups undone' : 'Round-ups returned';
+  if(t.amount > 0 || !t.cpName) return h;
+  return h+(kind==='undo' ? ', back to ' : ' to ')+(t.cpId ? '<span class="click nm" data-act="env-open" data-arg="'+esc(t.cpId)+'">'+esc(t.cpName)+'</span>' : esc(t.cpName));
+}
+
+/* ---- saving: one call, one at a time ----
+   The switch moves at once (state + screen). While a save is on its way, further taps collect into the NEXT one, so
+   off-on-off is never refused as "already saving". A save that fails puts everything back to what the server last had. */
+function roundWith_(r, p){
+  var o = { on:r.on===true, envelopeId:r.envelopeId||'', multiplier:r.multiplier||1, wholeDollar:r.wholeDollar||0, off:(r.off||[]).slice(), never:(r.never||[]).slice() };
+  ['on','envelopeId','multiplier','wholeDollar'].forEach(function(k){ if(p[k]!==undefined) o[k] = p[k]; });
+  o.off = o.off.filter(function(id){ return !roundIn_(p.setOn, id); });
+  (p.setOff||[]).forEach(function(id){ if(!roundIn_(o.off, id)) o.off.push(id); });
+  return o;
+}
+function roundMerge_(a, b){
+  var o = {}, k; a = a||{};
+  for(k in a) o[k] = a[k];
+  for(k in b) if(k!=='setOff' && k!=='setOn') o[k] = b[k];
+  var join = function(x, y, not){ return (x||[]).filter(function(id){ return !roundIn_(not, id) && !roundIn_(y, id); }).concat(y||[]); };
+  var off = join(a.setOff, b.setOff, b.setOn), on = join(a.setOn, b.setOn, b.setOff);
+  delete o.setOff; delete o.setOn;
+  if(off.length) o.setOff = off;
+  if(on.length) o.setOn = on;
+  return o;
+}
+function roundSave_(patch, say){
+  var cur = roundSet_(); if(!cur) return;
+  if(!state.roundBase) state.roundBase = cur;
+  state.roundNext = roundMerge_(state.roundNext, patch);
+  if(say) state.roundSay = say;
+  state.boot.roundups = roundWith_(cur, patch);
+  roundPaint_();
+  roundSend_();
+}
+function roundSend_(){
+  if(state.roundNow || !state.roundNext) return;
+  var p = state.roundNow = state.roundNext;
+  state.roundNext = null;
+  run('apiSetRoundupSettings', p).then(function(r){
+    var ans = r && r.roundups;
+    state.roundNow = null; state.roundSavedAt = Date.now();
+    state.roundBase = (ans && typeof ans==='object' && typeof ans.on==='boolean') ? ans : roundWith_(state.roundBase, p);
+    if(!state.boot) return;
+    if(state.roundNext){ state.boot.roundups = roundWith_(state.roundBase, state.roundNext); roundSend_(); return; }
+    var say = state.roundSay; state.roundSay = '';
+    state.boot.roundups = state.roundBase; state.roundBase = null;
+    saveSnapshot_();
+    if(p.on!==undefined){ state.roundTot = null; if(state.view==='roundups') roundTotLoad_(true); }   // on / off changes what the totals say
+    roundPaint_();
+    toast(say || 'Saved ✓');
+  }).catch(function(e){
+    state.roundNow = null; state.roundNext = null; state.roundSay = ''; state.roundSavedAt = 0;
+    if(state.boot && state.roundBase) state.boot.roundups = state.roundBase;
+    state.roundBase = null;
+    if(!state.boot) return;
+    roundPaint_();
+    toast('⚠ Put back as it was: '+(e && e.message || e));
+    refreshBootSoon_();   // an answer that got lost may still have saved: ask what the server has
+  });
+}
+/* Whatever of round-ups is on screen, drawn again from state. An open form on the envelope's page is left alone. */
+function roundPaint_(){
+  if(!state.boot) return;
+  if(state.view==='roundups') drawRoundups_();
+  else if(state.view==='roundenvs') drawRoundEnvs_();
+  else if(state.view==='envdetail') roundEnvRowDraw_();
+  else if(state.view==='inbox' && state.inbox && !userBusy() && JSON.stringify(state.roundDrawn)!==JSON.stringify(roundSet_())) drawInbox();
+}
+
+/* ---- this month's totals (apiRoundups) ---- */
+var ROUND_TOT_MS_ = 60000;
+function roundTotLoad_(force){
+  var t = state.roundTot;
+  if(state.roundTotLoading || (!force && t && Date.now()-t.at < ROUND_TOT_MS_)) return;
+  state.roundTotLoading = true;
+  run('apiRoundups', {}).then(function(r){
+    state.roundTotLoading = false; state.roundTot = { at:Date.now(), data:r||{} };
+    roundPaint_();
+  }).catch(function(e){
+    state.roundTotLoading = false; state.roundTot = { at:Date.now(), data:(t && t.data)||null, err:String(e && e.message || e) };
+    roundPaint_();
+  });
+}
+function roundEnvMonth_(id){
+  var d = state.roundTot && state.roundTot.data; if(!d) return null;
+  var hit = (d.byEnvelope||[]).filter(function(x){ return x && x.envelopeId===id; })[0];
+  return hit ? { cents:Number(hit.cents)||0, count:Number(hit.count)||0 } : { cents:0, count:0 };
+}
+function roundN_(n){ return n+' purchase'+(n===1?'':'s'); }
+
+/* ---- the pages ---- */
+function roundSwitch_(act, arg, on, words, sub, label, dis){
+  return '<button class="ibxswrow roundsw" role="switch" aria-checked="'+(on?'true':'false')+'"'+(dis?' aria-disabled="true"':'')+' data-act="'+act+'" data-arg="'+esc(arg)+'"'+
+    (label ? ' aria-label="'+esc(label)+'"' : '')+'><span class="ol">'+words+(sub ? '<span class="sub">'+sub+'</span>' : '')+'</span>'+
+    '<span class="ibxsw'+(on?' on':'')+'" aria-hidden="true"></span></button>';
+}
+/* Draw a Round-ups page and keep the person's place: the control they pressed has focus again after the redraw. */
+function roundDraw_(h){
+  var a = document.activeElement, act = a && a.getAttribute ? a.getAttribute('data-act') : '', arg = act ? a.getAttribute('data-arg') : '';
+  $('#shell').innerHTML = h;
+  if(/^round-/.test(act||'')) roundFocus_(act, arg);
+}
+function roundFocus_(act, arg){
+  $all('[data-act="'+act+'"]').some(function(b){ return (arg==null || b.getAttribute('data-arg')===arg) && focusSafe_(b, { preventScroll:true }); });
+}
+function roundPaused_(){
+  var a = state.boot && state.boot.attention && state.boot.attention.roundups;
+  return !!(roundOn_() && a && a.paused && !roundDestOk_(roundSet_().envelopeId));
+}
+function roundBanner_(){
+  if(!roundPaused_()) return '';
+  return '<div class="dtile" style="border-color:var(--amber);margin-bottom:10px"><div class="dlbl" style="color:var(--amber)">⚠ Round-ups are paused</div>'+
+    '<div class="dsub" style="margin-top:6px">The envelope they went to can’t take them any more. Pick another and they carry on.</div>'+
+    '<div class="actions" style="margin-top:10px"><button class="btn sm" data-act="goview" data-arg="roundups">Pick an envelope</button></div></div>';
+}
+function roundNotYet_(title){
+  return '<button class="backlink" data-act="goview" data-arg="settings">‹ Settings</button><h2 class="viewtitle">'+title+'</h2>'+
+    '<div class="empty">Round-ups can’t be shown yet.<div class="actions" style="justify-content:center;margin-top:10px"><button class="btn sm" data-act="round-ask">Try again</button></div></div>';
+}
+function renderRoundups(){ drawRoundups_(); if(roundSet_()) roundTotLoad_(); }
+function drawRoundups_(){
+  var r = roundSet_();
+  if(!r){ roundDraw_(roundNotYet_('Round-ups')); return; }
+  var dest = roundDestName_(), all = 0, n = 0;
+  roundGroups_().forEach(function(g){ g.envelopes.forEach(function(e){ all++; if(!roundIn_(r.off, e.id)) n++; }); });
+  var h = '<button class="backlink" data-act="goview" data-arg="settings">‹ Settings</button><h2 class="viewtitle">Round-ups</h2>'+
+    '<div class="note" style="padding:4px 0 14px">Each purchase you approve rounds up to the next dollar. The change moves from the envelope you spent from into one envelope you choose.</div>';
+  if(roundPaused_()) h += '<div class="card" style="padding:12px 16px;margin-bottom:12px" role="status">⚠ <b>Round-ups are paused.</b> The envelope they went to can’t take them any more. Pick another below.</div>';
+  h += '<div class="card"><div class="roundrow">'+
+    roundSwitch_('round-on', '', r.on, 'Round up my spending', r.on ? 'On for purchases you approve from now on' : r.envelopeId ? 'Off until you switch it on here' : 'Choose where the change goes first, just below', '', !r.on && !r.envelopeId)+'</div></div>';
+  var have = (state.picker||[]).some(function(e){ return String(e.name).trim().toLowerCase()==='round-ups'; });
+  h += '<div class="grp" style="margin-top:18px"><h3>Where it goes</h3><div class="card"><div class="roundrow"><span class="nm">Send round-ups to</span>'+
+    '<button class="pill'+(dest?' sugg':'')+'" data-act="round-dest" data-arg="">'+(dest ? esc(dest) : 'Choose envelope…')+' ›</button></div>'+
+    (r.envelopeId || have ? '' : '<div class="roundrow"><span class="nm">No envelope for it yet?</span><button class="btn ghost sm" data-act="round-create" data-arg=""'+(state.roundMaking?' disabled':'')+'>'+
+      (state.roundMaking ? 'Creating…' : 'Create a Round-ups envelope')+'</button></div>')+'</div></div>';
+  var pill = function(act, v, cur, words){ return '<button class="pill'+(v===cur?' sel':'')+'" aria-pressed="'+(v===cur?'true':'false')+'" data-act="'+act+'" data-arg="'+v+'">'+words+'</button>'; };
+  h += '<div class="grp" style="margin-top:18px"><h3>How much</h3><div class="card">'+
+    '<div class="roundrow col" role="group" aria-label="Multiply each round-up"><div class="nm">Multiply each round-up</div><div class="roundpills">'+
+      [1,2,5,10].map(function(m){ return pill('round-mult', m, r.multiplier, m+'x'); }).join('')+'</div></div>'+
+    '<div class="roundrow col" role="group" aria-label="A purchase that is already a whole dollar"><div class="nm">A purchase that is already a whole dollar</div><div class="roundpills">'+
+      pill('round-whole', 0, r.wholeDollar, 'Adds nothing')+pill('round-whole', 100, r.wholeDollar, 'Adds $1.00')+'</div></div></div></div>';
+  h += '<div class="grp" style="margin-top:18px"><h3>Which envelopes</h3><div class="card"><div class="roundrow"><button class="ibxswrow" data-act="goview" data-arg="roundenvs">'+
+    '<span class="ol">'+n+' of '+all+' envelopes round up<span class="sub">Fixed bills are a good thing to switch off</span></span><span class="go2" aria-hidden="true">›</span></button></div></div></div>';
+  var t = state.roundTot, m = t && t.data ? (t.data.month||{}) : null, c = m ? Number(m.cents)||0 : 0, k = m ? Number(m.count)||0 : 0;
+  if(!(m && !k && t.data.on===false))   // off: the server adds nothing up, so nothing is claimed
+    h += '<div class="grp" style="margin-top:18px"><h3>So far</h3><div class="card"><div class="roundrow">'+
+    (m ? '<span class="nm">This month<span class="sub">'+(k ? roundN_(k) : 'Nothing rounded up yet')+'</span></span><span class="amt">'+money(c/100)+'</span>'
+      : t && t.err ? '<span class="nm">Couldn’t load this month’s total</span><button class="btn ghost sm" data-act="round-total" data-arg="">Try again</button>'
+      : '<span class="nm">This month<span class="sub">Adding it up…</span></span>')+'</div></div></div>';
+  h += '<div class="note" style="padding:14px 4px">Money only moves between your envelopes; nothing leaves your bank. It happens about once an hour. A round-up can take an envelope below zero: switch that envelope off to stop it. '+
+    'A change here counts for purchases rounded from then on; nothing is taken back.</div>';
+  roundDraw_(h);
+}
+function renderRoundEnvs(){ drawRoundEnvs_(); }
+function drawRoundEnvs_(){
+  var r = roundSet_();
+  if(!r){ roundDraw_(roundNotYet_('Which envelopes round up')); return; }
+  var h = '<button class="backlink" data-act="goview" data-arg="roundups">‹ Round-ups</button><h2 class="viewtitle">Which envelopes round up</h2>'+
+    '<div class="note" style="padding:4px 0 14px">New envelopes start switched on. A change here counts from the next hourly update.</div>';
+  var gs = roundGroups_();
+  if(!gs.length) h += '<div class="empty">No envelopes that can round up yet.</div>';
+  gs.forEach(function(g){
+    var on = g.envelopes.filter(function(e){ return !roundIn_(r.off, e.id); }).length, all = on===g.envelopes.length;
+    h += '<div class="card roundgrp"><div class="roundrow hd"><span class="nm">'+esc(g.name)+'<span class="sub">'+on+' of '+g.envelopes.length+'</span></span>'+
+      '<button class="btn ghost sm" data-act="round-group" data-arg="'+esc(g.name)+'" aria-label="'+esc((all?'Switch off':'Switch on')+' every envelope in '+g.name)+'">'+(all?'All off':'All on')+'</button></div>'+
+      g.envelopes.map(function(e){
+        return '<div class="roundrow">'+roundSwitch_('round-env', e.id, !roundIn_(r.off, e.id), esc(e.name)+(e.hidden?' · hidden':''), '', 'Round up '+e.name)+'</div>';
+      }).join('')+'</div>';
+  });
+  h += '<div class="note" style="padding:4px">Not listed, because they never round up: income and transfer envelopes, '+(r.envelopeId ? 'the envelope round-ups go to' : 'the envelope you choose for round-ups')+', and envelopes left out of Budget health.</div>';
+  roundDraw_(h);
+}
+/* The envelope's own page: one switch row, drawn on its own so a half-typed form above it is left alone. */
+function roundEnvRowIn_(e){
+  var on = !roundIn_(roundSet_().off, e.id), m = roundEnvMonth_(e.id);
+  var sub = !m ? '' : m.cents ? money(m.cents/100)+' sent to '+esc(roundDestName_())+' this month' : 'Nothing sent this month';
+  return roundSwitch_('round-env', e.id, on, 'Round up spending', sub, '');
+}
+function roundEnvRowHtml_(e){ return roundOn_() && roundListed_(e) ? '<div class="roundrow" id="roundEnvRow">'+roundEnvRowIn_(e)+'</div>' : ''; }
+function roundEnvRowDraw_(){
+  var e = state.envDetail && findEnv(state.envDetail.id), box = document.getElementById('roundEnvRow');
+  if(!box || !e || !roundOn_() || !roundListed_(e)) return;
+  var had = box.contains && box.contains(document.activeElement);
+  box.innerHTML = roundEnvRowIn_(e);
+  if(had) roundFocus_('round-env', e.id);
+}
+
+/* ---- taps ---- */
+function roundMaster_(){
+  var r = roundSet_(); if(!r) return;
+  if(!r.on && !r.envelopeId){ toast('Choose where round-ups go first.'); return; }
+  if(!r.on && findEnv(r.envelopeId) && !roundDestOk_(r.envelopeId)){ toast('Round-ups can’t go to '+roundDestName_()+' any more. Pick another envelope first.'); return; }
+  roundSave_({ on:!r.on }, r.on ? 'Round-ups are off. Nothing is taken back.' : 'Round-ups are on ✓ Purchases you approve from now on round up.');
+}
+function roundPicked_(id){
+  var r = roundSet_(); if(!r || r.envelopeId===id) return;
+  var e = findEnv(id) || (state.picker||[]).filter(function(x){ return x.id===id; })[0];
+  if(!e) return;
+  if(e.type!=='Expense'){ toast('Round-ups can’t go to '+e.name+'. Pick one that isn’t for income or transfers.'); return; }
+  if(roundIn_(r.never, id)){ toast('Round-ups can’t go to '+e.name+', because it is left out of Budget health.'); return; }
+  roundSave_({ envelopeId:id }, 'Round-ups go to '+e.name+' ✓');
+}
+function roundEnvToggle_(id){
+  var r = roundSet_(); if(!r) return;
+  roundSave_(roundIn_(r.off, id) ? { setOn:[id] } : { setOff:[id] });
+}
+function roundGroupToggle_(name){
+  var r = roundSet_(), g = roundGroups_().filter(function(x){ return x.name===name; })[0]; if(!r || !g) return;
+  var on = g.envelopes.filter(function(e){ return !roundIn_(r.off, e.id); }).map(function(e){ return e.id; });
+  if(on.length===g.envelopes.length) roundSave_({ setOff:on });
+  else roundSave_({ setOn:g.envelopes.map(function(e){ return e.id; }).filter(function(id){ return roundIn_(r.off, id); }) });
+}
+/* Only ever on a tap and a yes: a new envelope is also a new category in their Tiller sheet. */
+function roundCreate_(){
+  if(state.roundMaking || !roundSet_()) return;
+  var g = ((state.boot.groups||[]).filter(function(x){ return /saving/i.test(x.name); })[0]||{}).name || 'Savings';
+  confirmUi('Create an envelope called Round-ups in '+g+'? It becomes a category in your Tiller sheet too, like any new envelope.', 'Create').then(function(ok){
+    if(!ok || state.roundMaking) return;
+    state.roundMaking = true; roundPaint_();
+    run('apiCreateEnvelope', { name:'Round-ups', group:g, type:'Expense' }).then(function(r){
+      state.roundMaking = false;
+      if(!r || !r.id) throw new Error('The envelope was not created.');
+      pickerPatch_(r.id, { name:r.name||'Round-ups', group:r.group||g, type:r.type||'Expense' });
+      invalidateData(); refreshBootSoon_();
+      roundSave_({ envelopeId:r.id }, tillerCatNote('Round-ups envelope created ✓', r));
+    }).catch(function(e){ state.roundMaking = false; roundPaint_(); toast('⚠ '+(e && e.message || e)); });
+  });
+}
+
 /* ============================ about ============================ */
 function renderAbout(){
   var b = state.boot;
@@ -17352,6 +17693,7 @@ function renderHowTo(){
     B('<b>Rollover</b> — envelope balances carry forward forever. Grocery money you didn\u2019t spend this month is still yours next month.')+
     B('<b>Goal</b> \u2014 an envelope you\u2019re saving up in, with a number to reach and (if you like) a date. <b>Max</b> \u2014 a ceiling for an envelope; it can go over, and SBC suggests moving the extra.')+
     B('<b>Obligation</b> — a payment that leaves on its own: a card autopay, a mortgage, a car loan. Envelopes say the money is spoken for; an obligation says <i>which account</i> it leaves from, and when.')+
+    B('<b>Round-up</b> — the change between a purchase and the next dollar, moved into one envelope you choose. Off until you switch it on (<b>Settings → Round-ups</b>).')+
     B('<b>Tag</b> — a label that cuts across envelopes (“Myrtle Beach 2027”) so you can see what an event cost.')+
     B('<b>Moved to / Moved from / Funded from</b> — in an envelope\u2019s Activity, each money movement names the other envelope involved; tap the name to jump there.')+
     B('<b>Maintenance</b> — a page under Settings holding the tools for when something looks wrong: Reconcile to bank, Tiller sync, Reconcile accounts, Remove a transaction, Access, the sheet links.')+
@@ -17396,6 +17738,18 @@ function renderHowTo(){
     P('A goal is an envelope with a finish line. Open <b>Goals</b>, tap <b>+ New goal</b>, say <b>what for</b>, <b>how much</b> and \u2014 only if you want \u2014 <b>by when</b>. Leave the date blank and it\u2019s a <i>someday</i> goal: no deadline, no nagging, just a bar that fills as you fund it.')+
     P('The Goals page shows saved / target, the percent, and for a dated goal <b>$X/month to make it</b> plus <b>On track</b> or <b>Behind</b>. Behind gives you a month\u2019s grace, so it won\u2019t flip red the day before payday. Goal envelopes wear 🎯 in the Envelopes list and the nearest three sit on Home. <b>Reached \u2713</b> means spend it, or set a new number.')+
     PL('<b>Max</b> is the opposite tool: open an everyday envelope, <b>Set max</b>, and if it ever sits above that you see <i>\u201c$120 over max\u201d</i> on the row and under Needs attention. Tap it and Move opens with the amount filled in \u2014 you choose where it goes. SBC only points; it never moves your money. Caps show on the same Goals page wearing 🧱.'), {g:'tools'}),
+
+  S('🪙','Round-ups — saving the change',
+    P('Every purchase can round up to the next dollar. Spend $47.32 on groceries and the other $0.68, <b>the change</b>, moves from Groceries into one envelope you choose. The purchase keeps its real amount, and nothing leaves your bank: the money only changes envelopes.')+
+    B('<b>It is off until you switch it on</b>, at <b>Settings → Round-ups</b>. Choose where the change goes (or tap <b>Create a Round-ups envelope</b>), then turn on <b>Round up my spending</b>. If more than one person uses this budget, the switch is for all of you.')+
+    B('<b>Where the change comes from</b> — the envelope the purchase was filed to. It is taken even when that envelope is empty, so it <b>can take it below zero</b>. To stop that, switch that envelope off: open the envelope and tap <b>Round up spending</b>, or use <b>Which envelopes</b> on the Round-ups page (fixed bills are a good place to start).')+
+    B('<b>When</b> — about once an hour, not the moment you approve, and it can take up to an hour more to show. The Inbox card says what a purchase will add before you approve it. In the envelope\u2019s Activity all the change from one update is a single line marked <b>round-ups</b>.')+
+    B('<b>How much</b> — multiply each round-up by 2, 5 or 10. A purchase that is already a whole dollar adds nothing, unless you choose <b>Adds $1.00</b>.')+
+    B('<b>A split</b> rounds up once, on the whole purchase, from its largest line that rounds up.')+
+    B('<b>Changing a setting</b> counts from then on. Nothing is taken back, and purchases approved while round-ups were off stay as they are. <b>Filing an old purchase again</b> (moving it to another envelope, or splitting it) counts as a new approval, so it rounds up.')+
+    B('<b>Un-approve a purchase</b> and its change goes back at the next hourly update while round-ups are on, as its own line: <b>Round-ups returned</b>.')+
+    B('<b>To take one back:</b> <b>Settings → History &amp; undo</b>. Those purchases will not round up again.')+
+    PL('<b>Never rounds up:</b> income, refunds, transfers, purchases recorded only (from before your start date), the envelope the change goes to, and envelopes left out of Budget health.'), {g:'tools'}),
 
   S('🏦','Autopay — will the cash be in the right account?',
     P('Envelopes answer <i>“is this money spoken for?”</i> They say nothing about <b>which account</b> it is sitting in. You can be perfectly on budget and still bounce a card payment because the cash is in savings and the autopay hits checking.')+
@@ -17534,6 +17888,7 @@ function renderHowTo(){
     B('<b>Access</b> — who can sign in to <i>your</i> budget; add a partner\u2019s email here.')+
     B('<b>More</b> (phone) — the pages the five tabs have no room for: Transactions, Fund, Goals, Calendar, Accounts, Reports, and Settings. On a computer these all live in the left sidebar instead.')+
     B('<b>Sign-ins & activity</b> — every sign-in and who changed what (Settings → Records).')+
+    B('<b>Round-ups</b> — save the change from each purchase: where it goes, how much, and which envelopes take part (Settings → Set up).')+
     B('<b>Accounts in Budget health</b> — which account groups count as cash and debt for the honesty check (Settings → Set up).')+
     B('<b>Appearance</b> — Settings → Display. <b>Automatic</b> follows your phone or computer: dark when it is set to dark, light when it is not. Or pick <b>Light</b> or <b>Dark</b> to keep one. Each device keeps its own choice.')+
     PL('<b>Display density</b>, <b>Appearance</b>, <b>Seasonal decorations</b>, <b>Back up envelopes to Tiller</b> and the <b>Customize</b> button on Home are all cosmetic or belt-and-suspenders — none of them moves money.'), {g:'reference'}),
@@ -17653,7 +18008,9 @@ function doUndo(opId){
       try{ localStorage.removeItem(REPL_GONE_KEY); }catch(e){}   // v3.105.0
       state.inbox=null; state.rules=null;   // v3.79.0: an undone rule change must not show from cache
       invalidateData();
+      state.roundSavedAt = 0;   // Round-ups: the undone thing may be the very save bootMerge_ is still holding on to
       refreshBoot();
+      settingsMirrorRefresh_('apiUndo');   // in the background; never fails the undo
       renderHistory();
     }).catch(function(e){ actBusy('undo', false); toast('⚠ '+(e.message||e)); });
   });
@@ -17823,6 +18180,8 @@ function pickerPicked(envId){
     state.planEdit.lines[c.idx].envelopeId = envId; drawPlans();
   } else if(c.kind==='moveto'){
     if(state.move){ state.move.toId = envId; renderEnvDetail(); }
+  } else if(c.kind==='roundto'){   // Round-ups: where the change goes
+    roundPicked_(envId);
   } else if(c.kind==='regenv'){
     state.register.envelope = envId; renderTxns();
   } else if(c.kind==='regmove'){   // v3.110.0: Transactions → Move to another envelope…
@@ -17860,6 +18219,16 @@ document.addEventListener('click', function(ev){
     case 'buf-close': if(arg==='x' || ev.target===el) bufClose_(); break;
     case 'theme': themeApply_(arg, true); break;   // v3.110.0 (Task 4): Settings → Display → Appearance
     case 'budget-save': budgetSettingsSave_(); break;   // v3.93.0
+    /* Round-ups */
+    case 'round-on': roundMaster_(); break;
+    case 'round-dest': openPicker({ kind:'roundto', key:'x', idx:0 }); break;
+    case 'round-create': roundCreate_(); break;
+    case 'round-mult': if(roundSet_() && roundSet_().multiplier!==Number(arg)) roundSave_({ multiplier:Number(arg) }); break;
+    case 'round-whole': if(roundSet_() && roundSet_().wholeDollar!==Number(arg)) roundSave_({ wholeDollar:Number(arg) }); break;
+    case 'round-env': roundEnvToggle_(arg); break;
+    case 'round-group': roundGroupToggle_(arg); break;
+    case 'round-total': state.roundTot = null; roundTotLoad_(true); roundPaint_(); break;
+    case 'round-ask': toast('Asking again…'); refreshBootSoon_(); break;
     /* v3.85.0 — Wealth */
     case 'wealth-tab': wealthGo_(arg); break;
     case 'wealth-range': state.wealthRange = arg; drawWealth_(); break;   // v3.86.0
@@ -18349,6 +18718,7 @@ document.addEventListener('input', function(ev){
         var lfx = splitLeft_(total, lines);   // Task 6 (L5): cents, or a plain word about three decimals
         var lf=foot.querySelector('.splitfoot .left');
         if(lf){ lf.textContent = lfx.text; lf.classList.toggle('bad', lfx.bad); }
+        if(kind==='inbox') roundLineLive_(el, key);   // Round-ups
         // refresh action buttons enabled state
         // v3.97.3: + .rexpand - on the DESKTOP Transactions table the split
         // editor and its Save button live in a .rexpand under the row, not in
@@ -18463,6 +18833,7 @@ SBC.markMirrorDirty_ = markMirrorDirty_; SBC.clearMirrorDirty_ = clearMirrorDirt
 SBC.mirrorDirty_ = mirrorDirty_;
 SBC.boot = boot; SBC.prewarm = prewarm; SBC.dashFetchDash = dashFetchDash;   // v3.83.0
 SBC.cssVar_ = cssVar_;
+SBC.roundupCents = roundupCents; SBC.roundLineOf_ = roundLineOf_; SBC.roundLineHtml_ = roundLineHtml_; SBC.roundEnvRowHtml_ = roundEnvRowHtml_; SBC.roundSrc_ = roundSrc_; SBC.roundRowDesc_ = roundRowDesc_; SBC.roundWith_ = roundWith_; SBC.roundMerge_ = roundMerge_; SBC.roundSave_ = roundSave_; SBC.roundBanner_ = roundBanner_; SBC.renderRoundups = renderRoundups; SBC.renderRoundEnvs = renderRoundEnvs;   // Round-ups
 /* v3.70.0: the Budget health card is what lied on 9/10/26, so it gets a seam.
    Tests feed it a health payload and read the rendered HTML back — the WORDING
    is the behaviour here, and regex-scraping index.html would only pin the
