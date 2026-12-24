@@ -2218,11 +2218,11 @@ function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)
    CFG.APP_VERSION (server). About shows both; a mismatch means one side of
    the two-sided deploy didn't take. */
 var OPERATOR_EMAIL_ = 'sbc-money-support@theaubuchonfamily.com';   // v3.102.7: where the app says to write (same as start.html / privacy.html)
-var FE_VERSION = 'v3.125.0';
+var FE_VERSION = 'v3.125.1';
 // v3.78.7: FE_VERSION + a build stamp. Both are written from the VERSION file by
 // deploy/set-version.mjs (release.ps1 runs it with --release) - never hand-edit.
 // About prints it; sw.js carries the same value and names its cache after it.
-var BUILD_ID = 'v3.125.0+20261223.2006';
+var BUILD_ID = 'v3.125.1+20261223.2040';
 /* v3.22: also escape quotes — esc() output is used inside double-quoted HTML
    attributes everywhere (value="…", data-arg="…"), so a `"` in an account or
    envelope name broke out of the attribute (sheet-data injection + broken UI). */
@@ -3302,7 +3302,7 @@ $all('nav.tabs button').forEach(function(b){
    the same reason Transactions was: the phone had nowhere else to put it. It
    now sits in the Money group of the sidebar AND on More. */
 var SETTINGS_VIEWS = ['settings','maint','sync','history','about','healthset','admin',
-  'removetxn','reconcile','howto','activity','personal','rules','notify','budgetset','roundups','roundenvs'];   // Round-ups: +roundups, roundenvs   // v3.79.0: +rules   // v3.80.0: +notify   // v3.93.0: +budgetset
+  'removetxn','reconcile','howto','activity','personal','rules','notify','budgetset','roundups','roundenvs','nicknames'];   // v3.125.1: +nicknames   // Round-ups: +roundups, roundenvs   // v3.79.0: +rules   // v3.80.0: +notify   // v3.93.0: +budgetset
 var MORE_VIEWS = ['txns','fund','goals','calendar','accounts','reports'];   // v3.119.0: Calendar took Obligations' place (go('obligations') opens it)   // v3.91.0: Wealth moved INTO Reports (Scott 10/1)   // v3.85.0: +wealth   // v3.75.0: +goals   // v3.72.2: swapped with the tab bar
 var goReplaying_ = false;
 function goPushHistory_(view){
@@ -4896,7 +4896,7 @@ function render(){
     try{ rptChart.destroy(); }catch(e){} rptChart=null;
   }
   var shell = $('#shell');
-  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' || state.view==='roundups' || state.view==='roundenvs' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
+  shell.className = 'shell' + (['inbox','fund','more','settings','maint','admin','removetxn','reconcile','history','envelopes','envdetail','about','healthset','howto','activity','personal','goals'].indexOf(state.view)!==-1 || state.view==='whatsnew' || state.view==='rules' || state.view==='notify' || state.view==='budgetset' || state.view==='roundups' || state.view==='roundenvs' || state.view==='nicknames' ? ' narrow':'');   // v3.79.0: +rules   // v3.80.0: +notify
   if(state.view==='dash') renderDash();
   else if(state.view==='inbox') renderInbox();
   else if(state.view==='fund') renderFund();
@@ -4920,6 +4920,7 @@ function render(){
   else if(state.view==='roundenvs') renderRoundEnvs();
   else if(state.view==='personal') renderPersonal();     // v3.57.3
   else if(state.view==='rules') renderRules();           // v3.79.0
+  else if(state.view==='nicknames') renderNicknames();   // v3.125.1
   else if(state.view==='notify') renderNotify();         // v3.80.0
   else if(state.view==='calendar') renderCalendar();   // v3.119.0 (Obligations is its Bills & payments section)
   else if(state.view==='goals') renderGoals();          // v3.75.0
@@ -10096,6 +10097,7 @@ function nickRedraw_(){
     else if(v==='inbox'){ if(state.inbox) drawInbox(); }
     else if(v==='dash') renderDash();
     else if(v==='settings') renderSettings();
+    else if(v==='nicknames') renderNicknames();   // v3.125.1
     else if(v==='reports'){ if(state.reportData && !state.reportLoading && !state.reportErr) renderReports(); }
     else if(v==='calendar'){ if(document.getElementById('calBody')) calHoldScroll_(calDrawBody_); aheadDraw_(); }
     if(spentOn_()) spentDraw_();
@@ -10226,10 +10228,21 @@ function nickApply_(n, a){
     if(n.map[k]){ delete n.map[k]; n.list = n.list.filter(function(x){ return x.key!==k; }); }
   }
 }
-/* Settings: every nickname, its bank text, Change / Remove. Nothing when there is none. */
+/* v3.125.1: the Settings row shows unless this person's database is known not to have nicknames */
+function nickRowOk_(){ var n = nickMine_(); return !!(nickServerOk_() && !(n && n.setup===false)); }
+/* v3.125.1 (Scott 12/23: "nicknames need to be nested somewhere under settings"): Settings -> Nicknames, its own page */
+function renderNicknames(){
+  nickLoad_();
+  var n = nickMine_(), body = nickSettingsHtml_();
+  if(!body) body = (n && n.flight) ? '<div class="spin"></div>'
+    : '<p class="nkhint">'+(nickReady_() ? 'No nicknames yet. Give one from a transaction\u2019s \u22ef or its detail. It shows in SBC Money only, next to the bank\u2019s own name.' : 'Nicknames can\u2019t be shown just now.')+'</p>';
+  $('#shell').innerHTML = '<button class="backlink" data-act="goview" data-arg="settings">\u2039 Settings</button>'+
+    '<h2 class="viewtitle">Nicknames</h2>'+body;
+}
+/* Settings -> Nicknames: every nickname, its bank text, Change / Remove. Nothing when there is none. */
 function nickSettingsHtml_(){
   var n = nickMine_(); if(!n || !n.list.length || !nickReady_()) return '';
-  return settingsSectionLabel('NICKNAMES')+'<div class="card morelist nicklist" tabindex="-1">'+n.list.map(function(e, i){
+  return '<div class="card morelist nicklist" tabindex="-1">'+n.list.map(function(e, i){
     return '<div class="envrow nkrow"><span class="nm hasnk"><span class="nk">'+esc(e.nickname)+'</span><span class="nkog">'+esc(e.sample || '')+'</span></span>'+
       '<span class="nkbtns"><button class="btn ghost sm" data-act="nick-edit" data-arg="set|'+i+'" aria-label="Change the nickname '+esc(e.nickname)+'">Change</button>'+
       '<button class="btn ghost sm" data-act="nick-remove-set" data-arg="'+i+'" aria-label="Remove the nickname '+esc(e.nickname)+'"'+(state.nickBusy ? ' disabled' : '')+'>Remove</button></span></div>';
@@ -13946,13 +13959,14 @@ function renderSettings(){
     ['roundups','Round-ups'],
     ['healthset','Accounts in Budget health'],   // v3.109.0 (Task 6): was "Health settings"
     ['rules','Suggestion rules'],            // v3.79.0 — see + edit "Always suggest this"
+  ].concat(nickRowOk_() ? [['nicknames','Nicknames']] : []).concat([   // v3.125.1 (Scott 12/23): its own page, beside the other page about how transactions are named and filed
     ['notify','Notifications'],              // v3.80.0
     ['personal','Personal information'],
-    ['admin','Account & privacy']]);        // v3.102.7 (was Maintenance -> "Access (who can sign in)")
+    ['admin','Account & privacy']]));        // v3.102.7 (was Maintenance -> "Access (who can sign in)")
   h += settingsSectionLabel('RECORDS')+settingsList([
     ['history','History & undo'],
     ['activity','Sign-ins & activity']]);
-  nickLoad_(); h += nickSettingsHtml_();   // v3.123.0 (lane ALIAS): every nickname, with Change / Remove (nothing when there is none)
+  nickLoad_();   // v3.123.0 (lane ALIAS); v3.125.1: the list moved to its own page (renderNicknames) - this read only settles whether the row shows
   h += densityControl();                                   // emits its own DISPLAY label
   h += '<div class="card morelist" style="margin-top:14px">'+seasonControl()+'</div>';
   h += settingsSectionLabel('APP')+settingsList([
@@ -13971,6 +13985,9 @@ function renderSettings(){
    on Settings until this page is opened on this device. Add an entry with every
    release that changes something a person can see. */
 var WHATS_NEW = [
+  { v:'v3.125.1', d:'Dec 23, 2026', items:[
+    'Nicknames have their own page now: Settings \u2192 Nicknames.',
+    'Round-ups: when you choose where round-ups go, the list has \uFF0B New envelope\u2026 so you can make one on the spot and name it yourself.' ]},
   { v:'v3.125.0', d:'Dec 23, 2026', items:[
     'New: Round-ups. Each purchase you approve can round up to the next dollar, and the change moves into one envelope you choose. It is off until you switch it on under Settings \u2192 Round-ups.',
     'Round-ups: the change comes out of the envelope the purchase was filed to, about once an hour, and can take it below zero. Switch off any envelope that should not take part. The Inbox shows what a purchase will add before you approve it. Nothing leaves your bank.' ]},
@@ -16358,7 +16375,7 @@ function forgetPerson_(){
   state.prestartDef = null; state.prestartAsking = null;   // v3.109.0 (Task 9)
   state.rulesFromSheetUntil = 0;
   spentForget_();   // v3.114.0 (lane SPENT): where this person's money went is theirs
-  state.roundTot = null; state.roundBase = null; state.roundNow = null; state.roundNext = null; state.roundSay = ''; state.roundSavedAt = 0; state.roundDrawn = null; state.roundMaking = false;   // Round-ups
+  state.roundNew = null; state.roundTot = null; state.roundBase = null; state.roundNow = null; state.roundNext = null; state.roundSay = ''; state.roundSavedAt = 0; state.roundDrawn = null; state.roundMaking = false;   // Round-ups
   // v3.119.0 (lane CAL-UI, design 9.2 row 3 / 9.4): Obligations' list and half-filled form were never cleared - after Log
   // out the next person on this browser saw the last person's obligation rows until the server answered. The Calendar
   // holds this person's months, paydays, day sheet and Month | List choice (sbcCalView is in PERSON_KEYS_): all go.
@@ -17455,9 +17472,10 @@ function roundNotYet_(title){
   return '<button class="backlink" data-act="goview" data-arg="settings">‹ Settings</button><h2 class="viewtitle">'+title+'</h2>'+
     '<div class="empty">Round-ups can’t be shown yet.<div class="actions" style="justify-content:center;margin-top:10px"><button class="btn sm" data-act="round-ask">Try again</button></div></div>';
 }
-function renderRoundups(){ drawRoundups_(); if(roundSet_()) roundTotLoad_(); }
+function renderRoundups(){ if(!state.roundMaking) state.roundNew = null; drawRoundups_(); if(roundSet_()) roundTotLoad_(); }
 function drawRoundups_(){
   var r = roundSet_();
+  roundNewKeep_();   // v3.125.1: a redraw must not lose what is typed in the new-envelope form
   if(!r){ roundDraw_(roundNotYet_('Round-ups')); return; }
   var dest = roundDestName_(), all = 0, n = 0;
   roundGroups_().forEach(function(g){ g.envelopes.forEach(function(e){ all++; if(!roundIn_(r.off, e.id)) n++; }); });
@@ -17469,8 +17487,7 @@ function drawRoundups_(){
   var have = (state.picker||[]).some(function(e){ return String(e.name).trim().toLowerCase()==='round-ups'; });
   h += '<div class="grp" style="margin-top:18px"><h3>Where it goes</h3><div class="card"><div class="roundrow"><span class="nm">Send round-ups to</span>'+
     '<button class="pill'+(dest?' sugg':'')+'" data-act="round-dest" data-arg="">'+(dest ? esc(dest) : 'Choose envelope…')+' ›</button></div>'+
-    (r.envelopeId || have ? '' : '<div class="roundrow"><span class="nm">No envelope for it yet?</span><button class="btn ghost sm" data-act="round-create" data-arg=""'+(state.roundMaking?' disabled':'')+'>'+
-      (state.roundMaking ? 'Creating…' : 'Create a Round-ups envelope')+'</button></div>')+'</div></div>';
+    (state.roundNew ? roundNewHtml_() : (r.envelopeId || have ? '' : '<div class="roundrow"><span class="nm">No envelope for it yet?</span><button class="btn ghost sm" data-act="round-create" data-arg="">Create a Round-ups envelope</button></div>'))+'</div></div>';
   var pill = function(act, v, cur, words){ return '<button class="pill'+(v===cur?' sel':'')+'" aria-pressed="'+(v===cur?'true':'false')+'" data-act="'+act+'" data-arg="'+v+'">'+words+'</button>'; };
   h += '<div class="grp" style="margin-top:18px"><h3>How much</h3><div class="card">'+
     '<div class="roundrow col" role="group" aria-label="Multiply each round-up"><div class="nm">Multiply each round-up</div><div class="roundpills">'+
@@ -17548,21 +17565,51 @@ function roundGroupToggle_(name){
   if(on.length===g.envelopes.length) roundSave_({ setOff:on });
   else roundSave_({ setOn:g.envelopes.map(function(e){ return e.id; }).filter(function(id){ return roundIn_(r.off, id); }) });
 }
-/* Only ever on a tap and a yes: a new envelope is also a new category in their Tiller sheet. */
-function roundCreate_(){
-  if(state.roundMaking || !roundSet_()) return;
-  var g = ((state.boot.groups||[]).filter(function(x){ return /saving/i.test(x.name); })[0]||{}).name || 'Savings';
-  confirmUi('Create an envelope called Round-ups in '+g+'? It becomes a category in your Tiller sheet too, like any new envelope.', 'Create').then(function(ok){
-    if(!ok || state.roundMaking) return;
-    state.roundMaking = true; roundPaint_();
-    run('apiCreateEnvelope', { name:'Round-ups', group:g, type:'Expense' }).then(function(r){
-      state.roundMaking = false;
-      if(!r || !r.id) throw new Error('The envelope was not created.');
-      pickerPatch_(r.id, { name:r.name||'Round-ups', group:r.group||g, type:r.type||'Expense' });
-      invalidateData(); refreshBootSoon_();
-      roundSave_({ envelopeId:r.id }, tillerCatNote('Round-ups envelope created ✓', r));
-    }).catch(function(e){ state.roundMaking = false; roundPaint_(); toast('⚠ '+(e && e.message || e)); });
-  });
+/* v3.125.1 (Scott 12/23: "i should be able to create a new envelope when I choose where to send round ups").
+   A small form on the Round-ups page, opened from the envelope list (New envelope...) or the shortcut row: the person
+   names it and picks its group. Only ever on a tap of Create: a new envelope is also a new category in their Tiller sheet. */
+function roundNewGroup_(){ return ((state.boot.groups||[]).filter(function(x){ return /saving/i.test(x.name); })[0]||{}).name || 'Savings'; }
+function roundNewOpen_(name){
+  if(!roundSet_() || state.roundMaking) return;
+  if(state.pickCtx) closePicker();
+  var taken = (state.picker||[]).some(function(e){ return String(e.name).trim().toLowerCase()==='round-ups'; });
+  state.roundNew = { name: name!=null ? name : (taken ? '' : 'Round-ups'), group: roundNewGroup_(), err:'' };
+  drawRoundups_();
+  try{ var el = $('#rnName'); if(el) focusSafe_(el); }catch(z){}
+}
+function roundCreate_(){ roundNewOpen_('Round-ups'); }
+function roundNewKeep_(){
+  var n = state.roundNew; if(!n) return;
+  try{ var a = $('#rnName'), b = $('#rnGroup'); if(a && a.tagName==='INPUT') n.name = String(a.value||''); if(b && b.tagName==='INPUT') n.group = String(b.value||''); }catch(z){}
+}
+function roundNewHtml_(){
+  var n = state.roundNew, busy = !!state.roundMaking, groups = (state.boot.groups||[]).map(function(g){ return g.name; });
+  return '<div class="plform" style="padding:14px 16px 16px;border-top:1px solid var(--line)">'+
+    '<div class="formrow"><label for="rnName">New envelope</label><input type="text" id="rnName" maxlength="60" value="'+esc(n.name||'')+'" placeholder="e.g. Round-ups"'+(busy?' disabled':'')+'></div>'+
+    '<div class="formrow"><label for="rnGroup">Group</label><input type="text" id="rnGroup" list="rnGroupList" maxlength="60" value="'+esc(n.group||'')+'" placeholder="e.g. Savings"'+(busy?' disabled':'')+'>'+
+    '<datalist id="rnGroupList">'+groups.map(function(g){ return '<option value="'+esc(g)+'">'; }).join('')+'</datalist></div>'+
+    '<div class="note" style="padding:2px 0 10px">It becomes a category in your Tiller sheet too, like any new envelope, and round-ups will go to it.</div>'+
+    (n.err ? '<div class="note" role="alert" style="padding:0 0 10px;color:var(--bad,#b42318)">'+esc(n.err)+'</div>' : '')+
+    '<div class="actions"><button class="btn" data-act="round-new-save" data-arg=""'+(busy?' disabled':'')+'>'+(busy ? 'Creating\u2026' : 'Create')+'</button>'+
+    '<button class="btn ghost" data-act="round-new-cancel" data-arg=""'+(busy?' disabled':'')+'>Cancel</button></div></div>';
+}
+function roundNewCancel_(){ if(state.roundMaking) return; state.roundNew = null; drawRoundups_(); roundFocus_('round-dest'); }
+function roundNewSave_(){
+  var n = state.roundNew; if(!n || state.roundMaking || !roundSet_()) return;
+  roundNewKeep_();
+  var name = String(n.name||'').trim(), g = String(n.group||'').trim() || roundNewGroup_();
+  var dup = (state.picker||[]).filter(function(e){ return String(e.name).trim().toLowerCase()===name.toLowerCase(); })[0];
+  if(!name){ n.err = 'Give the envelope a name.'; drawRoundups_(); return; }
+  if(dup){ n.err = 'There is already an envelope called '+dup.name+'. Cancel and pick it from the list.'; drawRoundups_(); return; }
+  n.err = ''; state.roundMaking = true; roundPaint_();
+  run('apiCreateEnvelope', { name:name, group:g, type:'Expense' }).then(function(r){
+    state.roundMaking = false;
+    if(!r || !r.id) throw new Error('The envelope was not created.');
+    state.roundNew = null;
+    pickerPatch_(r.id, { name:r.name||name, group:r.group||g, type:r.type||'Expense' });
+    invalidateData(); refreshBootSoon_();
+    roundSave_({ envelopeId:r.id }, tillerCatNote((r.name||name)+' envelope created \u2713', r));
+  }).catch(function(e){ state.roundMaking = false; if(state.roundNew) state.roundNew.err = String(e && e.message || e); roundPaint_(); if(!state.roundNew) toast('\u26a0 '+(e && e.message || e)); });
 }
 
 /* ============================ about ============================ */
@@ -17741,7 +17788,7 @@ function renderHowTo(){
 
   S('🪙','Round-ups — saving the change',
     P('Every purchase can round up to the next dollar. Spend $47.32 on groceries and the other $0.68, <b>the change</b>, moves from Groceries into one envelope you choose. The purchase keeps its real amount, and nothing leaves your bank: the money only changes envelopes.')+
-    B('<b>It is off until you switch it on</b>, at <b>Settings → Round-ups</b>. Choose where the change goes (or tap <b>Create a Round-ups envelope</b>), then turn on <b>Round up my spending</b>. If more than one person uses this budget, the switch is for all of you.')+
+    B('<b>It is off until you switch it on</b>, at <b>Settings → Round-ups</b>. Choose where the change goes (the list has <b>\uFF0B New envelope\u2026</b> to make one for it), then turn on <b>Round up my spending</b>. If more than one person uses this budget, the switch is for all of you.')+
     B('<b>Where the change comes from</b> — the envelope the purchase was filed to. It is taken even when that envelope is empty, so it <b>can take it below zero</b>. To stop that, switch that envelope off: open the envelope and tap <b>Round up spending</b>, or use <b>Which envelopes</b> on the Round-ups page (fixed bills are a good place to start).')+
     B('<b>When</b> — about once an hour, not the moment you approve, and it can take up to an hour more to show. The Inbox card says what a purchase will add before you approve it. In the envelope\u2019s Activity all the change from one update is a single line marked <b>round-ups</b>.')+
     B('<b>How much</b> — multiply each round-up by 2, 5 or 10. A purchase that is already a whole dollar adds nothing, unless you choose <b>Adds $1.00</b>.')+
@@ -18160,10 +18207,11 @@ function pickListHtml(q){
     }
     return !q || e.name.toLowerCase().indexOf(q)!==-1 || e.group.toLowerCase().indexOf(q)!==-1;
   }).slice(0,80).concat(late);
-  return items.map(function(e){
+  var mk = (state.pickCtx && state.pickCtx.kind==='roundto') ? '<button data-act="round-new" data-arg=""><span>\uFF0B New envelope\u2026</span><span class="g">make one for round-ups</span></button>' : '';   // v3.125.1 (Scott 12/23)
+  return mk + (items.map(function(e){
     return '<button data-act="picker-pick" data-arg="'+esc(e.id)+'"><span>'+esc(e.name)+
       '</span><span class="g">'+esc(e.group)+(hid[e.id]?' · hidden':'')+'</span></button>';
-  }).join('') || '<button disabled>No matches</button>';
+  }).join('') || '<button disabled>No matches</button>');
 }
 function closePicker(back){ var c = state.pickCtx; $('#ovl').innerHTML=''; state.pickCtx=null; if(back) pickerFocusBack_(c); }   // v3.110.0 (Task 3, L2)
 function pickerPicked(envId){
@@ -18223,6 +18271,9 @@ document.addEventListener('click', function(ev){
     case 'round-on': roundMaster_(); break;
     case 'round-dest': openPicker({ kind:'roundto', key:'x', idx:0 }); break;
     case 'round-create': roundCreate_(); break;
+    case 'round-new': roundNewOpen_(); break;            // v3.125.1
+    case 'round-new-save': roundNewSave_(); break;
+    case 'round-new-cancel': roundNewCancel_(); break;
     case 'round-mult': if(roundSet_() && roundSet_().multiplier!==Number(arg)) roundSave_({ multiplier:Number(arg) }); break;
     case 'round-whole': if(roundSet_() && roundSet_().wholeDollar!==Number(arg)) roundSave_({ wholeDollar:Number(arg) }); break;
     case 'round-env': roundEnvToggle_(arg); break;
